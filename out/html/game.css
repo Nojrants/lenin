@@ -361,6 +361,58 @@ body.dark-mode #qualities h1 {
   font-weight: normal;
 }
 
+
+/* ---Music--- */
+#music_box {
+  margin-top: 1em;
+  text-align: center;
+}
+#music_box h1 {
+  font-size: 1.1em;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--red);
+  border-bottom: 1px solid var(--gold);
+  padding-bottom: 0.25em;
+  margin: 0.2em 0 0.5em 0;
+}
+body.dark-mode #music_box h1 {
+  color: var(--gold-soft);
+}
+#music_track {
+  font-style: italic;
+  margin-bottom: 0.6em;
+  min-height: 1.3em;
+}
+.music_controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+}
+.music_button {
+  font-family: "Minion Pro", Georgia, serif;
+  font-size: 1em;
+  min-width: 2.6em;
+  background-color: var(--tab-color);
+  color: var(--tab-text-color);
+  border: none;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.music_button:hover {
+  background-color: var(--tab-hover-color);
+  color: #fff;
+}
+.music_button.active {
+  background-color: var(--gold);
+  color: var(--red-dark);
+}
+.music_button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .tab_container {
   background-color: var(--tab-bg-color);
   margin-top: -0.6em;
