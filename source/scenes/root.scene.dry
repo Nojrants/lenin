@@ -202,6 +202,18 @@ Q.elderly_founded = 0;
 Q.maternity_founded = 0; 
 Q.widows_founded = 0;
 Q.nurseries_founded = 0; 
+Q.vesenkha_founded = 0;
+Q.regional_councils = 0;
+Q.glavki_founded = 0;
+Q.war_economy_ended = 0;
+Q.takeover_petitions = 0;
+Q.general_nationalization = 0;
+Q.urban_property_abolished = 0;
+Q.one_man_management = 0;
+Q.vesenkha_policy_timer = 0;
+Q.vesenkha_streamline_timer = 0;
+Q.vesenkha_corruption_timer = 0;
+Q.specialists_timer = 0;
 Q.safety_standards = 1; 
 Q.migration_modifier = 0; 
 Q.coalition_tension = 0;
@@ -348,6 +360,7 @@ Q.foodsupply_corruption = 0.4;
 Q.posts_corruption = 0.1; 
 Q.nationalities_corruption = 0.1;
 Q.welfare_corruption = 0;
+Q.vesenkha_corruption = 0.1;
 
 Q.agriculture_admin = 0.25;
 Q.state_farm_funding = 0.1;
@@ -374,6 +387,7 @@ Q.foodsupply_expend = 1;
 Q.posts_expend = 0.5; 
 Q.nationalities_expend = 0.25;
 Q.welfare_expend = 0;
+Q.vesenkha_expend = 0.5;
 
 Q.government_functions = (
     Q.sovnarkom_expend +
@@ -407,6 +421,7 @@ Q.efficacy_foodsupply = 0.6;
 Q.efficacy_posts = 0.5;
 Q.efficacy_nationalities = 0.5;
 Q.efficacy_welfare = 0.5;
+Q.efficacy_vesenkha = 0.5;
 
 Q.finalefficacy_sovnarkom      = Q.efficacy_sovnarkom       - Q.sovnarkom_corruption; 
 Q.finalefficacy_foreign        = Q.efficacy_foreign         - Q.foreignaffairs_corruption;
@@ -1556,18 +1571,18 @@ Q.timers = [//m_party
             'internal_security', 'transport_policy',
             'industrial_policy', 'civil_rights',
             'shuffle_cabinet', 'social_policy',
-            'education_policy', 'economic_policy', 'coalition_affairs', 'capital_flight', 'contributions', 'tax_census', 'tax_collection', 'tax_amnesty',
+            'education_policy', 'economic_policy', 'coalition_affairs', 'capital_flight', 'contributions', 'tax_census', 'tax_collection', 'tax_amnesty', 'vesenkha_policy', 'specialists',
             'womens_rights', 'offensive',
             'foreignaffairs_corruption', 'finance_corruption', 'military_corruption',
             'internal_corruption', 'enlightenment_corruption', 'internal_corruption',
             'railways_corruption', 'trade_corruption', 'labor_corruption',
             'justice_corruption', 'agriculture_corruption', 'foodsupply_corruption',
-            'posts_corruption', 'nationalities_corruption', 'welfare_corruption',
+            'posts_corruption', 'nationalities_corruption', 'welfare_corruption', 'vesenkha_corruption',
             'foreign_streamline', 'finance_streamline', 'military_streamline',
             'internal_streamline', 'enlightenment_streamline', 'internal_streamline',
             'railways_streamline', 'trade_streamline', 'labor_streamline',
             'justice_streamline', 'agriculture_streamline', 'foodsupply_streamline',
-            'posts_streamline', 'nationalities_streamline', 'welfare_streamline',
+            'posts_streamline', 'nationalities_streamline', 'welfare_streamline', 'vesenkha_streamline',
             // soviet
             'food_soviet', 'labor_soviet', 'militias', 'prov_gov_relations',
             'nationalities_soviet', 'war_soviet', 'land_soviet',
