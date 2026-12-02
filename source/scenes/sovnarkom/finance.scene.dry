@@ -17,7 +17,7 @@ on-arrival: {!
   Q.taxation_display = Q.income_tax_display + Q.property_tax_display + Q.business_tax_display + Q.monopolies_display + Q.customs_display;
   Q.income_display = Math.round(100 * Q.income)/100;
   Q.government_functions_display = Math.round(100 * Q.government_functions)/100;
-  for (var department of ['sovnarkom', 'foreignaffairs', 'military', 'enlightenment', 'internal', 'railways', 'trade', 'finance', 'justice', 'labor', 'agriculture', 'foodsupply', 'nationalities', 'welfare']) {
+  for (var department of ['sovnarkom', 'foreignaffairs', 'military', 'enlightenment', 'internal', 'railways', 'trade', 'finance', 'justice', 'labor', 'agriculture', 'foodsupply', 'nationalities', 'welfare', 'vesenkha']) {
       Q[department + '_expend_display'] = Math.round(100 * Q[department + '_expend'])/100;
   }
   Q.interest = 0;
@@ -143,6 +143,7 @@ on-arrival: {!
           <div style="padding:3px 0 3px 9px; line-height:1.2; white-space:nowrap; border-bottom:1px dotted #aaa;">Internal Affairs<span style="float:right;"><span style="color: var(--level7-color);">-[+ internal_expend_display +]</span></span></div>
           <div style="padding:3px 0 3px 9px; line-height:1.2; white-space:nowrap; border-bottom:1px dotted #aaa;">Railways<span style="float:right;"><span style="color: var(--level7-color);">-[+ railways_expend_display +]</span></span></div>
           <div style="padding:3px 0 3px 9px; line-height:1.2; white-space:nowrap; border-bottom:1px dotted #aaa;">Trade<span style="float:right;"><span style="color: var(--level7-color);">-[+ trade_expend_display +]</span></span></div>
+[? if vesenkha_founded = 1 : <div style="padding:3px 0 3px 9px; line-height:1.2; white-space:nowrap; border-bottom:1px dotted #aaa;">Economic Council<span style="float:right;"><span style="color: var(--level7-color);">-[+ vesenkha_expend_display +]</span></span></div> ?]
           <div style="padding:3px 0 3px 9px; line-height:1.2; white-space:nowrap; border-bottom:1px dotted #aaa;">Finance<span style="float:right;"><span style="color: var(--level7-color);">-[+ finance_expend_display +]</span></span></div>
           <div style="padding:3px 0 3px 9px; line-height:1.2; white-space:nowrap; border-bottom:1px dotted #aaa;">Justice<span style="float:right;"><span style="color: var(--level7-color);">-[+ justice_expend_display +]</span></span></div>
           <div style="padding:3px 0 3px 9px; line-height:1.2; white-space:nowrap; border-bottom:1px dotted #aaa;">Labor<span style="float:right;"><span style="color: var(--level7-color);">-[+ labor_expend_display +]</span></span></div>
