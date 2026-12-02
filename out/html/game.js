@@ -4443,6 +4443,104 @@ function metric_color(value, positive_is_good = true) {
 
 
 
+// MUSIC SECTION
+window.musicTitles = {
+    'AyUchniem.mp3': 'Ay Uchniem',
+    'DearFriends.mp3': 'Dear Friends',
+    'Dubinushka.mp3': 'Dubinushka',
+    'EchTyDolia.mp3': 'Ech, Ty Dolia',
+    'Internationale.ogg': 'The Internationale',
+    'Kalinka.mp3': 'Kalinka',
+    'LomirSichIberbeiten.mp3': 'Lomir Sich Iberbeiten',
+    'LongingforOurCountry.mp3': 'Longing for Our Country',
+    'OdessaMama.mp3': 'Odessa Mama',
+    'RedArmy.mp3': 'The Red Army Is the Strongest',
+    'SwetitMiesiatz.mp3': 'Svetit Mesiats',
+    'TchaikovskyQuartet.mp3': 'Tchaikovsky: String Quartet No. 1',
+    'TchaikovskyQuartet2.ogg': 'Tchaikovsky: Andante Cantabile',
+    'VolgaBoatmen.ogg': 'Song of the Volga Boatmen',
+    'WorkersMarseillaise.ogg': "The Workers' Marseillaise"
+};
+
+window.musicLoop = false;
+
+window.musicTitle = function(url) {
+    if (!url || url == 'null' || url == 'none') return 'No music playing';
+    var file = decodeURIComponent(String(url).split('/').pop());
+    if (window.musicTitles[file]) return window.musicTitles[file];
+    return file.replace(/\.[a-z0-9]+$/i, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+};
+
+window.musicAudio = function() {
+    return window.dendryUI ? window.dendryUI.currentAudio : null;
+};
+
+window.updateMusicBox = function() {
+    var audio = window.musicAudio();
+    var url = window.dendryUI ? window.dendryUI.currentAudioURL : null;
+    var playing = audio && !audio.paused && !audio.ended && !(window.dendryUI && window.dendryUI.disable_audio);
+    if (audio) audio.loop = window.musicLoop;
+    $('#music_track').text(window.musicTitle(url));
+    $('#music_play').html(playing ? '&#10074;&#10074;' : '&#9654;').attr('title', playing ? 'Pause' : 'Play');
+    $('#music_loop').toggleClass('active', window.musicLoop).attr('title', window.musicLoop ? 'Looping this song' : 'Loop this song');
+    $('#music_skip').prop('disabled', !audio);
+};
+
+window.updateAudio = function() {
+    window.updateMusicBox();
+};
+
+window.musicToggle = function() {
+    var ui = window.dendryUI;
+    var audio = window.musicAudio();
+    if (!ui) return;
+    if (ui.disable_audio) {
+        window.enableAudio();
+        $('#audio_yes').prop('checked', true);
+    } else if (audio && !audio.paused) {
+        audio.pause();
+    } else if (audio) {
+        if (!audio.volume) audio.volume = ui.volume || 1;
+        audio.play();
+    }
+    window.updateMusicBox();
+};
+
+window.musicToggleLoop = function() {
+    window.musicLoop = !window.musicLoop;
+    window.updateMusicBox();
+};
+
+window.musicSkip = function() {
+    var ui = window.dendryUI;
+    var audio = window.musicAudio();
+    if (!ui || !audio) return;
+    var current = ui.currentAudioURL;
+    var next = null;
+    if (ui.audioQueue && ui.audioQueue.length) {
+        next = ui.audioQueue.pop();
+    } else if (ui.audioPlaylist && ui.audioPlaylist.length) {
+        var choices = ui.audioPlaylist.filter(function(track) { return track != current; });
+        if (choices.length) next = choices[Math.floor(Math.random() * choices.length)];
+    }
+    $(audio).stop(true);
+    if (next) {
+        audio.src = next;
+        ui.currentAudioURL = next;
+    } else {
+        audio.currentTime = 0;
+    }
+    audio.volume = ui.volume || 1;
+    if (!ui.disable_audio) audio.play();
+    window.updateMusicBox();
+};
+
+$(function() {
+    window.updateMusicBox();
+    setInterval(window.updateMusicBox, 1000);
+});
+
+
 // INDUSTRY SECTION
 
 (function() {
