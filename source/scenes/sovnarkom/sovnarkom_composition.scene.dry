@@ -522,19 +522,20 @@ subtitle: [?if property_minister != "Vacant": Keep [+ property_minister +] in pl
 go-to: sovnarkom_composition
 
 
-@local
-title: <b>Local Government</b> — [+ local_minister +] [?if local_minister_party=="Bolshevik" and local_minister != "None" and local_minister != "Vacant" : (<span class="tooltip-text" title="Russian Communist Party (Bolsheviks)" style="color: var(--bolshevik-color);">RCP(b)</span>)?][?if local_minister_party=="Menshevik": (<span class="tooltip-text" title="Menshevik" style="color: var(--m-color);">RSDLP</span>)?][?if local_minister_party=="Left-SR": (<span class="tooltip-text" title="Left-SR" style="color: var(--lsr-color);">Left-SR</span>)?][?if local_minister_party=="SR": (<span class="tooltip-text" title="Socialist Revolutionary" style="color: var(--sr-color);">SR</span>)?][?if local_minister_party=="SD-Int": (<span class="tooltip-text" title="Social-Democratic Internationalist" style="color: var(--sdi-color);">SD-Int</span>)?][?if local_minister_party=="NS": (<span class="tooltip-text" title="Popular Socialist" style="color: var(--ns-color);">NS</span>)?]
+@vesenkha
+title: <b>vesenkha Government</b> — [+ vesenkha_minister +] [?if vesenkha_minister_party=="Bolshevik" and vesenkha_minister != "None" and vesenkha_minister != "Vacant" : (<span class="tooltip-text" title="Russian Communist Party (Bolsheviks)" style="color: var(--bolshevik-color);">RCP(b)</span>)?][?if vesenkha_minister_party=="Menshevik": (<span class="tooltip-text" title="Menshevik" style="color: var(--m-color);">RSDLP</span>)?][?if vesenkha_minister_party=="Left-SR": (<span class="tooltip-text" title="Left-SR" style="color: var(--lsr-color);">Left-SR</span>)?][?if vesenkha_minister_party=="SR": (<span class="tooltip-text" title="Socialist Revolutionary" style="color: var(--sr-color);">SR</span>)?][?if vesenkha_minister_party=="SD-Int": (<span class="tooltip-text" title="Social-Democratic Internationalist" style="color: var(--sdi-color);">SD-Int</span>)?][?if vesenkha_minister_party=="NS": (<span class="tooltip-text" title="Popular Socialist" style="color: var(--ns-color);">NS</span>)?]
 tags: sovnarkom_appointments
-choose-if: local_minister_party == "Bolshevik" or local_minister_party == ""
-view-if: local_minister != "None"
+choose-if: vesenkha_minister_party == "Bolshevik" or vesenkha_minister_party == ""
+view-if: vesenkha_minister != "None"
 unavailable-subtitle: We have a coalition agreement keeping this position fixed.
 
-[?if local_minister != "Vacant" : Who should we replace [+ local_minister +] with? ?][?if local_minister == "Vacant" : Who should we appoint to the position? ?]
+[?if vesenkha_minister != "Vacant" : Who should we replace [+ vesenkha_minister +] with? ?][?if vesenkha_minister == "Vacant" : Who should we appoint to the position? ?]
 
-- #local_candidates
-- @keep_local
+- #vesenkha_candidates
+- @keep_vesenkha
 
-@keep_local
+@keep_vesenkha
 title: Cancel action.
-subtitle: [?if local_minister != "Vacant": Keep [+ local_minister +] in place. ?]
+subtitle: [?if vesenkha_minister != "Vacant": Keep [+ vesenkha_minister +] in place. ?]
 go-to: sovnarkom_composition
+
