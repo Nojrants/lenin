@@ -1,0 +1,27 @@
+title: Supreme Council of National Economy
+new-page: true
+is-card: true
+view-if: year = 1917
+tags: event
+max-visits: 1
+on-arrival: vesenkha_founded = 1
+
+= Supreme Council of National Economy
+
+With the process of reorganizing industry underway, the creation of a "Supreme Council of National Economy" has been proposed, to coordinate overall industrial policy and oversee the nationalized enterprises. 
+  
+The left-wing of our party in particular has championed greater central coordination and planning, and so would be highly pleased by the creation of this body (and by appointments among its leadership). 
+
+- @found
+
+@found
+title: Found the Supreme Council!
+go-to: vesenkha_commissar_menu
+
+@vesenkha_commissar_menu
+
+We need to select a chairman to oversee the Supreme Council. 
+
+- #vesenkha_candidates
+
+  
