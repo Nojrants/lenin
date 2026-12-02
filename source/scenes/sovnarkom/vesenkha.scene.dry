@@ -1,7 +1,7 @@
 title: Supreme Council
 new-page: true
 is-card: true
-view-if: vesenkha_policy_timer == 0
+view-if: vesenkha_policy_timer == 0 and vesenkha_minister_party = "Bolshevik"
 tags: sovnarkom, government
 card-image: img/vesenkha.jpg
 on-arrival: {!
