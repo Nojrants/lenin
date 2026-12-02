@@ -1541,7 +1541,7 @@ Q.timers = [//m_party
             'sr_organizing', 'sr_party_disunity', 'sr_shuffle_leadership',
             //b_party
             'b_enemies', 'b_fundraising', 'b_ideology',
-            'b_inter_party_relationships', 'b_media',
+            'b_inter_party_relationships', 'b_media', 'pravda',
             'b_organizing', 'b_party_unity', 'b_shuffle_leadership',
             'b_reunify', 'b_workers_militias', 'party_congress',
             //k_party
