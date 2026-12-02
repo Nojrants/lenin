@@ -1,0 +1,689 @@
+title: Supreme Council of National Economy
+new-page: true
+is-card: true
+view-if: vesenkha_policy_timer == 0
+tags: sovnarkom, government
+card-image: img/vesenkha.PNG
+on-arrival: {!
+  Q.vesenkha_founded = 1;
+  Q.vesenkha_policy_timer += 2; Q.week_actions += 1;
+  Q.vsnkh_output_display = Math.round(10 * Q.industrial_output)/10;
+  Q.vsnkh_extraction_display = Math.round(10 * Q.extraction)/10;
+  Q.vsnkh_utilization_display = Math.round(Q.factory_utilization);
+  Q.vsnkh_unemployment_display = Math.round(10 * Q.unemployed)/10;
+  Q.vsnkh_confidence_display = Math.round(100 * Q.investor_confidence);
+  for (var control of ['nationalized', 'syndicalized', 'coop', 'private']) {
+      Q['vsnkh_share_' + control] = Math.round(Q['ind_share_' + control] || 0);
+  }
+  var control_levels = ['None', 'Limited', 'Moderate', 'Extensive', 'Total'];
+  Q.vsnkh_workers_control_display = control_levels[Math.max(0, Math.min(4, Math.round(Q.workers_control_policy)))];
+  var drive_levels = ['None', 'Gradual', 'Steady', 'Rapid'];
+  Q.vsnkh_nationalization_display = drive_levels[Math.max(0, Math.min(3, Math.round(Q.nationalization_policy_large || 0)))];
+  for (var account of ['revenue', 'wages', 'inputs', 'investment', 'admin', 'funding', 'net']) {
+      Q['vsnkh_' + account + '_display'] = Math.round(100 * (Q['enterprises_' + account] || 0))/100;
+  }
+  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials']) {
+      Q['vsnkh_fill_' + good] = Math.round(100 * Math.min(1, Q['ind_fill_' + good] || 0));
+  }
+!}
+
+= Supreme Council of National Economy
+
+<table style="width:100%; table-layout:fixed; border-collapse:collapse;">
+<tr>
+<td style="width:50%; vertical-align:top; padding:0 5px 5px 5px;">
+  <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
+    <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
+      Industry
+    </div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Industrial Output</b><span style="float:right;">[+ vsnkh_output_display +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Mining Output</b><span style="float:right;">[+ vsnkh_extraction_display +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Factory Utilization</b><span style="float:right;">[+ vsnkh_utilization_display +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Unemployment</b><span style="float:right;">[+ vsnkh_unemployment_display +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Investor Confidence</b><span style="float:right;">[+ vsnkh_confidence_display +]%</span></div>
+  </div>
+  <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
+    <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
+      Ownership of Industry
+    </div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Nationalized</b><span style="float:right;">[+ vsnkh_share_nationalized +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Syndicalized</b><span style="float:right;">[+ vsnkh_share_syndicalized +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Cooperative</b><span style="float:right;">[+ vsnkh_share_coop +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Private</b><span style="float:right;">[+ vsnkh_share_private +]%</span></div>
+  </div>
+  <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:0; font-size:0.85em; overflow:hidden;">
+    <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
+      Policy
+    </div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Workers' Control</b><span style="float:right;">[+ vsnkh_workers_control_display +]</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Nationalization Drive</b><span style="float:right;">[+ vsnkh_nationalization_display +]</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>War Economy</b><span style="float:right;">[? if war_economy_ended = 1 : Dismantled ?][? if war_economy_ended != 1 : In force ?]</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Regional Councils</b><span style="float:right;">[? if regional_councils = 1 : Established ?][? if regional_councils != 1 : None ?]</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Central Boards</b><span style="float:right;">[? if glavki_founded = 1 : Established ?][? if glavki_founded != 1 : None ?]</span></div>
+  </div>
+</td>
+<td style="width:50%; vertical-align:top; padding:0 5px 5px 5px;">
+  <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
+    <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
+      State Enterprises
+    </div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Enterprises</b><span style="float:right;">[+ ind_count_nationalized +]</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Revenue</b><span style="float:right;"><span style="color: var(--level1-color);">+[+ vsnkh_revenue_display +]</span></span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Wages</b><span style="float:right;"><span style="color: var(--level7-color);">-[+ vsnkh_wages_display +]</span></span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Inputs</b><span style="float:right;"><span style="color: var(--level7-color);">-[+ vsnkh_inputs_display +]</span></span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Investment</b><span style="float:right;"><span style="color: var(--level7-color);">-[+ vsnkh_investment_display +]</span></span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Administration</b><span style="float:right;"><span style="color: var(--level7-color);">-[+ vsnkh_admin_display +]</span></span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Direct Funding</b><span style="float:right;"><span style="color: var(--level7-color);">-[+ vsnkh_funding_display +]</span></span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Net Result</b><span style="float:right;">[? if vsnkh_net_display >= 0 : <span style="color: var(--level1-color);">+[+ vsnkh_net_display +]</span> ?][? if vsnkh_net_display < 0 : <span style="color: var(--level7-color);">[+ vsnkh_net_display +]</span> ?]</span></div>
+  </div>
+  <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:0; font-size:0.85em; overflow:hidden;">
+    <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
+      Supply of Goods
+    </div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Military Equipment</b><span style="float:right;">[+ vsnkh_fill_arms +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Consumer Goods</b><span style="float:right;">[+ vsnkh_fill_consumer +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Farm Equipment</b><span style="float:right;">[+ vsnkh_fill_agri +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Machinery</b><span style="float:right;">[+ vsnkh_fill_machinery +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Rolling Stock</b><span style="float:right;">[+ vsnkh_fill_transport +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Timber</b><span style="float:right;">[+ vsnkh_fill_timber +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Coal</b><span style="float:right;">[+ vsnkh_fill_coal +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Oil</b><span style="float:right;">[+ vsnkh_fill_oil +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Ore</b><span style="float:right;">[+ vsnkh_fill_ore +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Materials</b><span style="float:right;">[+ vsnkh_fill_materials +]%</span></div>
+  </div>
+</td>
+</tr>
+</table>
+
+- @administration
+- @funding
+- @policy
+- @vesenkha_null
+- @root: Do not change the economy
+- @easy_discard
+- @cancel_advisor_action
+
+
+@vesenkha_null
+title: -------------------------------------------------------------------------------------------------
+go-to: vesenkha
+
+@vesenkha_return
+title: Cancel action
+go-to: vesenkha
+
+
+
+@administration
+title: ADMINISTRATION
+new-page: true
+
+= Administration
+
+<table style="width:100%; border-collapse:collapse; margin:10px 0;">
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<span style="color: var(--bolshevik-color); font-weight:bold;">Spending</span>
+</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+[+ vesenkha_expend +]
+</td>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<span style="color: var(--bolshevik-color); font-weight:bold;">Efficacy</span>
+</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+[+ efficacy_vesenkha : efficacy +]
+</td>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<span style="color: var(--bolshevik-color); font-weight:bold;">Corruption</span>
+</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+[+ vesenkha_corruption : corruption +]
+</td>
+</table>
+
+
+- @improve_admin
+- @hire_staff
+- @corruption
+- @vesenkha_return
+
+@improve_admin
+title: Streamline the council
+subtitle: Cut waste and inefficiencies, increase labor intensity
+choose-if: vesenkha_streamline_timer = 0
+unavailable-subtitle: There's nothing more to cut at the moment. 
+on-arrival: vesenkha_expend -= 0.25; efficacy_vesenkha += 0.1 if efficacy_vesenkha < 1; vesenkha_streamline_timer += 8; 
+
+@hire_staff
+title: Hire administrative personnel
+subtitle: -0.25 resources
+choose-if: resources >= 0.25
+unavailable-subtitle: -0.25 resources – We lack the resources. 
+on-arrival: efficacy_vesenkha += 0.2 if efficacy_vesenkha < 1; vesenkha_expend += 0.125; resources -= 0.25;
+
+@corruption
+title: Root-out departmental corruption. 
+subtitle: -0.25 resources
+choose-if: vesenkha_corruption_timer = 0 and resources >= 0.25
+unavailable-subtitle: -0.25 resources – [?if resources < 0.25 : We lack the resources. ?][?if vesenkha_corruption_timer != 0 : We've already initiated an anti-corruption campaign. ?]
+on-arrival: {!
+  Q.resources -= 0.25; Q.vesenkha_corruption_timer = 8;
+  Q.efficacy_vesenkha = Math.min(1, Q.efficacy_vesenkha + 0.1);
+  Q.vesenkha_corruption = Math.max(0, Q.vesenkha_corruption - (0.2 * Q.efficacy_vesenkha)); 
+!}
+
+
+
+@funding
+title: FUNDING
+new-page: true
+on-arrival: {!
+  var funding_names = ['None', 'Moderate', 'High'];
+  for (var sector of ['military', 'civilian', 'agricultural', 'capital', 'transportation', 'timber', 'coal', 'oil', 'ore', 'materials']) {
+      var level = (Q.ind && Q.ind.fund) ? (Q.ind.fund[sector] || 0) : 0;
+      Q['vsnkh_fund_' + sector] = level;
+      Q['vsnkh_fund_name_' + sector] = funding_names[level];
+  }
+  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials']) {
+      Q['vsnkh_fill_' + good] = Math.round(100 * Math.min(1, Q['ind_fill_' + good] || 0));
+  }
+!}
+
+= State Funding of Industry
+
+State funding raises the output of nationalized enterprises in a sector. The cost is paid each week as Direct Funding in the enterprise accounts.
+
+<table style="width:100%; border-collapse:collapse; margin:10px 0;">
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);"><b>State Funding</b></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);"><b>Supply</b></td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Military Equipment</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_military +]</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_arms +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Consumer Goods</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_civilian +]</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_consumer +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Farm Equipment</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_agricultural +]</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_agri +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Machinery</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_capital +]</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_machinery +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Rolling Stock</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_transportation +]</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_transport +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Timber</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_timber +]</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_timber +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Coal</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_coal +]</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_coal +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Oil</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_oil +]</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_oil +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Ore</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_ore +]</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_ore +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px;"><span style="color: var(--bolshevik-color); font-weight:bold;">Materials</span></td>
+<td style="text-align:center; padding:5px;">[+ vsnkh_fund_name_materials +]</td>
+<td style="text-align:center; padding:5px;">[+ vsnkh_fill_materials +]%</td>
+</tr>
+</table>
+
+- @military_header
+- @increase_fund_military
+- @decrease_fund_military
+- @civilian_header
+- @increase_fund_civilian
+- @decrease_fund_civilian
+- @agricultural_header
+- @increase_fund_agricultural
+- @decrease_fund_agricultural
+- @capital_header
+- @increase_fund_capital
+- @decrease_fund_capital
+- @transportation_header
+- @increase_fund_transportation
+- @decrease_fund_transportation
+- @timber_header
+- @increase_fund_timber
+- @decrease_fund_timber
+- @coal_header
+- @increase_fund_coal
+- @decrease_fund_coal
+- @oil_header
+- @increase_fund_oil
+- @decrease_fund_oil
+- @ore_header
+- @increase_fund_ore
+- @decrease_fund_ore
+- @materials_header
+- @increase_fund_materials
+- @decrease_fund_materials
+- @vesenkha_return
+
+@military_header
+title: Military Equipment
+go-to: funding
+
+@increase_fund_military
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_military < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('military', Q.vsnkh_fund_military + 1);
+!}
+
+@decrease_fund_military
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_military > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('military', Q.vsnkh_fund_military - 1);
+!}
+
+@civilian_header
+title: Consumer Goods
+go-to: funding
+
+@increase_fund_civilian
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_civilian < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('civilian', Q.vsnkh_fund_civilian + 1);
+!}
+
+@decrease_fund_civilian
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_civilian > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('civilian', Q.vsnkh_fund_civilian - 1);
+!}
+
+@agricultural_header
+title: Farm Equipment
+go-to: funding
+
+@increase_fund_agricultural
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_agricultural < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('agricultural', Q.vsnkh_fund_agricultural + 1);
+!}
+
+@decrease_fund_agricultural
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_agricultural > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('agricultural', Q.vsnkh_fund_agricultural - 1);
+!}
+
+@capital_header
+title: Machinery
+go-to: funding
+
+@increase_fund_capital
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_capital < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('capital', Q.vsnkh_fund_capital + 1);
+!}
+
+@decrease_fund_capital
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_capital > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('capital', Q.vsnkh_fund_capital - 1);
+!}
+
+@transportation_header
+title: Rolling Stock
+go-to: funding
+
+@increase_fund_transportation
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_transportation < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('transportation', Q.vsnkh_fund_transportation + 1);
+!}
+
+@decrease_fund_transportation
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_transportation > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('transportation', Q.vsnkh_fund_transportation - 1);
+!}
+
+@timber_header
+title: Timber
+go-to: funding
+
+@increase_fund_timber
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_timber < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('timber', Q.vsnkh_fund_timber + 1);
+!}
+
+@decrease_fund_timber
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_timber > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('timber', Q.vsnkh_fund_timber - 1);
+!}
+
+@coal_header
+title: Coal
+go-to: funding
+
+@increase_fund_coal
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_coal < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('coal', Q.vsnkh_fund_coal + 1);
+!}
+
+@decrease_fund_coal
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_coal > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('coal', Q.vsnkh_fund_coal - 1);
+!}
+
+@oil_header
+title: Oil
+go-to: funding
+
+@increase_fund_oil
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_oil < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('oil', Q.vsnkh_fund_oil + 1);
+!}
+
+@decrease_fund_oil
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_oil > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('oil', Q.vsnkh_fund_oil - 1);
+!}
+
+@ore_header
+title: Ore
+go-to: funding
+
+@increase_fund_ore
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_ore < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('ore', Q.vsnkh_fund_ore + 1);
+!}
+
+@decrease_fund_ore
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_ore > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('ore', Q.vsnkh_fund_ore - 1);
+!}
+
+@materials_header
+title: Materials
+go-to: funding
+
+@increase_fund_materials
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase funding.
+go-to: funding
+choose-if: vsnkh_fund_materials < 2
+unavailable-subtitle: Funding is already at the maximum.
+on-arrival: {!
+  window.indFund('materials', Q.vsnkh_fund_materials + 1);
+!}
+
+@decrease_fund_materials
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease funding.
+go-to: funding
+choose-if: vsnkh_fund_materials > 0
+unavailable-subtitle: These enterprises receive no state funding.
+on-arrival: {!
+  window.indFund('materials', Q.vsnkh_fund_materials - 1);
+!}
+
+
+
+@policy
+title: POLICY
+new-page: true
+
+= Economic Policy
+
+- @regional_councils
+- @glavki
+- @end_war_economy
+- @takeover_petitions
+- @expand_workers_control
+- @accelerate_nationalization
+- @slow_nationalization
+- @general_nationalization
+- @abolish_urban_property
+- @recruit_specialists
+- @one_man_management
+- @vesenkha_return
+
+@regional_councils
+title: Establish regional economic councils.
+subtitle: Local sovnarkhozy will coordinate the enterprises of each province.
+view-if: regional_councils = 0
+on-arrival: {!
+  Q.regional_councils = 1;
+  Q.efficacy_vesenkha = Math.min(1, Q.efficacy_vesenkha + 0.15);
+  Q.vesenkha_expend += 0.5;
+  Q.workers_unrest -= 3;
+  Q.provincials_strength += 5;
+  Q.instability -= 1; 
+  Q.leftcom_dissent -= 8;
+!}
+
+@glavki
+title: Organize central boards for each branch of industry.
+subtitle: Glavki will direct production from the capital, at the cost of growing bureaucracy.
+view-if: glavki_founded = 0
+on-arrival: {!
+  Q.glavki_founded = 1;
+  Q.efficacy_vesenkha = Math.min(1, Q.efficacy_vesenkha + 0.1);
+  Q.vesenkha_corruption += 0.05;
+  Q.vesenkha_expend += 0.5;
+  for (var sector of ['military', 'civilian', 'agricultural', 'capital', 'transportation', 'timber', 'coal', 'oil', 'ore', 'materials']) {
+      window.indTech(sector, (Q.ind.tech[sector] || 1) * 1.03);
+  }
+  Q.workers_unrest += 5; 
+  Q.provincials_strength -= 3;
+  Q.instability -= 1; 
+  Q.leftcom_dissent -= 4;
+!}
+
+@end_war_economy
+title: Begin the transition out of the war economy.
+subtitle: Convert munitions plants to civilian production. This will cause disruption while the factories retool.
+view-if: war_economy_ended = 0
+on-arrival: {!
+  Q.war_economy_ended = 1;
+  window.indDemand('arms', 0.6);
+  window.indDemand('consumer', 1.15);
+  window.indDemand('agri', 1.1);
+  window.indDemand('machinery', 1.0);
+  window.indDisrupt('military', 'all', 0.3, 10);
+  window.indDisrupt('capital', 'all', 0.1, 6);
+  Q.soldiers_unrest -= 5; Q.workers_unrest += 5;
+  Q.efficacy_military = Math.max(0, Q.efficacy_military - 0.05);
+  Q.instability += 1; 
+!}
+
+@takeover_petitions
+title: Create an approval procedure for the expropriation of enterprises. 
+subtitle: Workers will be required to petition the council for approval, instead of seizing enterprises themselves.
+view-if: takeover_petitions = 0
+on-arrival: {!
+  Q.takeover_petitions = 1;
+  Q.workers_control_policy = Math.max(0, Q.workers_control_policy - 1);
+  Q.workers_unrest += 10;
+  Q.leftcom_dissent += 4;
+  Q.instability -= 1; 
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + 0.05);
+!}
+
+@expand_workers_control
+title: Expand the powers of factory committees.
+subtitle: Strengthen workers' control over management.
+choose-if: workers_control_policy < 4
+unavailable-subtitle: Workers' control is already total.
+on-arrival: {!
+  Q.workers_control_policy += 1;
+  Q.workers_unrest -= 5;
+  Q.leftcom_strength += 2;
+  Q.investor_confidence = Math.max(0, Q.investor_confidence - 0.05);
+!}
+
+@accelerate_nationalization
+title: Accelerate the nationalization of major enterprises.
+subtitle: The council will take over large firms more quickly.
+choose-if: nationalization_policy_large < 3
+unavailable-subtitle: Nationalization is already proceeding as fast as possible.
+on-arrival: {!
+  Q.nationalization_policy_large += 1;
+  Q.vesenkha_expend += 0.25;
+  Q.elites_unrest += 5;
+  Q.capital_flight_progress += 0.5;
+  Q.investor_confidence = Math.max(0, Q.investor_confidence - 0.05);
+  Q.instability += 0.25; 
+!}
+
+@slow_nationalization
+title: Slow the pace of nationalization.
+view-if: nationalization_policy_large > 0
+on-arrival: {!
+  Q.nationalization_policy_large -= 1;
+  Q.vesenkha_expend = Math.max(0.1, Q.vesenkha_expend - 0.25);
+  Q.workers_unrest += 3; Q.leftcom_strength += 1;
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + 0.03);
+  Q.instability -= 0.25; 
+!}
+
+@general_nationalization
+title: Decree the nationalization of all large-scale industry.
+view-if: general_nationalization = 0
+choose-if: efficacy_vesenkha >= 0.7
+unavailable-subtitle: The council lacks the administrative capacity to run so many enterprises.
+on-arrival: {!
+  Q.general_nationalization = 1;
+  window.facNationalize('all', 0.5, 0.25, 8);
+  Q.nationalization_policy_large = Math.max(2, Q.nationalization_policy_large || 0);
+  Q.vesenkha_expend += 1;
+  Q.elites_wealth -= 6;
+  Q.elites_unrest += 15; Q.middle_unrest += 5; Q.workers_unrest -= 5;
+  Q.capital_flight_progress += 1.5;
+  Q.investor_confidence = Math.max(0, Q.investor_confidence - 0.15);
+  Q.bourgeois_specialists *= 0.95;
+  Q.uk_relation -= 5; Q.france_relation -= 5;
+!}
+
+@abolish_urban_property
+title: Abolish private ownership of urban real estate.
+subtitle: Houses and buildings in the cities pass to the local soviets.
+view-if: urban_property_abolished = 0
+on-arrival: {!
+  Q.urban_property_abolished = 1;
+  Q.resources += 1.5;
+  Q.elites_wealth -= 5; Q.middle_wealth -= 4;
+  Q.elites_unrest += 10; Q.middle_unrest += 8; Q.workers_unrest -= 10; Q.underclass_unrest -= 10;
+  Q.capital_flight_progress += 1;
+  Q.investor_confidence = Math.max(0, Q.investor_confidence - 0.08);
+!}
+
+@recruit_specialists
+title: Recruit bourgeois specialists at high salaries.
+subtitle: We will attract engineers and managers of the old regime.
+choose-if: specialists_timer = 0
+unavailable-subtitle: Our last recruitment drive is still underway.
+on-arrival: {!
+  Q.specialists_timer = 12;
+  Q.bourgeois_specialists *= 1 + ((100 - Q.bourgeois_specialists_unrest) / 1000);
+  Q.vesenkha_expend += 0.5;
+  Q.efficacy_vesenkha = Math.min(1, Q.efficacy_vesenkha + 0.1);
+  Q.bourgeois_specialists_unrest -= 5;
+  Q.bourgeois_specialists_strength += 5; 
+  Q.workers_unrest += 5;
+  Q.leftcom_dissent += 10; 
+!}
+
+@one_man_management
+title: Introduce one-man management and piece rates.
+subtitle: Replace collegial management with appointed directors, and pay workers by output.
+view-if: one_man_management = 0
+on-arrival: {!
+  Q.one_man_management = 1;
+  for (var sector of ['military', 'civilian', 'agricultural', 'capital', 'transportation', 'timber', 'coal', 'oil', 'ore', 'materials']) {
+      window.indTech(sector, (Q.ind.tech[sector] || 1) * 1.04);
+  }
+  Q.workers_control_policy = Math.max(0, Q.workers_control_policy - 1);
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + 0.03);
+  Q.workers_unrest += 6;
+  Q.leftcom_dissent += 10; 
+!}
