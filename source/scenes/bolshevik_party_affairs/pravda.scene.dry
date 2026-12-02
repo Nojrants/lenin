@@ -1,0 +1,83 @@
+title: Pravda
+new-page: true
+view-if: pravda_timer <= 0
+on-arrival: pravda_timer += 6; week_actions += 1
+is-card: true
+card-image: img/pravda.jpg
+tags: b_party
+
+= Pravda
+
+Pravda is the official mouth-piece of the Bolsheviks, and one of the main tools we have for reaching out to the masses. 
+
+- @commercial
+- @campaign
+- @ideological
+- @fight
+- @inspire
+- @return: We have no instructions for the newspaper at the moment. 
+- @easy_discard
+- @cancel_advisor_action
+
+@commercial
+title: Make the paper more commercialized by printing ads in the back pages. 
+subtitle: This may upset ideological purists, but it should bring in more funds. 
+on-arrival: {!
+  Q.resources += 0.5; 
+  Q.leftcom_dissent += 4; Q.vperedist_dissent += 2; 
+  Q.bourgeois_specialists_unrest -= 2; Q.middle_unrest -= 4; Q.intelligentsia_unrest += 2;
+  Q.bourgeois_specialists_strength += 1; Q.middle_strength += 4; 
+  Q.middle_b += 2*(1 - Q.b_dissent);
+!}
+
+Commercialization helps to bring in funds and expose our propaganda to new audiences, though certain leftists and intellectuals express their displeasure. 
+  
+@campaign
+title: The purpose of the paper is to build support for the Party. 
+subtitle: Portray the actions of the government in a favorable light. 
+on-arrival: {!
+  Q.workers_b += 4*(1 - Q.b_dissent); Q.underclass_b += 2*(1-Q.b_dissent); Q.soldiers_b += 2*(1-Q.b_dissent);
+!}
+
+We add a positive spin to recent government decisions, and inundate our supporters with the party line. 
+
+@ideological
+title: We will host vibrant theoretical debate within the newspaper.
+subtitle: There will be space for all factions to air their views.
+on-arrival: {!
+  Q.vperedist_dissent -= 8; Q.leftcom_dissent -= 8; Q.leninist_dissent += 2; Q.moderate_dissent -= 8; 
+  Q.vperedist_strength += 2; Q.leftcom_strength += 2; Q.leninist_strength -= 2; Q.moderate_strength += 2; 
+  if (Q.coalition_government > 0) { Q.moderate_strength += 1; }
+  if (Q.ca_held != 1) { Q.moderate_strength += 2; }  
+  if (Q.german_negotiations >= 2) { Q.leftcom_strength += 4; }
+  if (Q.brest_signed == 1) { Q.leftcom_strength -= 1; }
+!}
+
+By allowing the various factions a chance to express themselves, tensions within the Party seem to ease a bit, though some party leaders worry we are broadcasting our disunity to the public. 
+
+@fight
+title: Polemicize with the opposition parties and correct their slander. 
+subtitle: Calling out their recent articles will allow us to set the record straight, though risk drawing more attention to the matter. 
+on-arrival: {!
+  Q.sdi_relation -= 2; Q.left_m_relation -= 4; Q.centre_m_relation -= 4; Q.right_m_relation -= 6; Q.lsr_relation -= 2; Q.centre_sr_relation -= 4; Q.right_sr_relation -= 6; Q.ns_relation -= 6; 
+  Q.sdi_strength -= 1; Q.left_m_strength -= 2; Q.m_strength -= 2; Q.right_m_strength += 2; Q.right_sr_strength += 2; popular_socialist_strength += 2;
+  if (Q.coalition_government == 2) { Q.lsr_relation += 2; }
+  Q.moderate_strength -= 2; Q.leninist_strength += 2; 
+  Q.moderate_dissent += 2; Q.leninist_dissent -= 2;
+  if (Q.coalition_government == 1) Q.coalition_tension += 1; 
+!}
+
+We engage in a number of fights with the opposition parties. 
+  
+@inspire
+title: Inspire the proletariat and give the people hope. 
+subtitle: Print stories of heroism, tales of advancement, and poems and art. 
+on-arrival: {!
+  Q.vperedist_unrest -= 4; Q.intelligentsia_unrest -= 3;
+  Q.vperedist_strength += 2; Q.intelligentsia_strength += 2;
+  Q.disillusionment -= 5;
+  Q.workers_unrest -= 5; 
+  Q.morale += 0.05; 
+!} 
+
+The pages of Pravda are filled with uplifting news and contributions from the public, which seem to improve spirits somewhat. 
