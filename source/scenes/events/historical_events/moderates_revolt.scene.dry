@@ -249,6 +249,22 @@ on-arrival: {!
         Q.efficacy_welfare -= 0.1;
     }
 
+    if (
+        Q.vesenkha_minister == "Kamenev" ||
+        Q.vesenkha_minister == "Rykov" ||
+        Q.vesenkha_minister == "Zinoviev" ||
+        Q.vesenkha_minister == "Nogin" ||
+        Q.vesenkha_minister == "Milyutin" ||
+        Q.vesenkha_minister == "Teodorovich" ||
+        Q.vesenkha_minister == "Riazanov" ||
+        Q.vesenkha_minister == "Larin"
+    ) {
+        Q.vesenkha_minister = "Vacant";
+        Q.vesenkha_minister_party = "";
+        Q.efficacy_vesenkha -= 0.1;
+    }
+
+
     if (Q.labor_minister == "Shliapnikov") {
         Q.efficacy_labor -= 0.1;
     }
