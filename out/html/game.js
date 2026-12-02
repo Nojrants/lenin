@@ -4477,7 +4477,7 @@ window.musicAudio = function() {
 
 window.updateMusicBox = function() {
     var audio = window.musicAudio();
-    var url = window.dendryUI ? window.dendryUI.currentAudioURL : null;
+    var url = audio && audio.src ? audio.src : (window.dendryUI ? window.dendryUI.currentAudioURL : null);
     var playing = audio && !audio.paused && !audio.ended && !(window.dendryUI && window.dendryUI.disable_audio);
     if (audio) audio.loop = window.musicLoop;
     $('#music_track').text(window.musicTitle(url));
