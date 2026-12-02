@@ -1,0 +1,75 @@
+title: Supreme Council Candidates
+new-page: true
+
+
+@vesenkha_osinsky
+title: Valerian Osinsky-Obolensky
+subtitle: {!
+<span style="color: var(--bolshevik-color);">Leftist</span> — Experienced economist, statistician, and manager.<ul>
+Overall skill: ★★★<br>
+Suitability: ★★★★★</ul>
+!}
+unavailable-subtitle: {!
+<span style="color: var(--bolshevik-color);">Leftist</span> — Experienced economist, statistician, and manager.<ul>
+Overall skill: ★★★<br>
+Suitability: ★★★★★</ul>
+!}
+tags: vesenkha_candidates
+choose-if: vesenkha_minister != "Osinsky"  
+on-arrival: vesenkha_minister = "Osinsky"; vesenkha_minister_party = "Bolshevik";
+go-to: vesenkha if vesenkha_founded != 1; sovnarkom_composition if vesenkha_founded = 1
+  
+
+@vesenkha_rykov
+title: Alexei Rykov
+subtitle: {!
+<span style="color: var(--bolshevik-color);">Moderate</span> — Skilled administrator and statesman.<ul>
+Overall skill: ★★★★<br>
+Suitability: ★★★★</ul>
+!}
+unavailable-subtitle: <span style="color: var(--bolshevik-color);">Moderate</span> — Skilled administrator and statesman.<ul>Overall skill: ★★★★<br>Suitability: ★★★★</ul>[?if moderates_resigned = 1 : The Moderates have resigned from government. ?]
+tags: vesenkha_candidates
+choose-if: interior_minister != "Rykov" and moderates_resigned != 1
+on-arrival: interior_minister = "Rykov"; interior_minister_party = "Bolshevik"; 
+go-to: sovnarkom_composition
+
+@vesenkha_milyutin
+title: Vladimir Milyutin
+subtitle: {!
+<span style="color: var(--bolshevik-color);">Moderate</span> — Party activist with some technical and legal expertise.<ul>
+Overall skill: ★★<br>
+Suitability: ★★☆</ul>
+!}
+unavailable-subtitle: {!
+<span style="color: var(--bolshevik-color);">Moderate</span> — Party activist with some technical and legal expertise.<ul>
+Overall skill: ★★<br>
+Suitability: ★★☆</ul>
+!}
+tags: vesenkha_candidates
+choose-if: vesenkha_minister != "Milyutin"  
+on-arrival: vesenkha_minister = "Milyutin"; vesenkha_minister_party = "Bolshevik";
+go-to: sovnarkom_composition
+
+@vesenkha_larin
+title: Yuri Larin
+subtitle: {!
+<span style="color: var(--bolshevik-color);">Moderate</span> — Party activist and economist.<ul>
+Overall skill: ★★<br>
+Suitability: ★☆</ul>
+!}
+unavailable-subtitle: {!
+<span style="color: var(--bolshevik-color);">Moderate</span> — Party activist and economist.<ul>
+Overall skill: ★★<br>
+Suitability: ★☆</ul>
+!}
+tags: vesenkha_candidates
+choose-if: vesenkha_minister != "Larin"  
+on-arrival: vesenkha_minister = "Larin"; vesenkha_minister_party = "Bolshevik";
+go-to: sovnarkom_composition
+  
+
+@vesenkha_vacant
+title: Let's leave the position vacant for now. 
+tags: vesenkha_candidates
+on-arrival: vesenkha_minister = "Vacant"; vesenkha_minister_party = "";
+go-to: sovnarkom_composition if vesenkha_founded = 1
