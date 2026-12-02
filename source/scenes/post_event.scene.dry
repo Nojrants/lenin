@@ -300,6 +300,21 @@ Q.welfare_minister_stats =
         + (Q.leaders[Q.welfare_minister].nationalities / 15)
     ));
 
+if (!Q.leaders[Q.vesenkha_minister]) Q.vesenkha_minister = "Vacant";
+Q.vesenkha_minister_stats =
+    (0.25 * (
+        (Q.leaders[Q.vesenkha_minister].auctoritas / 10)
+        + (Q.leaders[Q.vesenkha_minister].administration / 5)
+        + (Q.leaders[Q.vesenkha_minister].idealogism / 15)
+        + (Q.leaders[Q.vesenkha_minister].military / 15)
+        + (Q.leaders[Q.vesenkha_minister].economic / 2)
+        + (Q.leaders[Q.vesenkha_minister].partyorg / 10)
+        + (Q.leaders[Q.vesenkha_minister].diplomacy / 15)
+        + (Q.leaders[Q.vesenkha_minister].culture / 15)
+        + (Q.leaders[Q.vesenkha_minister].legalism / 10)
+        + (Q.leaders[Q.vesenkha_minister].nationalities / 15)
+    ));
+
 Q.finalefficacy_sovnarkom      = Q.efficacy_sovnarkom      - Q.sovnarkom_corruption       + Q.sovnarkom_minister_stats;
 Q.finalefficacy_foreign        = Q.efficacy_foreign        - Q.foreignaffairs_corruption  + Q.foreign_minister_stats;
 Q.finalefficacy_military       = Q.efficacy_military       - Q.military_corruption        + Q.military_minister_stats;
@@ -315,7 +330,7 @@ Q.finalefficacy_labor          = Q.efficacy_labor          - Q.labor_corruption 
 Q.finalefficacy_posts          = Q.efficacy_posts          - Q.posts_corruption           + Q.posts_minister_stats;
 Q.finalefficacy_nationalities  = Q.efficacy_nationalities  - Q.nationalities_corruption   + Q.nationalities_minister_stats;
 Q.finalefficacy_welfare        = Q.efficacy_welfare        - Q.welfare_corruption         + Q.welfare_minister_stats;
-Q.finalefficacy_vesenkha       = Q.efficacy_vesenkha       - Q.vesenkha_corruption;
+Q.finalefficacy_vesenkha       = Q.efficacy_vesenkha       - Q.vesenkha_corruption        + Q.vesenkha_minister_stats;
 Q.dreamteam_score = Q.sovnarkom_minister_stats + Q.foreign_minister_stats + Q.military_minister_stats + Q.enlightenment_minister_stats + Q.internal_minister_stats + Q.railways_minister_stats + Q.trade_minister_stats + Q.finance_minister_stats + Q.justice_minister_stats + Q.agriculture_minister_stats + Q.foodsupply_minister_stats + Q.labor_minister_stats + Q.posts_minister_stats + Q.nationalities_minister_stats + Q.welfare_minister_stats;
 
 // ACHIEVEMENTS CHECK
@@ -1250,7 +1265,7 @@ if (newWeek) {
     var ministry_weight = {
         prime: 0.5,
         foreign: 0.4, war: 0.4, interior: 0.4,
-        finance: 0.3, food: 0.3, agriculture: 0.3,
+        finance: 0.3, food: 0.3, agriculture: 0.3, vesenkha: 0.3,
         trade: 0.2, transport: 0.2, labor: 0.2, justice: 0.2, education: 0.2,
         nationalities: 0.1, welfare: 0.1, local: 0.1, property: 0.1, posts: 0.1, palaces: 0.1
     };
