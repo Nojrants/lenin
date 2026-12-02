@@ -1,7 +1,7 @@
 title: Supreme Council of National Economy
 new-page: true
 is-card: true
-view-if: year = 1917
+view-if: year = 1917 and month = 12
 tags: event
 max-visits: 1
 
