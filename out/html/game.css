@@ -364,7 +364,9 @@ body.dark-mode #qualities h1 {
 
 /* ---Music--- */
 #music_box {
-  margin-top: 1em;
+  width: auto;
+  margin: 1em 1.5em 0 1.5em;
+  padding-bottom: 0.9em;
   text-align: center;
 }
 #music_box h1 {
@@ -392,12 +394,12 @@ body.dark-mode #music_box h1 {
 }
 .music_button {
   font-family: "Minion Pro", Georgia, serif;
-  font-size: 1em;
-  min-width: 2.6em;
+  font-size: 0.8em;
+  min-width: 2.2em;
   background-color: var(--tab-color);
   color: var(--tab-text-color);
   border: none;
-  padding: 6px 10px;
+  padding: 3px 7px;
   cursor: pointer;
 }
 .music_button:hover {
