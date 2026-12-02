@@ -3,7 +3,7 @@ new-page: true
 is-card: true
 view-if: vesenkha_policy_timer == 0
 tags: sovnarkom, government
-card-image: img/vesenkha.jph
+card-image: img/vesenkha.jpg
 on-arrival: {!
   Q.vesenkha_founded = 1;
   Q.vesenkha_policy_timer += 2; Q.week_actions += 1;
