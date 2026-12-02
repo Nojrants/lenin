@@ -49,6 +49,8 @@ Q.leaders.N_Milyutin = { auctoritas: 2, administration: 3, idealogism: 2, milita
 Q.leaders.Dzerzhinsky = { auctoritas: 3.5, administration: 4, idealogism: 3, military: 3, economic: 3, partyorg: 3, diplomacy: 2, culture: 2, legalism: 2.5, nationalities: 2, faction: "Leftist", sex: "male", ethnicity: "Polish", special: "no" };
 Q.leaders.Elizarov  = { auctoritas: 2, administration: 4, idealogism: 1.5, military: 1.5, economic: 4, partyorg: 2, diplomacy: 2, culture: 1.5, legalism: 2, nationalities: 1.5, faction: "Leninist", sex: "male", ethnicity: "Russian", special: "no" };
 Q.leaders.Tomsky  = { auctoritas: 3.5, administration: 4, idealogism: 2.5, military: 1.5, economic: 4, partyorg: 3, diplomacy: 4, culture: 1, legalism: 2, nationalities: 1, faction: "Moderate", sex: "male", ethnicity: "Russian", special: "no" };
+Q.leaders.Osinsky  = { auctoritas: 3, administration: 3, idealogism: 4, military: 1, economic: 4, partyorg: 3, diplomacy: 2, culture: 1, legalism: 2.5, nationalities: 1, faction: "Leftist", sex: "male", ethnicity: "Russian", special: "no" };
+Q.leaders.Larin  = { auctoritas: 2, administration: 2.5, idealogism: 2.5, military: 1, economic: 3, partyorg: 2, diplomacy: 1.5, culture: 1.5, legalism: 2, nationalities: 1.5, faction: "Moderate", sex: "male", ethnicity: "Jewish", special: "no" };
 
 
 // Mensheviks
@@ -313,6 +315,7 @@ Q.finalefficacy_labor          = Q.efficacy_labor          - Q.labor_corruption 
 Q.finalefficacy_posts          = Q.efficacy_posts          - Q.posts_corruption           + Q.posts_minister_stats;
 Q.finalefficacy_nationalities  = Q.efficacy_nationalities  - Q.nationalities_corruption   + Q.nationalities_minister_stats;
 Q.finalefficacy_welfare        = Q.efficacy_welfare        - Q.welfare_corruption         + Q.welfare_minister_stats;
+Q.finalefficacy_vesenkha       = Q.efficacy_vesenkha       - Q.vesenkha_corruption;
 Q.dreamteam_score = Q.sovnarkom_minister_stats + Q.foreign_minister_stats + Q.military_minister_stats + Q.enlightenment_minister_stats + Q.internal_minister_stats + Q.railways_minister_stats + Q.trade_minister_stats + Q.finance_minister_stats + Q.justice_minister_stats + Q.agriculture_minister_stats + Q.foodsupply_minister_stats + Q.labor_minister_stats + Q.posts_minister_stats + Q.nationalities_minister_stats + Q.welfare_minister_stats;
 
 // ACHIEVEMENTS CHECK
@@ -1445,6 +1448,7 @@ if (Q.posts_expend < 0.1) Q.posts_expend = 0.1;
 if (Q.nationalities_expend < 0.1) Q.nationalities_expend = 0.1;
 if (Q.welfare_expend < 0.1 && Q.welfare_founded != 1) Q.welfare_expend = 0;
 if (Q.welfare_expend < 0.1 && Q.welfare_founded == 1) Q.welfare_expend = 0.1;
+if (Q.vesenkha_expend < 0.1) Q.vesenkha_expend = 0.1;
 
 Q.government_functions = (
     Q.sovnarkom_expend +
@@ -1461,7 +1465,8 @@ Q.government_functions = (
     Q.foodsupply_expend +
     Q.posts_expend +
     Q.nationalities_expend +
-    Q.welfare_expend
+    Q.welfare_expend +
+    (Q.vesenkha_founded == 1 ? Q.vesenkha_expend : 0)
 );
 
 // INVESTOR CONFIDENCE
