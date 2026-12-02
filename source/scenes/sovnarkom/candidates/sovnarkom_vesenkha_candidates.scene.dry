@@ -29,9 +29,9 @@ Suitability: ★★★★</ul>
 !}
 unavailable-subtitle: <span style="color: var(--bolshevik-color);">Moderate</span> — Skilled administrator and statesman.<ul>Overall skill: ★★★★<br>Suitability: ★★★★</ul>[?if moderates_resigned = 1 : The Moderates have resigned from government. ?]
 tags: vesenkha_candidates
-choose-if: interior_minister != "Rykov" and moderates_resigned != 1
-on-arrival: interior_minister = "Rykov"; interior_minister_party = "Bolshevik"; 
-go-to: sovnarkom_composition
+choose-if: vesenkha_minister != "Rykov" and moderates_resigned != 1
+on-arrival: vesenkha_minister = "Rykov"; vesenkha_minister_party = "Bolshevik"; 
+go-to: vesenkha if vesenkha_founded != 1; sovnarkom_composition if vesenkha_founded = 1
 
 @vesenkha_milyutin
 title: Vladimir Milyutin
@@ -48,7 +48,7 @@ Suitability: ★★☆</ul>
 tags: vesenkha_candidates
 choose-if: vesenkha_minister != "Milyutin"  
 on-arrival: vesenkha_minister = "Milyutin"; vesenkha_minister_party = "Bolshevik";
-go-to: sovnarkom_composition
+go-to: vesenkha if vesenkha_founded != 1; sovnarkom_composition if vesenkha_founded = 1
 
 @vesenkha_larin
 title: Yuri Larin
@@ -65,11 +65,11 @@ Suitability: ★☆</ul>
 tags: vesenkha_candidates
 choose-if: vesenkha_minister != "Larin"  
 on-arrival: vesenkha_minister = "Larin"; vesenkha_minister_party = "Bolshevik";
-go-to: sovnarkom_composition
+go-to: vesenkha if vesenkha_founded != 1; sovnarkom_composition if vesenkha_founded = 1
   
 
 @vesenkha_vacant
 title: Let's leave the position vacant for now. 
 tags: vesenkha_candidates
 on-arrival: vesenkha_minister = "Vacant"; vesenkha_minister_party = "";
-go-to: sovnarkom_composition if vesenkha_founded = 1
+go-to: vesenkha if vesenkha_founded != 1; sovnarkom_composition if vesenkha_founded = 1
