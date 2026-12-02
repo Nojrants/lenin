@@ -4788,12 +4788,17 @@ function specFactor(Q, o) {
 	return (1 - s) + s * num(Q.specialist_capacity, 70) / 100;
 }
 
+function councilFactor(Q) {
+	if (num(Q.vesenkha_founded) != 1) return 1;
+	return clamp(0.85 + 0.3 * num(Q.finalefficacy_vesenkha, 0.5), 0.8, 1.2);
+}
+
 function efficacy(Q, I, s, o, grade) {
 	var real = clamp(num(Q.industry_realization, I.base.real) / I.base.real, 0.3, 1.5);
 	var e = own[o].eff * real * (strikeFactor(Q, o) / I.base.strike[o]) * (specFactor(Q, o) / I.base.spec[o]);
 	e *= 1 + 0.05 * (grade - I.base.grade);
 	e *= I.tech[s] || 1;
-	if (ctrlOf[o] === 'nationalized') e *= 1 + 0.04 * (I.fund[s] || 0);
+	if (ctrlOf[o] === 'nationalized') e *= (1 + 0.04 * (I.fund[s] || 0)) * councilFactor(Q);
 	return e * disruptFactor(I, s, o) * shockFactor(I, s);
 }
 
