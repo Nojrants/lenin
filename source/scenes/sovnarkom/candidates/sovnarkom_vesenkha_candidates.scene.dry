@@ -40,13 +40,10 @@ subtitle: {!
 Overall skill: ★★<br>
 Suitability: ★★☆</ul>
 !}
-unavailable-subtitle: {!
-<span style="color: var(--bolshevik-color);">Moderate</span> — Party activist with some technical and legal expertise.<ul>
-Overall skill: ★★<br>
-Suitability: ★★☆</ul>
+unavailable-subtitle: <span style="color: var(--bolshevik-color);">Moderate</span> — Party activist with some technical and legal expertise.<ul>Overall skill: ★★<br>Suitability: ★★☆</ul>[?if moderates_resigned = 1 : The Moderates have resigned from government. ?]
 !}
 tags: vesenkha_candidates
-choose-if: vesenkha_minister != "Milyutin"  
+choose-if: vesenkha_minister != "Milyutin" and moderates_resigned != 1
 on-arrival: vesenkha_minister = "Milyutin"; vesenkha_minister_party = "Bolshevik";
 go-to: vesenkha if vesenkha_founded != 1; sovnarkom_composition if vesenkha_founded = 1
 
@@ -57,13 +54,10 @@ subtitle: {!
 Overall skill: ★★<br>
 Suitability: ★☆</ul>
 !}
-unavailable-subtitle: {!
-<span style="color: var(--bolshevik-color);">Moderate</span> — Party activist and economist.<ul>
-Overall skill: ★★<br>
-Suitability: ★☆</ul>
+unavailable-subtitle: <span style="color: var(--bolshevik-color);">Moderate</span> — Party activist and economist.<ul>Overall skill: ★★<br>Suitability: ★☆</ul>[?if moderates_resigned = 1 : The Moderates have resigned from government. ?]
 !}
 tags: vesenkha_candidates
-choose-if: vesenkha_minister != "Larin"  
+choose-if: vesenkha_minister != "Larin" and moderates_resigned != 1
 on-arrival: vesenkha_minister = "Larin"; vesenkha_minister_party = "Bolshevik";
 go-to: vesenkha if vesenkha_founded != 1; sovnarkom_composition if vesenkha_founded = 1
   
