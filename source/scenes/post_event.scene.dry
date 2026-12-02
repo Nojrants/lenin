@@ -1242,6 +1242,30 @@ for (var party of Q.parties) {
     Q[party+'_votes_display'] = Math.round(Q[party+'_normalized']*100);
 }
 
+// CABINET PATRONAGE
+if (newWeek) {
+    var ministry_weight = {
+        prime: 0.5,
+        foreign: 0.4, war: 0.4, interior: 0.4,
+        finance: 0.3, food: 0.3, agriculture: 0.3,
+        trade: 0.2, transport: 0.2, labor: 0.2, justice: 0.2, education: 0.2,
+        nationalities: 0.1, welfare: 0.1, local: 0.1, property: 0.1, posts: 0.1, palaces: 0.1
+    };
+    var party_prefix = {
+        'Left-SR': 'lsr', 'SR': 'sr', 'Right-SR': 'right_sr',
+        'Menshevik': 'm', 'Menshevik-Defensist': 'right_m', 'SD-Int': 'sdi',
+        'NS': 'popular_socialist', 'Popular Socialist': 'popular_socialist', 'Trudovik': 'popular_socialist',
+        'Kadet': 'k', 'Progressive': 'rightist', 'Octobrist': 'rightist'
+    };
+    for (var ministry in ministry_weight) {
+        var holder = Q[ministry + '_minister_party'];
+        if (!holder || holder == 'Bolshevik') continue;
+        var prefix = party_prefix[holder];
+        if (!prefix || Q[prefix + '_strength'] === undefined) continue;
+        Q[prefix + '_strength'] += ministry_weight[ministry];
+    }
+}
+
 if (newWeek) {
 	if (Q.year == 1917) {
 		Q.lsr_strength += 2; Q.left_m_strength += 1; Q.anarchist_strength += 0.2; Q.maximalist_strength += 0.5; Q.right_m_strength -= 0.5; Q.sr_strength -= 0.5; Q.right_sr_strength -= 0.5;
