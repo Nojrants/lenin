@@ -1648,6 +1648,7 @@ Q.german_offensive_week = 0;
 Q.german_offensive_from = "";
 Q.german_offensive_target = "";
 Q.german_offensive_front = "";
+Q.faustschlag_wave = 0;
 
 // constituent assembly election
 Q.election_type = "ca";
