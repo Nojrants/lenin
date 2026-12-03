@@ -1638,6 +1638,8 @@ Q.soviet_congress = 0;
 Q.ukrainian_congresses = 0;
 Q.ukrainian_congress_timer = 9; 
 Q.german_revolution_timer = 50;
+Q.renamed_party = 0; 
+Q.extraordinary_congress = 0; 
 
 // constituent assembly election
 Q.election_type = "ca";
