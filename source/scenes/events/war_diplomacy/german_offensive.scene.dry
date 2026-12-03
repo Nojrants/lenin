@@ -1,25 +1,27 @@
 title: German Offensive
 subtitle: The enemy is making their move...
 new-page: true
-view-if: german_offensive_pending = 0 and german_negotiations < 1 and ((year = 1917 and month = 11 and week = 4) or (year = 1918 and month = 1 and week = 2))
+view-if: german_negotiations < 1 and ((year = 1917 and month = 11 and week = 4 and vilna_attacked = 0) or (year = 1918 and month = 1 and week = 2 and estonia_attacked = 0))
 tags: event
 on-arrival: {!
     if (Q.year == 1917) {
         Q.german_offensive_from = 'lithuania';
         Q.german_offensive_target = 'vilna';
         Q.german_offensive_front = 'western';
+        Q.vilna_attacked = 1;
     }
     if (Q.year == 1918 && Q.month == 1) {
         Q.german_offensive_from = 'latvia';
         Q.german_offensive_target = 'estonia';
         Q.german_offensive_front = 'northern';
+        Q.estonia_attacked = 1;
     }
 
-    Q.german_offensive_divisions = window.mapOrderAttack('germany', Q.german_offensive_from, Q.german_offensive_target);
+    Q.german_offensive_divisions = window.mapDivisionCount(Q.german_offensive_from, 'germany');
+    window.mapAttackNow([{ faction: 'germany', from: Q.german_offensive_from, to: Q.german_offensive_target }]);
     Q.german_offensive_from_name = window.mapProvinces[Q.german_offensive_from].name;
     Q.german_offensive_target_name = window.mapProvinces[Q.german_offensive_target].name;
-    Q.defense_outcome_timer = 1;
-    Q.german_offensive_pending = 1;
+    Q.german_offensive_held = window.mapController(Q.german_offensive_target) == 'bolsheviks' ? 1 : 0;
 !}
 
 = German Offensive
@@ -28,4 +30,4 @@ on-arrival: {!
 
 [?if year = 1918 and month = 1 : With no response from our government, the Germans have decided to renew their offensive to force us to the negotiating table. ?]
 
-- @root: Prepare our defenses...
+- @defense_outcome: Our army is fighting on the defensive...
