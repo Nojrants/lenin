@@ -1758,7 +1758,7 @@ for (var bracket = 1; bracket <= 5; bracket++) {
     var reach = Math.pow(Math.min(1, Math.max(0, income_collection)), bracket_difficulty[bracket - 1]);
     Q['income_tax_collection_' + bracket] = reach;
     Q['income_tax_yield_' + bracket] = Q['income_tax_base_' + bracket] * reach;
-    Q['income_tax_' + bracket] = Q['income_tax_yield_' + bracket] * Q['income_tax_rate_' + bracket];
+    Q['income_tax_' + bracket] = Q['income_tax_yield_' + bracket] * window.taxCurve(Q['income_tax_rate_' + bracket]);
     Q.income_tax += Q['income_tax_' + bracket];
 }
 
@@ -1820,7 +1820,7 @@ Q.property_tax =
     )
 )
 *
-Q.wealth_tax_rate
+window.taxCurve(Q.wealth_tax_rate)
 *
 (
     ((Q.wealth_tax_efficacy / 4 * 3) + (Q.finalefficacy_finance / 4))
@@ -1844,15 +1844,15 @@ Q.business_tax =
     )
 )
 *
-Q.business_tax_rate
+window.taxCurve(Q.business_tax_rate)
 *
 (
     ((Q.business_tax_efficacy / 4 * 3) + (Q.finalefficacy_finance / 4))
 );
 
 // revenue per point of rate, for the estimates on the finance page
-if (Q.wealth_tax_rate > 0) Q.property_tax_yield = Q.property_tax / Q.wealth_tax_rate;
-if (Q.business_tax_rate > 0) Q.business_tax_yield = Q.business_tax / Q.business_tax_rate;
+if (Q.wealth_tax_rate > 0) Q.property_tax_yield = Q.property_tax / window.taxCurve(Q.wealth_tax_rate);
+if (Q.business_tax_rate > 0) Q.business_tax_yield = Q.business_tax / window.taxCurve(Q.business_tax_rate);
 if (Q.syndicate_levy_rate > 0) Q.syndicate_levy_yield = Q.syndicate_levy / Q.syndicate_levy_rate;
 
 if (Q.bagmen_tax == 1) {
