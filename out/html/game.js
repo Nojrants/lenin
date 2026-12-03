@@ -4570,6 +4570,14 @@ window.sceneStep = function(sceneId) {
     window.scrollTo(0, scroll);
 };
 
+// TAX CURVE
+// tax rates are on an abstract 0-5 scale; above 1.5 each extra point collects less, so 5 yields about three times 1
+window.taxCurve = function(rate) {
+    rate = Math.max(0, rate || 0);
+    if (rate <= 1.5) return rate;
+    return 1.5 * Math.pow(rate / 1.5, 0.6);
+};
+
 // INDUSTRY SECTION
 
 (function() {
