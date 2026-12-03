@@ -41,7 +41,6 @@ Overall skill: ★★<br>
 Suitability: ★★☆</ul>
 !}
 unavailable-subtitle: <span style="color: var(--bolshevik-color);">Moderate</span> — Party activist with some technical and legal expertise.<ul>Overall skill: ★★<br>Suitability: ★★☆</ul>[?if moderates_resigned = 1 : The Moderates have resigned from government. ?]
-!}
 tags: vesenkha_candidates
 choose-if: vesenkha_minister != "Milyutin" and moderates_resigned != 1
 on-arrival: vesenkha_minister = "Milyutin"; vesenkha_minister_party = "Bolshevik";
