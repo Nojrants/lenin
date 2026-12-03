@@ -4564,6 +4564,12 @@ window.tradeFundStep = function(key, delta) {
     window.scrollTo(0, scroll);
 };
 
+window.sceneStep = function(sceneId) {
+    var scroll = window.scrollY;
+    window.dendryUI.dendryEngine.goToScene(sceneId);
+    window.scrollTo(0, scroll);
+};
+
 // INDUSTRY SECTION
 
 (function() {
