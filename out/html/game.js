@@ -4541,6 +4541,18 @@ $(function() {
 });
 
 
+// TARIFF BUTTONS
+window.tariffStep = function(kind, good, delta) {
+    var engine = window.dendryUI.dendryEngine;
+    var Q = engine.state.qualities;
+    var key = 'tariff_' + kind + '_' + good;
+    var max = kind == 'imp' ? 1 : 0.5;
+    Q[key] = Math.round(100 * Math.min(max, Math.max(0, (Q[key] || 0) + delta))) / 100;
+    var scroll = window.scrollY;
+    engine.goToScene('trade.tariffs');
+    window.scrollTo(0, scroll);
+};
+
 // INDUSTRY SECTION
 
 (function() {
