@@ -1641,6 +1641,8 @@ Q.german_revolution_timer = 50;
 Q.renamed_party = 0; 
 Q.extraordinary_congress = 0; 
 Q.party_congresses = 7;
+Q.party_congress_name = "8th";
+Q.party_short_name = "RSDLP(b)";
 
 // constituent assembly election
 Q.election_type = "ca";
