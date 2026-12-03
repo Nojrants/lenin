@@ -86,9 +86,9 @@ on-arrival: {!
     <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Machinery</b><span style="float:right;">[+ vsnkh_fill_machinery +]%</span></div>
     <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Rolling Stock</b><span style="float:right;">[+ vsnkh_fill_transport +]%</span></div>
     <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Timber</b><span style="float:right;">[+ vsnkh_fill_timber +]%</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Coal</b><span style="float:right;">[+ vsnkh_fill_coal +]%</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Oil</b><span style="float:right;">[+ vsnkh_fill_oil +]%</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Ore</b><span style="float:right;">[+ vsnkh_fill_ore +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Coal &amp; Coke</b><span style="float:right;">[+ vsnkh_fill_coal +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Petroleum</b><span style="float:right;">[+ vsnkh_fill_oil +]%</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Metal Ores</b><span style="float:right;">[+ vsnkh_fill_ore +]%</span></div>
     <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Materials</b><span style="float:right;">[+ vsnkh_fill_materials +]%</span></div>
   </div>
 </td>
@@ -233,17 +233,17 @@ State funding raises the output of nationalized enterprises in a sector. The cos
 <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_timber +]%</td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Coal</span></td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Coal &amp; Coke</span></td>
 <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_coal +]</td>
 <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_coal +]%</td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Oil</span></td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Petroleum</span></td>
 <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_oil +]</td>
 <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_oil +]%</td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Ore</span></td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Metal Ores</span></td>
 <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fund_name_ore +]</td>
 <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ vsnkh_fill_ore +]%</td>
 </tr>
@@ -419,7 +419,7 @@ on-arrival: {!
 !}
 
 @coal_header
-title: Coal
+title: Coal & Coke
 go-to: funding
 
 @increase_fund_coal
@@ -441,7 +441,7 @@ on-arrival: {!
 !}
 
 @oil_header
-title: Oil
+title: Petroleum
 go-to: funding
 
 @increase_fund_oil
@@ -463,7 +463,7 @@ on-arrival: {!
 !}
 
 @ore_header
-title: Ore
+title: Metal Ores
 go-to: funding
 
 @increase_fund_ore
