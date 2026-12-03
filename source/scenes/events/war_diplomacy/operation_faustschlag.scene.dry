@@ -1,45 +1,75 @@
 title: Operation Faustschlag
-subtitle: The Germans are rapidly advancing!
+subtitle: [?if faustschlag_wave = 0 :The Germans are rapidly advancing!?][?if faustschlag_wave = 1 :The Germans continue the advance...?]
 new-page: true
-max-visits: 1
 tags: event
-view-if: german_waiting_timer = 0 and german_negotiations = 3
+view-if: german_waiting_timer = 0 and faustschlag_wave < 2 and ((faustschlag_wave = 0 and german_negotiations = 3) or (faustschlag_wave = 1 and german_negotiations = 4))
 on-arrival: {!
-    Q.instability += 10;
+    Q.faustschlag_wave += 1;
+    Q.instability += Q.faustschlag_wave == 1 ? 10 : 15;
     Q.german_waiting_timer = 1;
     if (Q.refuse_treaty) { Q.german_offensive_timer = 1; }
 
-    window.mapAddDivisions('poland', 'germany', 8);
-
     var g = function(id) { return window.mapController(id) == 'germany'; };
-    var first = [];
-    if (!g('estonia')) { first.push({ faction: 'germany', from: 'latvia', to: 'estonia' }); }
-    if (!g('vilna')) { first.push({ faction: 'germany', from: 'lithuania', to: 'vilna' }); }
-    if (!g('grodno')) { first.push({ faction: 'germany', from: 'poland', to: 'grodno', fraction: 0.5 }); }
-    if (!g('volhynia')) { first.push({ faction: 'germany', from: 'poland', to: 'volhynia' }); }
-    if (first.length) { window.mapAttackNow(first); }
+    var before = {};
+    Object.keys(window.mapProvinces).forEach(function(id) { before[id] = g(id); });
 
-    var grodno = g('grodno'), volhynia = g('volhynia');
-    if (grodno && volhynia && !g('minsk')) {
-        window.mapAttackNow([{ faction: 'germany', from: 'grodno', to: 'minsk' }]);
-    } else if (grodno && !volhynia) {
-        window.mapAttackNow([{ faction: 'germany', from: 'grodno', to: 'volhynia', fraction: 0.5 }]);
-    } else if (volhynia && !grodno) {
-        window.mapAttackNow([{ faction: 'germany', from: 'volhynia', to: 'grodno', fraction: 0.5 }]);
+    if (Q.faustschlag_wave == 1) {
+        window.mapAddDivisions('poland', 'germany', 8);
+
+        var first = [];
+        if (!g('estonia')) { first.push({ faction: 'germany', from: 'latvia', to: 'estonia' }); }
+        if (!g('vilna')) { first.push({ faction: 'germany', from: 'lithuania', to: 'vilna' }); }
+        if (!g('grodno')) { first.push({ faction: 'germany', from: 'poland', to: 'grodno', fraction: 0.5 }); }
+        if (!g('volhynia')) { first.push({ faction: 'germany', from: 'poland', to: 'volhynia' }); }
+        if (first.length) { window.mapAttackNow(first); }
+
+        var grodno = g('grodno'), volhynia = g('volhynia');
+        if (grodno && volhynia && !g('minsk')) {
+            window.mapAttackNow([{ faction: 'germany', from: 'grodno', to: 'minsk' }]);
+        } else if (grodno && !volhynia) {
+            window.mapAttackNow([{ faction: 'germany', from: 'grodno', to: 'volhynia', fraction: 0.5 }]);
+        } else if (volhynia && !grodno) {
+            window.mapAttackNow([{ faction: 'germany', from: 'volhynia', to: 'grodno', fraction: 0.5 }]);
+        }
+    } else {
+        var front = ['latvia', 'lithuania', 'poland', 'estonia', 'vilna', 'grodno', 'volhynia', 'minsk', 'pskov', 'vitebsk'];
+        var orders = [];
+        front.forEach(function(from) {
+            if (!g(from)) { return; }
+            var targets = window.mapProvinces[from].adjacent.filter(function(to) {
+                return window.mapController(to) == 'bolsheviks';
+            });
+            var free = Math.floor(window.mapDivisionCount(from, 'germany') / 2);
+            var each = targets.length ? Math.floor(free / targets.length) : 0;
+            if (each < 1) { return; }
+            targets.forEach(function(to) {
+                orders.push({ faction: 'germany', from: from, to: to, count: each });
+            });
+        });
+        if (orders.length) { window.mapAttackNow(orders); }
     }
 
-    Q.fs_estonia = g('estonia') ? 1 : 0;
-    Q.fs_vilna = g('vilna') ? 1 : 0;
-    Q.fs_grodno = g('grodno') ? 1 : 0;
-    Q.fs_volhynia = g('volhynia') ? 1 : 0;
-    Q.fs_minsk = g('minsk') ? 1 : 0;
-    Q.fs_taken = Q.fs_estonia + Q.fs_vilna + Q.fs_grodno + Q.fs_volhynia + Q.fs_minsk;
+    var fresh = function(id) { return g(id) && !before[id] ? 1 : 0; };
+    Q.fs_estonia = fresh('estonia');
+    Q.fs_vilna = fresh('vilna');
+    Q.fs_grodno = fresh('grodno');
+    Q.fs_volhynia = fresh('volhynia');
+    Q.fs_minsk = fresh('minsk');
+    Q.fs_northern = fresh('estonia') + fresh('pskov') + fresh('petrograd');
+    Q.fs_western = fresh('vilna') + fresh('grodno') + fresh('minsk') + fresh('vitebsk') + fresh('mogilev') + fresh('smolensk');
+    Q.fs_southwestern = fresh('volhynia') + fresh('chernigov');
+    var names = Object.keys(before).filter(function(id) { return fresh(id); })
+        .map(function(id) { return window.mapProvinces[id].name; });
+    Q.fs_taken = names.length;
+    Q.fs_taken_names = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : (names[0] || '');
 !}
 go-to: defeat_2 if fs_taken >= 3; defeat_1 if fs_taken >= 1; victory if fs_taken = 0
 
 = Operation Faustschlag
 
-As it turns out, the Germans weren't bluffing at Brest-Litovsk. They have launched their offensive, and their forces are rapidly advancing across the entire front. We are being informed that our own forces are crumbling at the sight of the enemy, with most retreating without putting up any resistance. Chaos and mass desertions are occurring all along the front.
+[?if faustschlag_wave = 1 : As it turns out, the Germans weren't bluffing at Brest-Litovsk. They have launched their offensive, and their forces are rapidly advancing across the entire front. We are being informed that our own forces are crumbling at the sight of the enemy, with most retreating without putting up any resistance. Chaos and mass desertions are occurring all along the front. ?]
+
+[?if faustschlag_wave = 2 : Despite our refusal to come to terms, the Germans have resumed their advance, and our broken army is in no state to stop them. ?]
 
 @defeat_2
 go-to: defeat_desc
@@ -55,8 +85,8 @@ on-arrival: {!
   if (Q.m_in_gov == 1) { Q.soldiers_m -= 5; }
   if (Q.ns_in_gov == 1) { Q.soldiers_ns -= 5; }
   if (Q.sdi_in_gov == 1) { Q.soldiers_sdi -= 5; }
-  Q.morale *= 0.8; Q.discipline *= 0.7; Q.train_capacity *= 0.85; Q.military_progress -= 2;
-  Q.northern_progress -= Q.fs_estonia; Q.western_progress -= Q.fs_vilna + Q.fs_grodno + Q.fs_minsk; Q.southwestern_progress -= Q.fs_volhynia;
+  Q.morale *= Q.faustschlag_wave == 1 ? 0.8 : 0.65; Q.discipline *= Q.faustschlag_wave == 1 ? 0.7 : 0.5; Q.train_capacity *= Q.faustschlag_wave == 1 ? 0.85 : 0.8; Q.military_progress -= 2;
+  Q.northern_progress -= Q.fs_northern; Q.western_progress -= Q.fs_western; Q.southwestern_progress -= Q.fs_southwestern;
 !}
 
 @defeat_1
@@ -73,8 +103,8 @@ on-arrival: {!
   if (Q.m_in_gov == 1) { Q.soldiers_m -= 2.5; }
   if (Q.ns_in_gov == 1) { Q.soldiers_ns -= 2.5; }
   if (Q.sdi_in_gov == 1) { Q.soldiers_sdi -= 2.5; }
-  Q.morale *= 0.9; Q.discipline *= 0.8; Q.train_capacity *= 0.95; Q.military_progress -= 1;
-  Q.northern_progress -= Q.fs_estonia; Q.western_progress -= Q.fs_vilna + Q.fs_grodno + Q.fs_minsk; Q.southwestern_progress -= Q.fs_volhynia;
+  Q.morale *= Q.faustschlag_wave == 1 ? 0.9 : 0.75; Q.discipline *= Q.faustschlag_wave == 1 ? 0.8 : 0.65; Q.train_capacity *= Q.faustschlag_wave == 1 ? 0.95 : 0.9; Q.military_progress -= 1;
+  Q.northern_progress -= Q.fs_northern; Q.western_progress -= Q.fs_western; Q.southwestern_progress -= Q.fs_southwestern;
 !}
 
 @victory
@@ -90,9 +120,10 @@ And yet, against all expectations, our lines have held. The German advance has s
 
 @defeat_desc
 
-[?if fs_estonia = 1 : In the north, the Germans have taken Estonia and are marching ever closer to Petrograd. ?]
-[?if fs_minsk = 1 : In the centre, the Germans have pushed on through Minsk, and are threatening central Russia. ?]
-[?if fs_volhynia = 1 : In the south, they've overrun Volhynia and are threatening Kyiv. ?]
+[?if faustschlag_wave = 1 and fs_estonia = 1 : In the north, the Germans have taken Estonia and are marching ever closer to Petrograd. ?]
+[?if faustschlag_wave = 1 and fs_minsk = 1 : In the centre, the Germans have pushed on through Minsk, and are threatening central Russia. ?]
+[?if faustschlag_wave = 1 and fs_volhynia = 1 : In the south, they've overrun Volhynia and are threatening Kyiv. ?]
+[?if faustschlag_wave = 2 and fs_taken >= 1 : The Germans have pushed on and taken [+ fs_taken_names +]. ?]
 
 An emergency meeting of the Central Committee is called, where Lenin desperately argues for accepting the peace terms. Still unconvinced, Bukharin argues that the German offensive was anticipated, and that they should keep up the defense.
 
