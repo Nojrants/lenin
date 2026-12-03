@@ -4738,8 +4738,9 @@ function accessNow(I) { return clamp(I.access + 0.1 * (I.ports || 0), 0, 1); }
 function clearGood(I, g, S0, fixed, spend, tar) {
 	var p = I.price[g], T = trade0[g];
 	var freight = freightNow(I), access = accessNow(I);
-	var pimp = I.world[g] * (1 + tar.imp[g]) * (1 + freight);
-	var pexp = I.world[g] * (1 - tar.exp[g]) * (1 - freight);
+	var timp = tar.imp[g] * (1 - tar.evImp[g]), texp = tar.exp[g] * (1 - tar.evExp[g]);
+	var pimp = I.world[g] * (1 + timp) * (1 + freight);
+	var pexp = I.world[g] * (1 - texp) * (1 - freight);
 	var capI = T.ic * I.o0[g] * access, capX = T.ec * I.o0[g] * access;
 	// regular trade follows the price gap, extra trade only covers shortages and gluts
 	var Ms = T.m > 0 ? Math.min(capI, T.m * I.o0[g] * Math.pow(clamp(p / pimp, 0.3, 2.5), 2)) : 0;
@@ -4767,15 +4768,25 @@ function clearGood(I, g, S0, fixed, spend, tar) {
 	return {
 		p: np, M: M, X: X, demand: d, supply: supply,
 		fill: d > 1e-9 ? Math.min(1, supply / d) : 1,
-		duty: M * I.world[g] * tar.imp[g] + X * I.world[g] * tar.exp[g]
+		duty: M * I.world[g] * timp + X * I.world[g] * texp,
+		smuggled: M * I.world[g] * tar.imp[g] * tar.evImp[g] + X * I.world[g] * tar.exp[g] * tar.evExp[g]
 	};
 }
 
+// share of a duty that is smuggled past the customs posts, rising steeply with the rate
+function evasion(rate, enforcement) {
+	var r = Math.pow(Math.max(0, rate), 1.5);
+	return clamp(0.75 * r / (r + 0.4) * enforcement, 0, 0.8);
+}
+
 function tariffs(Q) {
-	var t = { imp: {}, exp: {} };
+	var t = { imp: {}, exp: {}, evImp: {}, evExp: {} };
+	var enforcement = clamp(1.3 - 0.6 * num(Q.finalefficacy_trade, 0.5), 0.5, 1.3);
 	each(goods, function(g) {
 		t.imp[g] = Math.max(0, num(Q['tariff_imp_' + g]));
 		t.exp[g] = clamp(num(Q['tariff_exp_' + g]), 0, 0.9);
+		t.evImp[g] = evasion(t.imp[g], enforcement);
+		t.evExp[g] = evasion(t.exp[g], enforcement);
 	});
 	return t;
 }
@@ -5200,10 +5211,12 @@ window.industryWeek = function(Q) {
 	}
 
 	// markets
-	var mk = {}, dutyTotal = 0, imports = {}, exports = {};
+	var mk = {}, dutyTotal = 0, smuggledTotal = 0, dutyBy = {}, imports = {}, exports = {};
 	each(goods, function(g) {
 		mk[g] = clearGood(I, g, I.stock[g], fixedD[g], spend[g], tar);
 		dutyTotal += mk[g].duty;
+		smuggledTotal += mk[g].smuggled;
+		dutyBy[g] = mk[g].duty;
 		imports[g] = mk[g].M;
 		exports[g] = mk[g].X;
 	});
@@ -5333,6 +5346,8 @@ window.industryWeek = function(Q) {
 	I.ent = ent;
 	I.levy = levyTotal;
 	I.duty = dutyTotal;
+	I.dutyBy = dutyBy;
+	I.smuggled = smuggledTotal;
 	I.subsidyPaid = subsidyTotal;
 
 	// shortages hurt
@@ -5449,6 +5464,10 @@ window.industryMirror = function(Q) {
 	}
 	var k = duty0 > 1e-9 && I.base.customs > 0 ? I.base.customs / duty0 : K_GOV;
 	var impValue = 0, expValue = 0;
+	each(goods, function(g) {
+		Q['ind_customs_' + g] = Math.round((I.dutyBy ? I.dutyBy[g] : 0) * k * 1000) / 1000;
+	});
+	Q.ind_smuggled = Math.round((I.smuggled || 0) * k * 1000) / 1000;
 	each(goods, function(g) {
 		var m = I.last.imports ? I.last.imports[g] : I.o0[g] * trade0[g].m;
 		var x = I.last.exports ? I.last.exports[g] : I.o0[g] * trade0[g].x;
