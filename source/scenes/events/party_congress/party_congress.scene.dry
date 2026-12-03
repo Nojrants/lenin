@@ -1,4 +1,4 @@
-title: Party Congress
+title: [+ party_congress_name +] Congress of the [+ party_short_name +]
 new-page: true
 view-if: party_congress_timer = 0
 max-visits: 1
@@ -8,6 +8,15 @@ set-jump: party_congress.post_election
 on-arrival: {!
     if (Q.extraordinary_congress == 1) { Q.congress_modifier = 0.65; } else { Q.congress_modifier = 1; }
     Q.leninist_majority = 0; 
+    Q.party_congresses += 1;
+    var n = Q.party_congresses, suffix = "th";
+    if (n % 100 < 11 || n % 100 > 13) {
+        if (n % 10 == 1) { suffix = "st"; }
+        else if (n % 10 == 2) { suffix = "nd"; }
+        else if (n % 10 == 3) { suffix = "rd"; }
+    }
+    Q.party_congress_name = n + suffix + (Q.extraordinary_congress == 1 ? " Extraordinary" : "");
+    Q.party_short_name = ["RSDLP(b)", "RCP(b)", "VKP(b)", "CPSU"][Q.renamed_party] || "RSDLP(b)";
 !}
 
 @post_election
@@ -67,7 +76,7 @@ if (window && d3) {
 }
 !}
 
-= Party Congress
+= [+ party_congress_name +] Congress of the [+ party_short_name +]
 
 {!<svg id="soviet" viewBox="0 0 625 310"> </svg>!}
 
