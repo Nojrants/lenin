@@ -297,17 +297,13 @@ on-arrival: {!
 title: TARIFFS
 new-page: true
 on-arrival: {!
-  Q.customs_estimate = 0;
   for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials', 'produce']) {
       Q['tariff_imp_' + good] = Math.round(100 * (Q['tariff_imp_' + good] || 0))/100;
       Q['tariff_exp_' + good] = Math.round(100 * (Q['tariff_exp_' + good] || 0))/100;
       Q['ind_tariff_' + good] = Math.round(100 * Q['tariff_imp_' + good]);
       Q['ind_duty_' + good] = Math.round(100 * Q['tariff_exp_' + good]);
-      Q['ind_customs_' + good] = Math.round(100 * (Q['ind_customs_' + good] || 0))/100;
-      Q.customs_estimate += Q['ind_customs_' + good];
   }
-  Q.customs_estimate = Math.round(100 * Q.customs_estimate)/100;
-  Q.smuggled_display = Math.round(100 * ((Q.ind_smuggled || 0) + (Q.produce_smuggled || 0)))/100;
+  window.indTariffEstimate(Q);
 !}
 
 = Tariffs and Duties
@@ -337,7 +333,7 @@ on-arrival: {!
         [+ ind_duty_arms +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_arms +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_arms +]</span>
     </td>
 </tr>
 <tr>
@@ -351,7 +347,7 @@ on-arrival: {!
         [+ ind_duty_consumer +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_consumer +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_consumer +]</span>
     </td>
 </tr>
 <tr>
@@ -365,7 +361,7 @@ on-arrival: {!
         [+ ind_duty_agri +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_agri +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_agri +]</span>
     </td>
 </tr>
 <tr>
@@ -379,7 +375,7 @@ on-arrival: {!
         [+ ind_duty_machinery +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_machinery +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_machinery +]</span>
     </td>
 </tr>
 <tr>
@@ -393,7 +389,7 @@ on-arrival: {!
         [+ ind_duty_transport +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_transport +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_transport +]</span>
     </td>
 </tr>
 <tr>
@@ -407,7 +403,7 @@ on-arrival: {!
         [+ ind_duty_timber +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_timber +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_timber +]</span>
     </td>
 </tr>
 <tr>
@@ -421,7 +417,7 @@ on-arrival: {!
         [+ ind_duty_coal +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_coal +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_coal +]</span>
     </td>
 </tr>
 <tr>
@@ -435,7 +431,7 @@ on-arrival: {!
         [+ ind_duty_oil +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_oil +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_oil +]</span>
     </td>
 </tr>
 <tr>
@@ -449,7 +445,7 @@ on-arrival: {!
         [+ ind_duty_ore +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_ore +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_ore +]</span>
     </td>
 </tr>
 <tr>
@@ -463,7 +459,7 @@ on-arrival: {!
         [+ ind_duty_materials +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_materials +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_materials +]</span>
     </td>
 </tr>
 <tr>
@@ -477,7 +473,7 @@ on-arrival: {!
         [+ ind_duty_produce +]%
     </td>
     <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
-        <span style="color: var(--level1-color);">+[+ ind_customs_produce +]</span>
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_produce +]</span>
     </td>
 </tr>
 <tr>
@@ -501,7 +497,7 @@ on-arrival: {!
 <td style="text-align:center; padding:5px;">
 </td>
 <td style="text-align:center; padding:5px;">
-<span style="color: var(--level7-color);">-[+ smuggled_display +]</span>
+<span style="color: var(--level7-color);">-[+ smuggled_estimate +]</span>
 </td>
 </tr>
 </table>
@@ -521,58 +517,202 @@ on-arrival: {!
       Q['ind_tariff_' + good] = Math.round(100 * Q['tariff_imp_' + good]);
       Q['ind_duty_' + good] = Math.round(100 * Q['tariff_exp_' + good]);
   }
+  window.indTariffEstimate(Q);
 !}
 
-= Import Tariffs
+= Tariffs and Duties
 
 <table style="width:100%; border-collapse:collapse; margin:10px 0;">
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);"><b>Import<br>Tariff</b></td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <b>Import<br>Tariff</b>
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <b>Export<br>Duty</b>
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <b>Estimated<br>Revenue</b>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Military Equipment</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_arms +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Military Equipment</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_arms +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_arms +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_arms +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Consumer Goods</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_consumer +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Consumer Goods</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_consumer +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_consumer +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_consumer +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Farm Equipment</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_agri +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Farm Supplies</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_agri +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_agri +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_agri +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Machinery</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_machinery +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Machinery</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_machinery +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_machinery +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_machinery +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Rolling Stock</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_transport +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Rolling Stock</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_transport +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_transport +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_transport +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Timber</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_timber +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Timber</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_timber +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_timber +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_timber +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Coal</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_coal +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Coal</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_coal +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_coal +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_coal +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Oil</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_oil +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Oil</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_oil +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_oil +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_oil +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Ore</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_ore +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Ore</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_ore +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_ore +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_ore +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Raw Materials</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_materials +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Raw Materials</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_materials +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_materials +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_materials +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px;"><span style="color: var(--bolshevik-color); font-weight:bold;">Agricultural Produce</span></td>
-<td style="text-align:center; padding:5px;">[+ ind_tariff_produce +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:2px solid rgba(128,128,128,0.6);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Agricultural Produce</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+        [+ ind_tariff_produce +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+        [+ ind_duty_produce +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_produce +]</span>
+    </td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px;">
+<span style="color: var(--bolshevik-color); font-weight:bold;">Total Customs Revenue</span>
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+<span style="color: var(--level1-color);">+[+ customs_estimate +]</span>
+</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px;">
+<span style="color: var(--bolshevik-color); font-weight:bold;">Lost to Smuggling</span>
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+<span style="color: var(--level7-color);">-[+ smuggled_estimate +]</span>
+</td>
 </tr>
 </table>
 
@@ -612,38 +752,202 @@ on-arrival: {!
       Q['ind_tariff_' + good] = Math.round(100 * Q['tariff_imp_' + good]);
       Q['ind_duty_' + good] = Math.round(100 * Q['tariff_exp_' + good]);
   }
+  window.indTariffEstimate(Q);
 !}
 
-= Export Duties
+= Tariffs and Duties
 
 <table style="width:100%; border-collapse:collapse; margin:10px 0;">
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);"><b>Export<br>Duty</b></td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <b>Import<br>Tariff</b>
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <b>Export<br>Duty</b>
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <b>Estimated<br>Revenue</b>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Timber</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_timber +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Military Equipment</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_arms +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_arms +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_arms +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Coal</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_coal +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Consumer Goods</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_consumer +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_consumer +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_consumer +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Oil</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_oil +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Farm Supplies</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_agri +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_agri +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_agri +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Ore</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_ore +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Machinery</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_machinery +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_machinery +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_machinery +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Raw Materials</span></td>
-<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_materials +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Rolling Stock</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_transport +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_transport +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_transport +]</span>
+    </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px;"><span style="color: var(--bolshevik-color); font-weight:bold;">Agricultural Produce</span></td>
-<td style="text-align:center; padding:5px;">[+ ind_duty_produce +]%</td>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Timber</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_timber +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_timber +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_timber +]</span>
+    </td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Coal</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_coal +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_coal +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_coal +]</span>
+    </td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Oil</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_oil +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_oil +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_oil +]</span>
+    </td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Ore</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_ore +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_ore +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_ore +]</span>
+    </td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Raw Materials</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_tariff_materials +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        [+ ind_duty_materials +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_materials +]</span>
+    </td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:2px solid rgba(128,128,128,0.6);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Agricultural Produce</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+        [+ ind_tariff_produce +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+        [+ ind_duty_produce +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_est_produce +]</span>
+    </td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px;">
+<span style="color: var(--bolshevik-color); font-weight:bold;">Total Customs Revenue</span>
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+<span style="color: var(--level1-color);">+[+ customs_estimate +]</span>
+</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px;">
+<span style="color: var(--bolshevik-color); font-weight:bold;">Lost to Smuggling</span>
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+<span style="color: var(--level7-color);">-[+ smuggled_estimate +]</span>
+</td>
 </tr>
 </table>
 
