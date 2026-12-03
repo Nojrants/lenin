@@ -1,7 +1,7 @@
 title: German Offensive
 subtitle: The enemy is making their move...
 new-page: true
-view-if: german_negotiations < 1 and ((year = 1917 and month = 11 and week = 4) or (year = 1918 and month = 1 and week = 2))
+view-if: german_offensive_pending = 0 and german_negotiations < 1 and ((year = 1917 and month = 11 and week = 4) or (year = 1918 and month = 1 and week = 2))
 tags: event
 on-arrival: {!
     if (Q.year == 1917) {
@@ -18,7 +18,7 @@ on-arrival: {!
     Q.german_offensive_divisions = window.mapOrderAttack('germany', Q.german_offensive_from, Q.german_offensive_target);
     Q.german_offensive_from_name = window.mapProvinces[Q.german_offensive_from].name;
     Q.german_offensive_target_name = window.mapProvinces[Q.german_offensive_target].name;
-    Q.german_offensive_week = Q.week;
+    Q.defense_outcome_timer = 1;
     Q.german_offensive_pending = 1;
 !}
 
@@ -28,4 +28,4 @@ on-arrival: {!
 
 [?if year = 1918 and month = 1 : With no response from our government, the Germans have decided to renew their offensive to force us to the negotiating table. ?]
 
-- @defense_outcome: Prepare our defenses...
+- @root: Prepare our defenses...
