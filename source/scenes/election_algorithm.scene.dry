@@ -373,6 +373,45 @@ go-to: jumpScene
 
 
 
+######################################### BOLSHEVIK PARTY ELECTION
+@bolshevik_party_election
+title: Bolshevik Party Election
+on-arrival: {!
+
+Q.bolshevik_factions = ["leftcom", "leninist", "moderate", "nonfactional"];
+Q.b_nonfactional_strength = Q.b_dissent * 10; 
+
+
+var total_strength = 0;
+for (var faction of Q.bolshevik_factions) {
+    if (!Q[faction + '_strength'] || Q[faction + '_strength'] <= 4) {
+        Q[faction + '_strength'] = 4;
+    }
+    total_strength += Q[faction + '_strength'];
+}
+if (total_strength <= 0) { total_strength = 1; }
+
+for (var faction of Q.bolshevik_factions) {
+    Q[faction + '_normalized'] =
+        Q[faction + '_strength'] / total_strength;
+    Q[faction + '_percentage'] =
+        Math.round(Q[faction + '_normalized'] * 1000) / 10;
+}
+
+var total_delegates = 30 + (60 - Q.instability) + Q.b_strength;
+for (var faction of Q.bolshevik_factions) {
+    Q[faction + '_delegates'] =
+        Math.round(
+            Q[faction + '_normalized'] *
+            total_delegates
+        );
+}
+
+!}
+go-to: jumpScene
+
+
+
 ######################################### CENTRAL COMMITTEE
 @central_committee
 title: Central Committee
