@@ -6,6 +6,7 @@ view-if: german_negotiations = 4 or german_negotiations = 5
 on-arrival: {!
   if (Q.party_congress_timer > 4) Q.party_congress_timer = 4;
   Q.b_dissent * 1.1; 
+  Q.extraordinary_congress = 1; 
 !}
 
 = Extraordinary Congress
