@@ -398,7 +398,7 @@ for (var faction of Q.bolshevik_factions) {
         Math.round(Q[faction + '_normalized'] * 1000) / 10;
 }
 
-var total_delegates = Q.base_congress_size + (60 - Q.instability) + Q.b_strength;
+var total_delegates = (30 + (60 - Q.instability) + Q.b_strength) * Q.congress_modifier;
 for (var faction of Q.bolshevik_factions) {
     Q[faction + '_delegates'] =
         Math.round(
