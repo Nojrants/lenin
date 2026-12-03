@@ -298,16 +298,16 @@ title: TARIFFS
 new-page: true
 on-arrival: {!
   Q.customs_estimate = 0;
-  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials']) {
-      Q['tariff_imp_' + good] = Math.round(100 * Q['tariff_imp_' + good])/100;
-      Q['tariff_exp_' + good] = Math.round(100 * Q['tariff_exp_' + good])/100;
+  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials', 'produce']) {
+      Q['tariff_imp_' + good] = Math.round(100 * (Q['tariff_imp_' + good] || 0))/100;
+      Q['tariff_exp_' + good] = Math.round(100 * (Q['tariff_exp_' + good] || 0))/100;
       Q['ind_tariff_' + good] = Math.round(100 * Q['tariff_imp_' + good]);
       Q['ind_duty_' + good] = Math.round(100 * Q['tariff_exp_' + good]);
-      var estimate = Q['ind_imp_value_' + good] * Q['tariff_imp_' + good] + Q['ind_exp_value_' + good] * Q['tariff_exp_' + good];
-      Q['ind_customs_' + good] = Math.round(100 * estimate)/100;
-      Q.customs_estimate += estimate;
+      Q['ind_customs_' + good] = Math.round(100 * (Q['ind_customs_' + good] || 0))/100;
+      Q.customs_estimate += Q['ind_customs_' + good];
   }
   Q.customs_estimate = Math.round(100 * Q.customs_estimate)/100;
+  Q.smuggled_display = Math.round(100 * ((Q.ind_smuggled || 0) + (Q.produce_smuggled || 0)))/100;
 !}
 
 = Tariffs and Duties
@@ -317,13 +317,13 @@ on-arrival: {!
 <td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	</td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <b>Import Tariff</b>
+        <b>Import<br>Tariff</b>
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <b>Export Duty</b>
+        <b>Export<br>Duty</b>
     </td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <b>Estimated Revenue</b>
+        <b>Estimated<br>Revenue</b>
     </td>
 </tr>
 <tr>
@@ -453,17 +453,31 @@ on-arrival: {!
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:2px solid rgba(128,128,128,0.6);">
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Raw Materials</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         [+ ind_tariff_materials +]%
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         [+ ind_duty_materials +]%
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_materials +]</span>
+    </td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:2px solid rgba(128,128,128,0.6);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Agricultural Produce</span>
+	</td>
+    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+        [+ ind_tariff_produce +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+        [+ ind_duty_produce +]%
+    </td>
+    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+        <span style="color: var(--level1-color);">+[+ ind_customs_produce +]</span>
     </td>
 </tr>
 <tr>
@@ -478,9 +492,90 @@ on-arrival: {!
 <span style="color: var(--level1-color);">+[+ customs_estimate +]</span>
 </td>
 </tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px;">
+<span style="color: var(--bolshevik-color); font-weight:bold;">Lost to Smuggling</span>
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+</td>
+<td style="text-align:center; padding:5px;">
+<span style="color: var(--level7-color);">-[+ smuggled_display +]</span>
+</td>
+</tr>
 </table>
 
-- @import_tariffs_header
+- @import_tariffs
+- @export_duties
+- @trade_return
+
+
+@import_tariffs
+title: Import tariffs
+new-page: true
+on-arrival: {!
+  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials', 'produce']) {
+      Q['tariff_imp_' + good] = Math.round(100 * (Q['tariff_imp_' + good] || 0))/100;
+      Q['tariff_exp_' + good] = Math.round(100 * (Q['tariff_exp_' + good] || 0))/100;
+      Q['ind_tariff_' + good] = Math.round(100 * Q['tariff_imp_' + good]);
+      Q['ind_duty_' + good] = Math.round(100 * Q['tariff_exp_' + good]);
+  }
+!}
+
+= Import Tariffs
+
+<table style="width:100%; border-collapse:collapse; margin:10px 0;">
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);"><b>Import<br>Tariff</b></td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Military Equipment</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_arms +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Consumer Goods</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_consumer +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Farm Equipment</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_agri +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Machinery</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_machinery +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Rolling Stock</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_transport +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Timber</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_timber +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Coal</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_coal +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Oil</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_oil +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Ore</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_ore +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Raw Materials</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_tariff_materials +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px;"><span style="color: var(--bolshevik-color); font-weight:bold;">Agricultural Produce</span></td>
+<td style="text-align:center; padding:5px;">[+ ind_tariff_produce +]%</td>
+</tr>
+</table>
+
 - @increase_all_tariffs
 - @decrease_all_tariffs
 - @increase_tariff_arms
@@ -503,7 +598,55 @@ on-arrival: {!
 - @decrease_tariff_ore
 - @increase_tariff_materials
 - @decrease_tariff_materials
-- @export_duties_header
+- @increase_tariff_produce
+- @decrease_tariff_produce
+- @tariffs: Return to tariffs and duties
+
+@export_duties
+title: Export duties
+new-page: true
+on-arrival: {!
+  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials', 'produce']) {
+      Q['tariff_imp_' + good] = Math.round(100 * (Q['tariff_imp_' + good] || 0))/100;
+      Q['tariff_exp_' + good] = Math.round(100 * (Q['tariff_exp_' + good] || 0))/100;
+      Q['ind_tariff_' + good] = Math.round(100 * Q['tariff_imp_' + good]);
+      Q['ind_duty_' + good] = Math.round(100 * Q['tariff_exp_' + good]);
+  }
+!}
+
+= Export Duties
+
+<table style="width:100%; border-collapse:collapse; margin:10px 0;">
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);"><b>Export<br>Duty</b></td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Timber</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_timber +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Coal</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_coal +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Oil</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_oil +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Ore</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_ore +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--bolshevik-color); font-weight:bold;">Raw Materials</span></td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ ind_duty_materials +]%</td>
+</tr>
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px;"><span style="color: var(--bolshevik-color); font-weight:bold;">Agricultural Produce</span></td>
+<td style="text-align:center; padding:5px;">[+ ind_duty_produce +]%</td>
+</tr>
+</table>
+
 - @increase_duty_timber
 - @decrease_duty_timber
 - @increase_duty_coal
@@ -514,241 +657,262 @@ on-arrival: {!
 - @decrease_duty_ore
 - @increase_duty_materials
 - @decrease_duty_materials
-- @trade_return
+- @increase_duty_produce
+- @decrease_duty_produce
+- @tariffs: Return to tariffs and duties
 
+@increase_tariff_produce
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on agricultural produce.
+go-to: import_tariffs
+choose-if: tariff_imp_produce < 0.99
+unavailable-subtitle: The tariff is already at the maximum.
+on-arrival: tariff_imp_produce += 0.05;
 
-@import_tariffs_header
-title: Import tariffs
-go-to: tariffs
+@decrease_tariff_produce
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on agricultural produce.
+go-to: import_tariffs
+choose-if: tariff_imp_produce > 0.01
+unavailable-subtitle: The tariff is already at zero.
+on-arrival: tariff_imp_produce -= 0.05;
+
+@increase_duty_produce
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on agricultural produce.
+go-to: export_duties
+choose-if: tariff_exp_produce < 0.49
+unavailable-subtitle: The duty is already at the maximum.
+on-arrival: tariff_exp_produce += 0.05;
+
+@decrease_duty_produce
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on agricultural produce.
+go-to: export_duties
+choose-if: tariff_exp_produce > 0.01
+unavailable-subtitle: The duty is already at zero.
+on-arrival: tariff_exp_produce -= 0.05;
 
 @increase_all_tariffs
-title: – Increase across the board.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase across the board.
+go-to: import_tariffs
 on-arrival: {!
-  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials']) {
+  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials', 'produce']) {
       Q['tariff_imp_' + good] = Math.min(1, Q['tariff_imp_' + good] + 0.05);
   }
 !}
 
 @decrease_all_tariffs
-title: – Decrease across the board.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease across the board.
+go-to: import_tariffs
 on-arrival: {!
-  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials']) {
+  for (var good of ['arms', 'consumer', 'agri', 'machinery', 'transport', 'timber', 'coal', 'oil', 'ore', 'materials', 'produce']) {
       Q['tariff_imp_' + good] = Math.max(0, Q['tariff_imp_' + good] - 0.05);
   }
 !}
 
 @increase_tariff_arms
-title: – Increase on military equipment.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on military equipment.
+go-to: import_tariffs
 choose-if: tariff_imp_arms < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_arms += 0.05;
 
 @decrease_tariff_arms
-title: – Decrease on military equipment.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on military equipment.
+go-to: import_tariffs
 choose-if: tariff_imp_arms > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_arms -= 0.05;
 
 @increase_tariff_consumer
-title: – Increase on consumer goods.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on consumer goods.
+go-to: import_tariffs
 choose-if: tariff_imp_consumer < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_consumer += 0.05;
 
 @decrease_tariff_consumer
-title: – Decrease on consumer goods.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on consumer goods.
+go-to: import_tariffs
 choose-if: tariff_imp_consumer > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_consumer -= 0.05;
 
 @increase_tariff_agri
-title: – Increase on farm supplies.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on farm supplies.
+go-to: import_tariffs
 choose-if: tariff_imp_agri < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_agri += 0.05;
 
 @decrease_tariff_agri
-title: – Decrease on farm supplies.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on farm supplies.
+go-to: import_tariffs
 choose-if: tariff_imp_agri > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_agri -= 0.05;
 
 @increase_tariff_machinery
-title: – Increase on machinery.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on machinery.
+go-to: import_tariffs
 choose-if: tariff_imp_machinery < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_machinery += 0.05;
 
 @decrease_tariff_machinery
-title: – Decrease on machinery.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on machinery.
+go-to: import_tariffs
 choose-if: tariff_imp_machinery > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_machinery -= 0.05;
 
 @increase_tariff_transport
-title: – Increase on rolling stock.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on rolling stock.
+go-to: import_tariffs
 choose-if: tariff_imp_transport < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_transport += 0.05;
 
 @decrease_tariff_transport
-title: – Decrease on rolling stock.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on rolling stock.
+go-to: import_tariffs
 choose-if: tariff_imp_transport > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_transport -= 0.05;
 
 @increase_tariff_timber
-title: – Increase on timber.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on timber.
+go-to: import_tariffs
 choose-if: tariff_imp_timber < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_timber += 0.05;
 
 @decrease_tariff_timber
-title: – Decrease on timber.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on timber.
+go-to: import_tariffs
 choose-if: tariff_imp_timber > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_timber -= 0.05;
 
 @increase_tariff_coal
-title: – Increase on coal.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on coal.
+go-to: import_tariffs
 choose-if: tariff_imp_coal < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_coal += 0.05;
 
 @decrease_tariff_coal
-title: – Decrease on coal.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on coal.
+go-to: import_tariffs
 choose-if: tariff_imp_coal > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_coal -= 0.05;
 
 @increase_tariff_oil
-title: – Increase on oil.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on oil.
+go-to: import_tariffs
 choose-if: tariff_imp_oil < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_oil += 0.05;
 
 @decrease_tariff_oil
-title: – Decrease on oil.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on oil.
+go-to: import_tariffs
 choose-if: tariff_imp_oil > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_oil -= 0.05;
 
 @increase_tariff_ore
-title: – Increase on ore.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on ore.
+go-to: import_tariffs
 choose-if: tariff_imp_ore < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_ore += 0.05;
 
 @decrease_tariff_ore
-title: – Decrease on ore.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on ore.
+go-to: import_tariffs
 choose-if: tariff_imp_ore > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_ore -= 0.05;
 
 @increase_tariff_materials
-title: – Increase on raw materials.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on raw materials.
+go-to: import_tariffs
 choose-if: tariff_imp_materials < 0.99
 unavailable-subtitle: The tariff is already at the maximum.
 on-arrival: tariff_imp_materials += 0.05;
 
 @decrease_tariff_materials
-title: – Decrease on raw materials.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on raw materials.
+go-to: import_tariffs
 choose-if: tariff_imp_materials > 0.01
 unavailable-subtitle: The tariff is already at zero.
 on-arrival: tariff_imp_materials -= 0.05;
 
-@export_duties_header
-title: Export duties
-go-to: tariffs
-
 @increase_duty_timber
-title: – Increase on timber.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on timber.
+go-to: export_duties
 choose-if: tariff_exp_timber < 0.49
 unavailable-subtitle: The duty is already at the maximum.
 on-arrival: tariff_exp_timber += 0.05;
 
 @decrease_duty_timber
-title: – Decrease on timber.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on timber.
+go-to: export_duties
 choose-if: tariff_exp_timber > 0.01
 unavailable-subtitle: The duty is already at zero.
 on-arrival: tariff_exp_timber -= 0.05;
 
 @increase_duty_coal
-title: – Increase on coal.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on coal.
+go-to: export_duties
 choose-if: tariff_exp_coal < 0.49
 unavailable-subtitle: The duty is already at the maximum.
 on-arrival: tariff_exp_coal += 0.05;
 
 @decrease_duty_coal
-title: – Decrease on coal.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on coal.
+go-to: export_duties
 choose-if: tariff_exp_coal > 0.01
 unavailable-subtitle: The duty is already at zero.
 on-arrival: tariff_exp_coal -= 0.05;
 
 @increase_duty_oil
-title: – Increase on oil.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on oil.
+go-to: export_duties
 choose-if: tariff_exp_oil < 0.49
 unavailable-subtitle: The duty is already at the maximum.
 on-arrival: tariff_exp_oil += 0.05;
 
 @decrease_duty_oil
-title: – Decrease on oil.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on oil.
+go-to: export_duties
 choose-if: tariff_exp_oil > 0.01
 unavailable-subtitle: The duty is already at zero.
 on-arrival: tariff_exp_oil -= 0.05;
 
 @increase_duty_ore
-title: – Increase on ore.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on ore.
+go-to: export_duties
 choose-if: tariff_exp_ore < 0.49
 unavailable-subtitle: The duty is already at the maximum.
 on-arrival: tariff_exp_ore += 0.05;
 
 @decrease_duty_ore
-title: – Decrease on ore.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on ore.
+go-to: export_duties
 choose-if: tariff_exp_ore > 0.01
 unavailable-subtitle: The duty is already at zero.
 on-arrival: tariff_exp_ore -= 0.05;
 
 @increase_duty_materials
-title: – Increase on raw materials.
-go-to: tariffs
+title: – <span style="color: var(--level1-color);">&#9650;</span> Increase on raw materials.
+go-to: export_duties
 choose-if: tariff_exp_materials < 0.49
 unavailable-subtitle: The duty is already at the maximum.
 on-arrival: tariff_exp_materials += 0.05;
 
 @decrease_duty_materials
-title: – Decrease on raw materials.
-go-to: tariffs
+title: – <span style="color: var(--level7-color);">&#9660;</span> Decrease on raw materials.
+go-to: export_duties
 choose-if: tariff_exp_materials > 0.01
 unavailable-subtitle: The duty is already at zero.
 on-arrival: tariff_exp_materials -= 0.05;
