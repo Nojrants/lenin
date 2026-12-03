@@ -1,0 +1,92 @@
+title: Party Congress
+new-page: true
+view-if: party_congress_timer = 0
+max-visits: 1
+tags: event
+go-to: election_algorithm.bolshevik_party_election
+set-jump: party_congress.post_election
+
+@post_election
+go-to: post_election_menu
+on-arrival: {!
+    Q.coalition1 = Math.round(Q.leninist_percentage + (Q.nonfactional_percentage * Q.b_dissent));
+!}
+on-display: {!
+// do the graphs
+var data = [
+    {"id": "leftcom",
+     "legend": "Leftcoms",
+     "name": "Leftcoms",
+     "seats": Q.leftcom_delegates},
+
+    {"id": "leninist",
+     "legend": "Leninists",
+     "name": "Leninists",
+     "seats": Q.leninist_delegates},
+
+    {"id": "moderate",
+     "legend": "Moderates",
+     "name": "Moderates",
+     "seats": Q.moderate_delegates},
+
+    {"id": "other",
+     "legend": "Non-Factional",
+     "name": "Non-Factional",
+     "seats": Q.nonfactional_delegates}
+];
+if (window && d3) {
+    var width = 625;
+    var height = 625;
+    var screenWidth = document.getElementById('content').offsetWidth;
+    if (screenWidth < width - 50) {
+        width = screenWidth - 50;
+        height = width;
+        document.getElementById("soviet").style.height = width + "px";
+    }
+    var parliament = d3.parliament();
+    parliament.width(width).height(height).innerRadiusCoef(0.4);
+    parliament.enter.fromCenter(true).smallToBig(true);
+    parliament.exit.toCenter(false).bigToSmall(true);
+    d3.select("#soviet").datum(data).call(parliament);
+}
+!}
+
+= Party Congress
+
+{!<svg id="soviet" viewBox="0 0 625 310"> </svg>!}
+
+{!<table class="soviet-table">!}
+{!<tr>
+<th>Faction</th>
+<th style="text-align: center;">Delegates</th>
+<th style="text-align: center;">Percent</th>
+</tr>!}
+
+{!<tr>
+<td><div class="party-box box leftcom"></div>Leftcoms</td>
+<td>!}[+ leftcom_delegates +]{!</td>
+<td>!}[+ leftcom_percentage +]%{!</td>
+</tr>!}
+
+{!<tr>
+<td><div class="party-box box leninist"></div>Leninists</td>
+<td>!}[+ leninist_delegates +]{!</td>
+<td>!}[+ leninist_percentage +]%{!</td>
+
+</tr>!}
+
+{!<tr>
+<td><div class="party-box box moderate"></div>Moderates</td>
+<td>!}[+ moderate_delegates +]{!</td>
+<td>!}[+ moderate_percentage +]%{!</td>
+</tr>!}
+
+{!<tr>
+<td><div class="party-box box other"></div>Non-Factional</td>
+<td>!}[+ nonfactional_delegates +]{!</td>
+<td>!}[+ nonfactional_percentage +]%{!</td>
+</tr>!}
+{!</table>!}
+
+
+@post_election_menu
