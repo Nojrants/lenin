@@ -4553,6 +4553,17 @@ window.tariffStep = function(kind, good, delta) {
     window.scrollTo(0, scroll);
 };
 
+window.tradeFundStep = function(key, delta) {
+    var engine = window.dendryUI.dendryEngine;
+    var Q = engine.state.qualities;
+    var before = Q[key] || 0;
+    Q[key] = Math.round(10 * Math.min(2, Math.max(0, before + delta))) / 10;
+    Q.trade_expend = Math.round(100 * ((Q.trade_expend || 0) + Q[key] - before)) / 100;
+    var scroll = window.scrollY;
+    engine.goToScene('trade.funding');
+    window.scrollTo(0, scroll);
+};
+
 // INDUSTRY SECTION
 
 (function() {
