@@ -1033,6 +1033,27 @@ Q.food_transport_capacity = Math.max(0, (Q.effective_rail_throughput * 0.15) - M
 if (Q.vikzhel_strike == 1) { Q.food_transport_capacity *= 0.9; }
 if (Q.food_supply_urban > Q.food_transport_capacity) { Q.food_supply_urban = Q.food_transport_capacity; }
 
+// produce trade abroad, limited by the blockade
+if (newWeek || Q.produce_customs === undefined) {
+    var produce_enforcement = Math.min(1.3, Math.max(0.5, 1.3 - 0.6 * (Q.finalefficacy_trade || 0.5)));
+    var produce_evasion = function(rate) {
+        var r = Math.pow(Math.max(0, rate), 1.5);
+        return Math.min(0.8, 0.75 * r / (r + 0.4) * produce_enforcement);
+    };
+    var trade_access = Q.ind_access === undefined ? 0.35 : Q.ind_access;
+    var rural_surplus = Math.max(0, Q.food_production * (1 - Q.food_sold) * (1 - Q.food_requisitioned) - Q.food_demand_rural);
+    Q.produce_exports = Math.min(rural_surplus, Q.food_production * 0.06 * trade_access) * Math.max(0, 1 - 1.5 * Q.tariff_exp_produce);
+    Q.produce_imports = Q.food_demand_urban * Math.min(0.03, Math.max(0, Q.hunger || 0) / 300) * trade_access * Math.max(0, 1 - 1.2 * Q.tariff_imp_produce);
+    Q.produce_customs = (Q.produce_exports * Q.tariff_exp_produce * (1 - produce_evasion(Q.tariff_exp_produce))
+        + Q.produce_imports * Q.tariff_imp_produce * (1 - produce_evasion(Q.tariff_imp_produce))) / 5000;
+    Q.produce_smuggled = (Q.produce_exports * Q.tariff_exp_produce * produce_evasion(Q.tariff_exp_produce)
+        + Q.produce_imports * Q.tariff_imp_produce * produce_evasion(Q.tariff_imp_produce)) / 5000;
+    Q.produce_customs = Math.round(Q.produce_customs * 1000) / 1000;
+}
+Q.food_supply_urban += Q.produce_imports || 0;
+Q.customs = Math.round((Q.customs + (Q.produce_customs || 0)) * 1000) / 1000;
+Q.ind_customs_produce = Q.produce_customs || 0;
+
 // Calculate surplus before stockpile release
 Q.food_surplus = Math.max(0, Q.food_supply_urban - Q.food_demand_urban);
 
@@ -1511,6 +1532,80 @@ if (newWeek) {
     Q.middle_wealth -= Q.middle_wealth * flight_abroad * 0.5;
 }
 
+// TARIFF EFFECTS
+if (newWeek) {
+    var tariff_base = {
+        imp: { timber: 0, coal: 0, oil: 0, ore: 0.05, materials: 0.10, arms: 0.05, consumer: 0.30, agri: 0.10, machinery: 0.10, transport: 0.10, produce: 0 },
+        exp: { timber: 0, coal: 0, oil: 0, ore: 0, materials: 0, arms: 0, consumer: 0, agri: 0, machinery: 0, transport: 0, produce: 0 }
+    };
+    var raised = function(kind, good) { return Math.max(0, (Q['tariff_' + kind + '_' + good] || 0) - tariff_base[kind][good]); };
+
+    // dearer imports push up prices, most of all for consumer goods and food
+    var price_weight = { consumer: 2, agri: 1, machinery: 1, transport: 0.5, coal: 1, oil: 0.75, timber: 0.5, ore: 0.25, materials: 0.5, arms: 0.25 };
+    var imports_total = Math.max(0.01, Q.ind_imports || 0);
+    var price_push = 0;
+    for (var good in price_weight) {
+        price_push += raised('imp', good) * price_weight[good] * Math.min(1, 10 * (Q['ind_imp_value_' + good] || 0) / imports_total);
+    }
+    price_push += raised('imp', 'produce') * 2 * (Q.hunger > 0 ? 1 : 0.3);
+    if (Q.tariff_inflation === undefined) Q.tariff_inflation = 0;
+    var tariff_step = 0.1 * (2 * price_push - Q.tariff_inflation);
+    Q.tariff_inflation += tariff_step;
+    Q.monthly_inflation = Math.max(0, Math.round((Q.monthly_inflation + tariff_step) * 100) / 100);
+
+    // who pays the higher prices, or loses an export market
+    var tariff_unrest = {
+        imp: {
+            consumer: { workers: 1, middle: 0.8, underclass: 0.6, intelligentsia: 0.4 },
+            agri: { peasants: 0.6, kulaks: 1 },
+            machinery: { elites: 0.4, workers: 0.2 },
+            transport: { workers: 0.2 },
+            coal: { workers: 0.4, underclass: 0.3 },
+            oil: { workers: 0.2, underclass: 0.2 },
+            materials: { workers: 0.2 },
+            arms: { soldiers: 0.3 },
+            produce: { workers: 1, underclass: 1 }
+        },
+        exp: {
+            timber: { elites: 0.3, peasants: 0.2 },
+            oil: { elites: 0.3 },
+            ore: { elites: 0.3 },
+            materials: { elites: 0.2 },
+            coal: { elites: 0.2 },
+            produce: { kulaks: 1.2, peasants: 0.8 }
+        }
+    };
+    for (var kind in tariff_unrest) {
+        for (var good in tariff_unrest[kind]) {
+            var rise = raised(kind, good);
+            if (rise <= 0) continue;
+            for (var cohort in tariff_unrest[kind][good]) {
+                Q[cohort + '_unrest'] += 0.4 * rise * tariff_unrest[kind][good][cohort];
+            }
+        }
+    }
+
+    // trading partners resent tariffs on what they sell us, and duties on what they buy
+    var trade_partners = {
+        uk: { imp: { machinery: 1, consumer: 1, transport: 0.8, coal: 1, materials: 0.5 }, exp: { timber: 1, produce: 1, oil: 0.6 } },
+        france: { imp: { consumer: 1, arms: 0.8, materials: 0.5, machinery: 0.4 }, exp: { produce: 0.5, oil: 0.5 } },
+        usa: { imp: { machinery: 1, agri: 1, transport: 1, arms: 0.6 }, exp: {} },
+        japan: { imp: { arms: 1, consumer: 0.6 }, exp: {} },
+        italy: { imp: { consumer: 0.6, materials: 0.4 }, exp: { produce: 0.6 } },
+        germany: { imp: { machinery: 1, consumer: 0.8, materials: 0.8, agri: 0.6 }, exp: { produce: 1, timber: 0.8, ore: 0.5 } },
+        austria: { imp: { consumer: 0.4, materials: 0.3 }, exp: { produce: 0.4 } }
+    };
+    for (var country in trade_partners) {
+        var grievance = 0;
+        for (var kind in trade_partners[country]) {
+            for (var good in trade_partners[country][kind]) {
+                grievance += raised(kind, good) * trade_partners[country][kind][good];
+            }
+        }
+        if (grievance > 0) Q[country + '_relation'] = Math.max(0, Q[country + '_relation'] - 0.1 * grievance);
+    }
+}
+
 // BLACK MARKET
 if (Q.black_market === undefined) Q.black_market = 25;
 if (newWeek) {
@@ -1522,7 +1617,8 @@ if (newWeek) {
         + 20 * Math.max(0, 1 - Q.trade_marketization / 100)
         + 0.5 * Math.max(0, Q.bagmen_strength)
         + 0.5 * Math.max(0, Q.unemployed)
-        + 10 * (Q.price_controls || 0);
+        + 10 * (Q.price_controls || 0)
+        + 15 * Math.min(2, ((Q.ind_smuggled || 0) + (Q.produce_smuggled || 0)) / Math.max(0.5, Q.customs || 0));
     var policing = Math.min(0.6, 0.3 * Q.finalefficacy_internal
         + (Q.cheka_founded == 1 ? Q.cheka * Q.cheka_militancy / 50 : 0));
     Q.black_market_target = Math.min(150, illicit_pressure * (1 - policing));
