@@ -496,13 +496,13 @@ on-arrival: {!
 
 <table style="width:100%; border-collapse:collapse; margin:10px 0;">
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:3px solid rgba(128,128,128,0.7);">
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:center; padding:5px; border-bottom:3px solid rgba(128,128,128,0.7);">
         <b>Rate</b>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        <b>Estimated Revenue</b>
+    <td style="text-align:center; padding:5px; border-bottom:3px solid rgba(128,128,128,0.7);">
+        <b>Estimated<br>Revenue</b>
     </td>
 </tr>
 <tr>
@@ -512,18 +512,18 @@ on-arrival: {!
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ income_tax_estimate +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 35px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 35px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	– Bracket One
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        [+ income_tax_rate_1 +]
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <button class="rate_button" title="Lower" [? if income_tax_rate_1 < 0.25 : disabled ?] onclick="window.sceneStep('finance.decrease_bracket1');">&minus;</button> <span class="rate_value">[+ income_tax_rate_1 +]</span> <button class="rate_button" title="Raise" [? if income_tax_rate_1 > 4.99 : disabled ?] onclick="window.sceneStep('finance.increase_bracket1');">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ income_tax_1_display +]</span>
     </td>
 </tr>
@@ -532,20 +532,20 @@ on-arrival: {!
 	– Bracket Two
 	</td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        [+ income_tax_rate_2 +]
+        <button class="rate_button" title="Lower" [? if income_tax_rate_2 < 0.25 : disabled ?] onclick="window.sceneStep('finance.decrease_bracket2');">&minus;</button> <span class="rate_value">[+ income_tax_rate_2 +]</span> <button class="rate_button" title="Raise" [? if income_tax_rate_2 > 4.99 : disabled ?] onclick="window.sceneStep('finance.increase_bracket2');">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ income_tax_2_display +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 35px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 35px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	– Bracket Three
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        [+ income_tax_rate_3 +]
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <button class="rate_button" title="Lower" [? if income_tax_rate_3 < 0.25 : disabled ?] onclick="window.sceneStep('finance.decrease_bracket3');">&minus;</button> <span class="rate_value">[+ income_tax_rate_3 +]</span> <button class="rate_button" title="Raise" [? if income_tax_rate_3 > 4.99 : disabled ?] onclick="window.sceneStep('finance.increase_bracket3');">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ income_tax_3_display +]</span>
     </td>
 </tr>
@@ -554,20 +554,20 @@ on-arrival: {!
 	– Bracket Four
 	</td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        [+ income_tax_rate_4 +]
+        <button class="rate_button" title="Lower" [? if income_tax_rate_4 < 0.25 : disabled ?] onclick="window.sceneStep('finance.decrease_bracket4');">&minus;</button> <span class="rate_value">[+ income_tax_rate_4 +]</span> <button class="rate_button" title="Raise" [? if income_tax_rate_4 > 4.99 : disabled ?] onclick="window.sceneStep('finance.increase_bracket4');">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ income_tax_4_display +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 35px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 35px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	– Bracket Five
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        [+ income_tax_rate_5 +]
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <button class="rate_button" title="Lower" [? if income_tax_rate_5 < 0.25 : disabled ?] onclick="window.sceneStep('finance.decrease_bracket5');">&minus;</button> <span class="rate_value">[+ income_tax_rate_5 +]</span> <button class="rate_button" title="Raise" [? if income_tax_rate_5 > 4.99 : disabled ?] onclick="window.sceneStep('finance.increase_bracket5');">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ income_tax_5_display +]</span>
     </td>
 </tr>
@@ -576,31 +576,31 @@ on-arrival: {!
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Property Tax</span>
 	</td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        [+ wealth_tax_rate +]
+        <button class="rate_button" title="Lower" [? if wealth_tax_rate < 0.5 : disabled ?] onclick="window.sceneStep('finance.decrease_property_tax');">&minus;</button> <span class="rate_value">[+ wealth_tax_rate +]</span> <button class="rate_button" title="Raise" [? if wealth_tax_rate > 99 : disabled ?] onclick="window.sceneStep('finance.increase_property_tax');">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ property_tax_estimate +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Business Tax</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        [+ business_tax_rate +]
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+        <button class="rate_button" title="Lower" [? if business_tax_rate < 0.5 : disabled ?] onclick="window.sceneStep('finance.decrease_business_tax');">&minus;</button> <span class="rate_value">[+ business_tax_rate +]</span> <button class="rate_button" title="Raise" [? if business_tax_rate > 99 : disabled ?] onclick="window.sceneStep('finance.increase_business_tax');">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ business_tax_estimate +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:2px solid rgba(128,128,128,0.6);">
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:3px solid rgba(128,128,128,0.7);">
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Syndicate Levy</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
-        [+ syndicate_levy_rate +]%
+    <td style="text-align:center; padding:5px; border-bottom:3px solid rgba(128,128,128,0.7);">
+        <button class="rate_button" title="Lower" [? if syndicate_levy_rate < 5 : disabled ?] onclick="window.sceneStep('finance.decrease_syndicate_levy');">&minus;</button> <span class="rate_value">[+ syndicate_levy_rate +]%</span> <button class="rate_button" title="Raise" [? if syndicate_levy_rate > 49 : disabled ?] onclick="window.sceneStep('finance.increase_syndicate_levy');">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:3px solid rgba(128,128,128,0.7);">
         <span style="color: var(--level1-color);">+[+ syndicate_levy_estimate +]</span>
     </td>
 </tr>
@@ -610,29 +610,12 @@ on-arrival: {!
 </td>
 <td style="text-align:center; padding:5px;">
 </td>
-<td style="text-align:center; padding:5px;">
+<td style="text-align:right; padding:5px 15px 5px 5px;">
 <span style="color: var(--level1-color);">+[+ taxation_estimate +]</span>
 </td>
 </tr>
 </table>
 
-- @income_tax_header
-- @increase_bracket1
-- @decrease_bracket1
-- @increase_bracket2
-- @decrease_bracket2
-- @increase_bracket3
-- @decrease_bracket3
-- @increase_bracket4
-- @decrease_bracket4
-- @increase_bracket5
-- @decrease_bracket5
-- @increase_property_tax
-- @decrease_property_tax
-- @increase_business_tax
-- @decrease_business_tax
-- @increase_syndicate_levy
-- @decrease_syndicate_levy
 - @finance_return
 
 
