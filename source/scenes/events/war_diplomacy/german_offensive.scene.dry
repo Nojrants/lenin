@@ -1,16 +1,31 @@
 title: German Offensive
 subtitle: The enemy is making their move...
 new-page: true
-view-if: ((year = 1917 and month >= 12) or refuse_treaty or (best_front_ratio >= 15)) and best_front_ratio > 1 and not is_armistice and not is_peace and not allied_victory and german_offensive_timer = 0
-on-arrival: enemy_front = best_enemy_front; front = best_front; attacking = 0; in_defensive_battle = 1; german_offensive_timer += 16; german_offensive_timer = 1 if refuse_treaty
+view-if: german_negotiations < 1 and ((year = 1917 and month = 11 and week = 4) or (year = 1918 and month = 1 and week = 2))
 tags: event
+on-arrival: {!
+    if (Q.year == 1917) {
+        Q.german_offensive_from = 'lithuania';
+        Q.german_offensive_target = 'vilna';
+        Q.german_offensive_front = 'western';
+    }
+    if (Q.year == 1918 && Q.month == 1) {
+        Q.german_offensive_from = 'latvia';
+        Q.german_offensive_target = 'estonia';
+        Q.german_offensive_front = 'northern';
+    }
+
+    Q.german_offensive_divisions = window.mapOrderAttack('germany', Q.german_offensive_from, Q.german_offensive_target);
+    Q.german_offensive_from_name = window.mapProvinces[Q.german_offensive_from].name;
+    Q.german_offensive_target_name = window.mapProvinces[Q.german_offensive_target].name;
+    Q.german_offensive_week = Q.week;
+    Q.german_offensive_pending = 1;
+!}
 
 = German Offensive
 
-[? if best_front_ratio < 15 and not refuse_treaty : The Germans have launched an attack on the [+ front +] front! ?]
+[?if year = 1917 : Though the frontline has been mostly quiet the past few weeks, as the Germans anticipated we might reach out regarding an armistice, the lack of an offer on our part has motivated them to launch an offensive to reapply pressure. ?]
 
-[? if best_front_ratio >= 15 and not refuse_treaty : The Germans have launched an attack! Our forces on the [+ front +] front are weak enough that the enemy has decided to make an opportunistic offensive here. ?]
+[?if year = 1918 and month = 1 : With no response from our government, the Germans have decided to renew their offensive to force us to the negotiating table. ?]
 
-[? if refuse_treaty : Since we have rejected the German peace offer, they are now pressing the offensive. Our demobilized and demoralized army can hardly resist. ?]
-
-- @defense_outcome: Our army is fighting on the defensive...
+- @root: Prepare our defenses...
