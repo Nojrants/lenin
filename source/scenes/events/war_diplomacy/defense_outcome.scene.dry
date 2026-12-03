@@ -1,12 +1,8 @@
 title: Defensive Battle Outcome
 subtitle: The outcome of our defense...
 new-page: true
-view-if: german_offensive_pending = 1 and defense_outcome_timer = 0
-tags: event
 on-arrival: {!
-    Q.german_offensive_pending = 0;
     Q.german_offensive_timer = Q.refuse_treaty ? 1 : 16;
-    Q.german_offensive_held = Q['map_held_' + Q.german_offensive_target];
 !}
 go-to: defeat if german_offensive_held = 0; victory if german_offensive_held = 1
 
