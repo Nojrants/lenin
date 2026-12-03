@@ -362,6 +362,33 @@ body.dark-mode #qualities h1 {
 }
 
 
+/* ---Rate buttons--- */
+.rate_button {
+  font-family: "Minion Pro", Georgia, serif;
+  font-size: 0.8em;
+  line-height: 1;
+  width: 1.6em;
+  padding: 2px 0;
+  background-color: var(--tab-color);
+  color: var(--tab-text-color);
+  border: none;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.rate_button:hover {
+  background-color: var(--tab-hover-color);
+  color: #fff;
+}
+.rate_button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.rate_value {
+  display: inline-block;
+  min-width: 2.6em;
+  text-align: center;
+}
+
 /* ---Music--- */
 #music_box {
   width: auto;
