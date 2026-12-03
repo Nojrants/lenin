@@ -113,9 +113,9 @@ on-arrival: {!
     <tr style="background:rgba(215,205,180,0.12);"><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Machinery</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_machinery +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_machinery +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_machinery +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_machinery +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_machinery +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_machinery +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_machinery +]%</td></tr>
     <tr><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Rolling Stock</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_transport +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_transport +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_transport +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_transport +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_transport +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_transport +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_transport +]%</td></tr>
     <tr style="background:rgba(215,205,180,0.12);"><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Timber</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_timber +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_timber +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_timber +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_timber +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_timber +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_timber +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_timber +]%</td></tr>
-    <tr><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Coal</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_coal +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_coal +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_coal +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_coal +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_coal +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_coal +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_coal +]%</td></tr>
-    <tr style="background:rgba(215,205,180,0.12);"><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Oil</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_oil +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_oil +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_oil +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_oil +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_oil +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_oil +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_oil +]%</td></tr>
-    <tr><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Ore</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_ore +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_ore +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_ore +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_ore +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_ore +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_ore +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_ore +]%</td></tr>
+    <tr><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Coal &amp; Coke</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_coal +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_coal +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_coal +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_coal +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_coal +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_coal +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_coal +]%</td></tr>
+    <tr style="background:rgba(215,205,180,0.12);"><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Petroleum</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_oil +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_oil +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_oil +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_oil +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_oil +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_oil +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_oil +]%</td></tr>
+    <tr><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Metal Ores</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_ore +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_ore +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_ore +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_ore +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_ore +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_ore +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_ore +]%</td></tr>
     <tr style="background:rgba(215,205,180,0.12);"><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:left;"><b>Raw Materials</b></td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_price1913_materials +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_out_materials +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_supply_materials +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_imp_materials +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_exp_materials +]</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_tariff_materials +]%</td><td style="padding:3px 8px; line-height:1.2; white-space:nowrap; text-align:right;">[+ ind_duty_materials +]%</td></tr>
     </table>
   </div>
@@ -222,15 +222,15 @@ on-arrival: {!
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Cooperative Subsidies</span>
 	</td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
-        [+ cooperative_subsidies +]
+        <button class="rate_button" title="Lower" [? if cooperative_subsidies < 0.05 : disabled ?] onclick="window.tradeFundStep('cooperative_subsidies', -0.1);">&minus;</button> <span class="rate_value">[+ cooperative_subsidies +]</span> <button class="rate_button" title="Raise" [? if cooperative_subsidies > 1.95 : disabled ?] onclick="window.tradeFundStep('cooperative_subsidies', 0.1);">+</button>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:2px solid rgba(128,128,128,0.6);">
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 15px; border-bottom:3px solid rgba(128,128,128,0.7);">
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Freight & Port Investment</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
-        [+ freight_investment +]
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:3px solid rgba(128,128,128,0.7);">
+        <button class="rate_button" title="Lower" [? if freight_investment < 0.05 : disabled ?] onclick="window.tradeFundStep('freight_investment', -0.1);">&minus;</button> <span class="rate_value">[+ freight_investment +]</span> <button class="rate_button" title="Raise" [? if freight_investment > 1.95 : disabled ?] onclick="window.tradeFundStep('freight_investment', 0.1);">+</button>
     </td>
 </tr>
 <tr>
@@ -243,53 +243,8 @@ on-arrival: {!
 </tr>
 </table>
 
-- #trade_funding
 - @trade_return
 
-
-@increase_cooperative_subsidies
-title: Increase subsidies to cooperatives and artels.
-tags: trade_funding
-go-to: funding
-choose-if: cooperative_subsidies < 2
-unavailable-subtitle: Funding is already maxed. 
-on-arrival: {!
-  Q.cooperative_subsidies += 0.1;
-  Q.trade_expend += 0.1;
-!}
-
-@decrease_cooperative_subsidies
-title: Decrease subsidies to cooperatives and artels.
-choose-if: cooperative_subsidies > 0
-unavailable-subtitle: Funding is already non-existent. 
-tags: trade_funding
-go-to: funding
-on-arrival: {!
-  Q.cooperative_subsidies -= 0.1;
-  Q.trade_expend -= 0.1;
-!}
-
-@increase_freight_investment
-title: Increase investment in freight and port facilities.
-tags: trade_funding
-go-to: funding
-choose-if: freight_investment < 2
-unavailable-subtitle: Funding is already maxed. 
-on-arrival: {!
-  Q.freight_investment += 0.1;
-  Q.trade_expend += 0.1;
-!}
-
-@decrease_freight_investment
-title: Decrease investment in freight and port facilities.
-choose-if: freight_investment > 0
-unavailable-subtitle: Funding is already non-existent. 
-tags: trade_funding
-go-to: funding
-on-arrival: {!
-  Q.freight_investment -= 0.1;
-  Q.trade_expend -= 0.1;
-!}
 
 
 
@@ -310,15 +265,15 @@ on-arrival: {!
 
 <table style="width:100%; border-collapse:collapse; margin:10px 0;">
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:3px solid rgba(128,128,128,0.7);">
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:center; padding:5px; border-bottom:3px solid rgba(128,128,128,0.7);">
         <b>Import<br>Tariff</b>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:center; padding:5px; border-bottom:3px solid rgba(128,128,128,0.7);">
         <b>Export<br>Duty</b>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:center; padding:5px; border-bottom:3px solid rgba(128,128,128,0.7);">
         <b>Estimated<br>Revenue</b>
     </td>
 </tr>
@@ -332,21 +287,21 @@ on-arrival: {!
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         –
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_arms +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Consumer Goods</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_imp_consumer < 0.01 : disabled ?] onclick="window.tariffStep('imp', 'consumer', -0.05);">&minus;</button> <span class="rate_value">[+ ind_tariff_consumer +]%</span> <button class="rate_button" title="Raise" [? if tariff_imp_consumer > 0.99 : disabled ?] onclick="window.tariffStep('imp', 'consumer', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         –
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_consumer +]</span>
     </td>
 </tr>
@@ -360,21 +315,21 @@ on-arrival: {!
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         –
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_agri +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Machinery</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_imp_machinery < 0.01 : disabled ?] onclick="window.tariffStep('imp', 'machinery', -0.05);">&minus;</button> <span class="rate_value">[+ ind_tariff_machinery +]%</span> <button class="rate_button" title="Raise" [? if tariff_imp_machinery > 0.99 : disabled ?] onclick="window.tariffStep('imp', 'machinery', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         –
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_machinery +]</span>
     </td>
 </tr>
@@ -388,27 +343,27 @@ on-arrival: {!
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         –
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_transport +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Timber</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_imp_timber < 0.01 : disabled ?] onclick="window.tariffStep('imp', 'timber', -0.05);">&minus;</button> <span class="rate_value">[+ ind_tariff_timber +]%</span> <button class="rate_button" title="Raise" [? if tariff_imp_timber > 0.99 : disabled ?] onclick="window.tariffStep('imp', 'timber', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_exp_timber < 0.01 : disabled ?] onclick="window.tariffStep('exp', 'timber', -0.05);">&minus;</button> <span class="rate_value">[+ ind_duty_timber +]%</span> <button class="rate_button" title="Raise" [? if tariff_exp_timber > 0.49 : disabled ?] onclick="window.tariffStep('exp', 'timber', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_timber +]</span>
     </td>
 </tr>
 <tr>
 <td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
-	<span style="color: var(--bolshevik-color); font-weight:bold;">Coal</span>
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Coal &amp; Coke</span>
 	</td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_imp_coal < 0.01 : disabled ?] onclick="window.tariffStep('imp', 'coal', -0.05);">&minus;</button> <span class="rate_value">[+ ind_tariff_coal +]%</span> <button class="rate_button" title="Raise" [? if tariff_imp_coal > 0.99 : disabled ?] onclick="window.tariffStep('imp', 'coal', 0.05);">+</button>
@@ -416,27 +371,27 @@ on-arrival: {!
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_exp_coal < 0.01 : disabled ?] onclick="window.tariffStep('exp', 'coal', -0.05);">&minus;</button> <span class="rate_value">[+ ind_duty_coal +]%</span> <button class="rate_button" title="Raise" [? if tariff_exp_coal > 0.49 : disabled ?] onclick="window.tariffStep('exp', 'coal', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_coal +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
-	<span style="color: var(--bolshevik-color); font-weight:bold;">Oil</span>
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Petroleum</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_imp_oil < 0.01 : disabled ?] onclick="window.tariffStep('imp', 'oil', -0.05);">&minus;</button> <span class="rate_value">[+ ind_tariff_oil +]%</span> <button class="rate_button" title="Raise" [? if tariff_imp_oil > 0.99 : disabled ?] onclick="window.tariffStep('imp', 'oil', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_exp_oil < 0.01 : disabled ?] onclick="window.tariffStep('exp', 'oil', -0.05);">&minus;</button> <span class="rate_value">[+ ind_duty_oil +]%</span> <button class="rate_button" title="Raise" [? if tariff_exp_oil > 0.49 : disabled ?] onclick="window.tariffStep('exp', 'oil', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_oil +]</span>
     </td>
 </tr>
 <tr>
 <td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
-	<span style="color: var(--bolshevik-color); font-weight:bold;">Ore</span>
+	<span style="color: var(--bolshevik-color); font-weight:bold;">Metal Ores</span>
 	</td>
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_imp_ore < 0.01 : disabled ?] onclick="window.tariffStep('imp', 'ore', -0.05);">&minus;</button> <span class="rate_value">[+ ind_tariff_ore +]%</span> <button class="rate_button" title="Raise" [? if tariff_imp_ore > 0.99 : disabled ?] onclick="window.tariffStep('imp', 'ore', 0.05);">+</button>
@@ -444,35 +399,35 @@ on-arrival: {!
     <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_exp_ore < 0.01 : disabled ?] onclick="window.tariffStep('exp', 'ore', -0.05);">&minus;</button> <span class="rate_value">[+ ind_duty_ore +]%</span> <button class="rate_button" title="Raise" [? if tariff_exp_ore > 0.49 : disabled ?] onclick="window.tariffStep('exp', 'ore', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_ore +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<td style="background:rgba(215,205,180,0.12); text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Raw Materials</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_imp_materials < 0.01 : disabled ?] onclick="window.tariffStep('imp', 'materials', -0.05);">&minus;</button> <span class="rate_value">[+ ind_tariff_materials +]%</span> <button class="rate_button" title="Raise" [? if tariff_imp_materials > 0.99 : disabled ?] onclick="window.tariffStep('imp', 'materials', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <button class="rate_button" title="Lower" [? if tariff_exp_materials < 0.01 : disabled ?] onclick="window.tariffStep('exp', 'materials', -0.05);">&minus;</button> <span class="rate_value">[+ ind_duty_materials +]%</span> <button class="rate_button" title="Raise" [? if tariff_exp_materials > 0.49 : disabled ?] onclick="window.tariffStep('exp', 'materials', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+    <td style="background:rgba(215,205,180,0.12); text-align:right; padding:5px 15px 5px 5px; border-bottom:1px solid rgba(128,128,128,0.25);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_materials +]</span>
     </td>
 </tr>
 <tr>
-<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:2px solid rgba(128,128,128,0.6);">
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:3px solid rgba(128,128,128,0.7);">
 	<span style="color: var(--bolshevik-color); font-weight:bold;">Agricultural Produce</span>
 	</td>
-    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+    <td style="text-align:center; padding:5px; border-bottom:3px solid rgba(128,128,128,0.7);">
         <button class="rate_button" title="Lower" [? if tariff_imp_produce < 0.01 : disabled ?] onclick="window.tariffStep('imp', 'produce', -0.05);">&minus;</button> <span class="rate_value">[+ ind_tariff_produce +]%</span> <button class="rate_button" title="Raise" [? if tariff_imp_produce > 0.99 : disabled ?] onclick="window.tariffStep('imp', 'produce', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+    <td style="text-align:center; padding:5px; border-bottom:3px solid rgba(128,128,128,0.7);">
         <button class="rate_button" title="Lower" [? if tariff_exp_produce < 0.01 : disabled ?] onclick="window.tariffStep('exp', 'produce', -0.05);">&minus;</button> <span class="rate_value">[+ ind_duty_produce +]%</span> <button class="rate_button" title="Raise" [? if tariff_exp_produce > 0.49 : disabled ?] onclick="window.tariffStep('exp', 'produce', 0.05);">+</button>
     </td>
-    <td style="text-align:center; padding:5px; border-bottom:2px solid rgba(128,128,128,0.6);">
+    <td style="text-align:right; padding:5px 15px 5px 5px; border-bottom:3px solid rgba(128,128,128,0.7);">
         <span style="color: var(--level1-color);">+[+ ind_customs_est_produce +]</span>
     </td>
 </tr>
@@ -484,7 +439,7 @@ on-arrival: {!
 </td>
 <td style="text-align:center; padding:5px;">
 </td>
-<td style="text-align:center; padding:5px;">
+<td style="text-align:right; padding:5px 15px 5px 5px;">
 <span style="color: var(--level1-color);">+[+ customs_estimate +]</span>
 </td>
 </tr>
@@ -496,7 +451,7 @@ on-arrival: {!
 </td>
 <td style="text-align:center; padding:5px;">
 </td>
-<td style="text-align:center; padding:5px;">
+<td style="text-align:right; padding:5px 15px 5px 5px;">
 <span style="color: var(--level7-color);">-[+ smuggled_estimate +]</span>
 </td>
 </tr>
