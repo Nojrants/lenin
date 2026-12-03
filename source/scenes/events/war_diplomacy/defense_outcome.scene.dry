@@ -1,73 +1,49 @@
 title: Defensive Battle Outcome
 subtitle: The outcome of our defense...
 new-page: true
-set-jump: defense_outcome.post_battle
-view-if: in_defensive_battle
-go-to: battle
+view-if: german_offensive_pending = 1 and week != german_offensive_week
+tags: event
 face-image: img/offensive.jpg
+on-arrival: {!
+    Q.german_offensive_pending = 0;
+    Q.german_offensive_timer = Q.refuse_treaty ? 1 : 16;
+    Q.german_offensive_held = Q['map_held_' + Q.german_offensive_target];
+!}
+go-to: defeat if german_offensive_held = 0; victory if german_offensive_held = 1
 
-@post_battle
-go-to: defeat_2 if battle_outcome = -2; defeat_1 if battle_outcome = -1; victory_1 if battle_outcome = 1; victory_2 if battle_outcome = 2
-on-arrival: in_defensive_battle = 0;
+@defeat
+on-arrival: {!
+    Q.left_m_strength += 3; Q.sdi_strength += 2; Q.lsr_strength += 3;
+    Q.right_m_strength -= 4; Q.right_sr_strength -= 4;
+    Q.soldiers_m -= 2; Q.soldiers_right_m -= 3; Q.soldiers_sr -= 2; Q.soldiers_right_sr -= 3;
+    Q.leftcom_strength -= 5;
+    if (Q.german_offensive_front) { Q[Q.german_offensive_front + '_progress'] -= 1; }
+    Q.morale *= 0.9; Q.discipline *= 0.8; Q.soldiers_unrest += 5; Q.war_weariness += 3; Q.instability += 2;
+!}
 
-@defeat_2
-on-arrival: defensist_strength -= 6; social_patriot_strength -= 10; right_sr_strength -= 6; soldiers_sr -= 15 if sr_in_gov; soldiers_m -= 15 if m_in_gov; soldiers_k -= 15; morale *= 0.8; discipline *= 0.7; train_capacity *= 0.999; soldiers_b += 15 if not b_in_gov; military_progress -= 2; coup_progress += 2; german_offensive_timer = 8 if not refuse_treaty else german_offensive_timer = 1; soldier_unrest += 5; prov_gov_legitimacy -= 2;
-go-to: defeat_desc
+= The Fall of [+ german_offensive_target_name +]
 
-= Total Defeat
+The Germans have broken through from [+ german_offensive_from_name +] and taken [+ german_offensive_target_name +]. Our forces are falling back in disorder. The people are growing ever more tired of war.
 
-Our casualties: [+ friendly_casualties +]0,000 troops
+- @goto_map
+- @root: Continue
 
-Enemy casualties: [+ hostile_casualties +]0,000 troops
-
-Our forces have been totally defeated by the Central Powers armies, and are retreating. The people are growing ever more tired of war.
-
-@defeat_1
-on-arrival: defensist_strength -= 6; social_patriot_strength -= 10; right_sr_strength -= 6; soldiers_sr -= 8 if sr_in_gov; soldiers_m -= 8 if m_in_gov; soldiers_k -= 10; morale *= 0.9; discipline *= 0.7; train_capacity *= 0.9999; soldiers_b += 10 if not b_in_gov; military_progress -= 1; coup_progress += 1; german_offensive_timer = 8 if not refuse_treaty else german_offensive_timer = 1; soldier_unrest += 3; prov_gov_legitimacy -= 1;
-go-to: defeat_desc
-
-= Defeat
-
-Our casualties: [+ friendly_casualties +]0,000 troops
-
-Enemy casualties: [+ hostile_casualties +]0,000 troops
-
-The Central Powers have inflicted a defeat upon us. Our forces are in retreat. The people are growing ever more tired of war.
-
-@defeat_desc
-
-[? if front = "northern" and northern_progress = -2 : The Germans have captured Riga, and are marching ever closer to Petrograd. ?]
-[? if front = "northern" and northern_progress = -3 : The Germans have taken Tallinn in Estonia, and are marching ever closer to Petrograd. ?]
-[? if front = "northern" and northern_progress = -4 : The Germans are at the gates of Petrograd! ?]
-[? if front = "western" and western_progress = -3 : The Germans have made further advances in Belarussia through Minsk, and are threatening central Russia. ?]
-[? if front = "western" and western_progress = -4 : The Germans have entered Russia proper and are in a position to threaten many major cities. ?]
-[? if front = "southwestern" and southwestern_progress >= -1 : The Germans have pushed the front further back in Galicia and western Ukraine. ?]
-[? if front = "southwestern" and southwestern_progress = -2 : The Germans have entered Ukraine and are threatening Kiev. ?]
-[? if front = "southwestern" and southwestern_progress = -3 : The Germans have conquered most of Ukraine. ?]
-
-
-@victory_1
-on-arrival: defensist_strength += 10; social_patriot_strength += 10; right_sr_strength += 10; morale *= 1.05; discipline *= 0.9; defense_bonus = 0; train_capacity *= 0.9999; military_progress += 1;  german_offensive_timer = 16; soldier_unrest -= 5; prov_gov_legitimacy += 2;
+@victory
+on-arrival: {!
+    Q.right_m_strength += 3; Q.right_sr_strength += 3;
+    Q.leftcom_strength += 5;
+    if (Q.german_offensive_front) { Q[Q.german_offensive_front + '_progress'] += 1; }
+    Q.morale *= 1.05; Q.soldiers_unrest -= 3;
+!}
 achievement: victory
 
-= Victory
+= [+ german_offensive_target_name +] Holds
 
-Our casualties: [+ friendly_casualties +]0,000 troops
+The German attack out of [+ german_offensive_from_name +] has failed to capture [+ german_offensive_target_name +].
 
-Enemy casualties: [+ hostile_casualties +]0,000 troops
+- @goto_map
+- @root: Continue
 
-[? if player_party != "b" : We have achieved a victory over the enemy! The enemy offensive has been stopped in its tracks. ?]
-[? if player_party = "b": The Russian army has defeated the German one. This is somewhat of a setback for the revolution. ?]
-
-@victory_2
-on-arrival: defensist_strength += 10; social_patriot_strength += 10; right_sr_strength += 10; morale *= 1.05; discipline *= 0.9; defense_bonus = 0; train_capacity *= 0.9999; military_progress += 2; german_offensive_timer = 16; soldier_unrest -= 8; prov_gov_legitimacy += 3;
-achievement: victory
-
-= Total Victory
-
-Our casualties: [+ friendly_casualties +]0,000 troops
-
-Enemy casualties: [+ hostile_casualties +]0,000 troops
-
-[? if player_party != "b": We have achieved a total victory over the enemy! The enemy offensive has been stopped in its tracks, and our counterattack has gained some territory. ?]
-[? if player_party = "b": The Russian army has defeated the German one. This is somewhat of a setback for the revolution. ?]
+@goto_map
+title: See on Map...
+go-to: map
