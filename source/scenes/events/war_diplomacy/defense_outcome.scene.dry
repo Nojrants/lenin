@@ -1,9 +1,8 @@
 title: Defensive Battle Outcome
 subtitle: The outcome of our defense...
 new-page: true
-view-if: german_offensive_pending = 1 and week != german_offensive_week
+view-if: german_offensive_pending = 1 and defense_outcome_timer = 0
 tags: event
-face-image: img/offensive.jpg
 on-arrival: {!
     Q.german_offensive_pending = 0;
     Q.german_offensive_timer = Q.refuse_treaty ? 1 : 16;
