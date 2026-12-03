@@ -5098,6 +5098,7 @@ window.industryInit = function(Q) {
 	I.base.income = 0;
 	I.base.ag = null;
 	I.duty0 = null;
+	I.lastTar = tariffs(Q);
 	I.ent = natAccounts(I, Q);
 	I.entK = I.base.enterprises > 0 && I.ent.revenue > 0 ? I.base.enterprises / I.ent.revenue : K_GOV;
 	I.levy = 0;
@@ -5149,6 +5150,7 @@ window.industryWeek = function(Q) {
 	if (!Q.ind) window.industryInit(Q);
 	var I = Q.ind;
 	var tar = tariffs(Q);
+	I.lastTar = tar;
 	var s, o, g, f;
 
 	var grade = 0, eTot = 0;
@@ -5616,6 +5618,35 @@ window.indFund = function(sector, level) { engineQ().ind.fund[sector] = clamp(Ma
 window.indPlan = function(sector, mult) { engineQ().ind.plan[sector] = clamp(mult, 0.2, 1.2); };
 window.indTech = function(sector, mult) { engineQ().ind.tech[sector] = clamp(mult, 0.5, 2); };
 window.indDemand = function(good, mult) { engineQ().ind.mult[good] = Math.max(0, mult); };
+window.indTariffEstimate = function(Q) {
+	Q = Q || engineQ();
+	var tar = tariffs(Q), ref = Q.ind && Q.ind.lastTar ? Q.ind.lastTar : tar;
+	var total = 0, lost = 0, paid = {}, refTotal = 0;
+	each(goods, function(g) {
+		var mv = num(Q['ind_imp_value_' + g]), xv = num(Q['ind_exp_value_' + g]);
+		paid[g] = mv * tar.imp[g] * (1 - tar.evImp[g]) + xv * tar.exp[g] * (1 - tar.evExp[g]);
+		lost += mv * tar.imp[g] * tar.evImp[g] + xv * tar.exp[g] * tar.evExp[g];
+		refTotal += mv * ref.imp[g] * (1 - ref.evImp[g]) + xv * ref.exp[g] * (1 - ref.evExp[g]);
+	});
+	var actual = num(Q.customs) - num(Q.produce_customs);
+	var fit = refTotal > 1e-9 && actual > 0 ? actual / refTotal : 1;
+	each(goods, function(g) {
+		Q['ind_customs_est_' + g] = Math.round(paid[g] * fit * 100) / 100;
+		total += paid[g] * fit;
+	});
+	lost *= fit;
+	var enforcement = clamp(1.3 - 0.6 * num(Q.finalefficacy_trade, 0.5), 0.5, 1.3);
+	var ti = Math.max(0, num(Q.tariff_imp_produce)), te = clamp(num(Q.tariff_exp_produce), 0, 0.9);
+	var ei = evasion(ti, enforcement), ee = evasion(te, enforcement);
+	var pm = num(Q.produce_imports) / 5000, px = num(Q.produce_exports) / 5000;
+	var produce = pm * ti * (1 - ei) + px * te * (1 - ee);
+	lost += pm * ti * ei + px * te * ee;
+	Q.ind_customs_est_produce = Math.round(produce * 100) / 100;
+	total += produce;
+	Q.customs_estimate = Math.round(total * 100) / 100;
+	Q.smuggled_estimate = Math.round(lost * 100) / 100;
+};
+
 window.indAccess = function(x) { engineQ().ind.access = clamp(x, 0, 1.5); };
 window.indFreight = function(x) { engineQ().ind.freight = clamp(x, 0, 0.8); };
 window.indWorldPrice = function(good, mult) {
