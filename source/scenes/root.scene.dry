@@ -573,6 +573,9 @@ Q.tariff_imp_machinery = 0.1;
 Q.tariff_exp_machinery = 0;
 Q.tariff_imp_transport = 0.1;
 Q.tariff_exp_transport = 0;
+Q.tariff_imp_produce = 0;
+Q.tariff_exp_produce = 0;
+Q.tariff_inflation = 0;
 
 
 Q.b_war_policy = 2;
