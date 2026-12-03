@@ -1643,6 +1643,11 @@ Q.extraordinary_congress = 0;
 Q.party_congresses = 7;
 Q.party_congress_name = "8th";
 Q.party_short_name = "RSDLP(b)";
+Q.german_offensive_pending = 0;
+Q.german_offensive_week = 0;
+Q.german_offensive_from = "";
+Q.german_offensive_target = "";
+Q.german_offensive_front = "";
 
 // constituent assembly election
 Q.election_type = "ca";
