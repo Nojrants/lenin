@@ -6,7 +6,7 @@ tags: event
 go-to: election_algorithm.bolshevik_party_election
 set-jump: party_congress.post_election
 on-arrival: {!
-    if (Q.extraordinary_congress = 1) { Q.congress_modifier = 0.65; } else { Q.congress_modifier = 1; }
+    if (Q.extraordinary_congress == 1) { Q.congress_modifier = 0.65; } else { Q.congress_modifier = 1; }
     Q.leninist_majority = 0; 
 !}
 
@@ -16,14 +16,14 @@ on-arrival: {!
     Q.total_delegates = Q.leftcom_delegates + Q.leninist_delegates + Q.moderate_delegates + Q.nonfactional_delegates;
     Q.presidium_size = Math.round(100 * Math.max(7, 1 + Q.total_delegates / 60))/100;
 
-    Q.leftcom_presidium = Math.round(Q.presidium_size * Q.leftcom_percentage);
-    Q.leninist_presidium = Math.round(Q.presidium_size * Q.leninist_percentage) + 1;
-    Q.moderate_presidium = Math.round(Q.presidium_size * Q.moderate_percentage); 
-    if (Q.nonfactional_delegates >= 1) { Q.nonfactional_presidium = 1; }
-    if (Q.leftcom_presidium + Q.leninist_presidium + Q.moderate_presidium + Q.nonfactional_delegates) < Q.presidium_size) { Q.leninist_presidium = (Q.presidium_size - Q.leftcom_presidium + Q.leninist_presidium + Q.moderate_presidium + Q.nonfactional_delegates); }
+    Q.leftcom_presidium = Math.round(Q.presidium_size * Q.leftcom_percentage / 100);
+    Q.leninist_presidium = Math.round(Q.presidium_size * Q.leninist_percentage / 100) + 1;
+    Q.moderate_presidium = Math.round(Q.presidium_size * Q.moderate_percentage / 100); 
+    if (Q.nonfactional_delegates >= 1) { Q.nonfactional_presidium = 1; } else { Q.nonfactional_presidium = 0; }
+    if ((Q.leftcom_presidium + Q.leninist_presidium + Q.moderate_presidium + Q.nonfactional_delegates) < Q.presidium_size) { Q.leninist_presidium = (Q.presidium_size - Q.leftcom_presidium + Q.leninist_presidium + Q.moderate_presidium + Q.nonfactional_presidium); }
 
     Q.coalition1 = Math.round(Q.leninist_percentage + (Q.leftcom_percentage * 0.8) + Q.moderate_percentage + Q.nonfactional_percentage); 
-    Q.coalition2 = Math.round(Q.leninist_percentage + (Q.nonfactional_percentage * Q.b_dissent)) + Q.moderate_percentage);
+    Q.coalition2 = Math.round(Q.leninist_percentage + (Q.nonfactional_percentage * Q.b_dissent) + Q.moderate_percentage);
 
 !}
 on-display: {!
@@ -111,7 +111,7 @@ if (window && d3) {
 
 @representative
 title: Grant all factions roughly proportional access to the congress presidium.
-subtitle: [+ leninist_presidium +] <span style="color: var(--leninist); font-weight: bold;">Leninists</span> [?if leftcom_presidium >= 1 :, [+ leftcom_presidium +] <span style="color: var(--leftcom); font-weight: bold;">Leftists</span> ?][?if moderate_presidium >= 1 :, [+ moderate_presidium +] <span style="color: var(--leftcom); font-weight: bold;">Moderates</span> ?][?if nonfactional_presidium >= 1 :, [+ nonfactional_presidium +] others ?]
+subtitle: [+ leninist_presidium +] <span style="color: var(--leninist); font-weight: bold;">Leninists</span> [?if leftcom_presidium >= 1 :, [+ leftcom_presidium +] <span style="color: var(--leftcom); font-weight: bold;">Leftists</span> ?][?if moderate_presidium >= 1 :, [+ moderate_presidium +] <span style="color: var(--moderate); font-weight: bold;">Moderates</span> ?][?if nonfactional_presidium >= 1 :, [+ nonfactional_presidium +] others ?]
 go-to: congress_decisions
 
 @leninist
@@ -138,10 +138,10 @@ on-arrival: renamed_party = 1
 
 @ratify_brest
 title: Give the party's sanction to the signing of a peace treaty with Germany. 
-subtitle: [+ coalition3 +]% – Endorsing the peace decision will hamper opposition. 
-unavailable-subtitle: [+ coalition3 +]% – The pro-peace factions lack the support! 
+subtitle: [+ coalition2 +]% – Endorsing the peace decision will hamper opposition. 
+unavailable-subtitle: [+ coalition2 +]% – The pro-peace factions lack the support! 
 view-if: german_negotiations >= 4
-choose-of: coalition3 > 50
+choose-if: coalition3 > 50
 max-visits: 1
 go-to: congress_decisions
 
