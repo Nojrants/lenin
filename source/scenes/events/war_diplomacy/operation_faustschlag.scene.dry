@@ -37,7 +37,7 @@ on-arrival: {!
         front.forEach(function(from) {
             if (!g(from)) { return; }
             var targets = window.mapProvinces[from].adjacent.filter(function(to) {
-                return window.mapController(to) == 'bolsheviks';
+                return to != 'petrograd' && window.mapController(to) == 'bolsheviks';
             });
             var free = Math.floor(window.mapDivisionCount(from, 'germany') / 2);
             var each = targets.length ? Math.floor(free / targets.length) : 0;
