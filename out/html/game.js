@@ -3601,16 +3601,19 @@ window.showMap = function() {
     if (inMapScene) {
         mapClosing = true;
         window.closeMapView();
-        if (mapFromButton) {
+        if (mapFromButton && engine.state.prevSpecialSceneId) {
             mapFromButton = false;
             engine.goToScene('backSpecialScene');
         } else {
+            mapFromButton = false;
+            engine.state.prevSpecialSceneId = null;
             engine.goToScene('root');
         }
         return;
     }
 
     mapFromButton = true;
+    engine.state.prevSpecialSceneId = null;
     engine.goToScene('map');
     setTimeout(function() {
         if (!mapIsOpen()) {
@@ -3639,6 +3642,7 @@ if (
 
 } else {
 
+    engine.state.prevSpecialSceneId = null;
     engine.goToScene(
         'library'
     );
