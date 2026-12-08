@@ -1621,6 +1621,13 @@ Q.timers = [//m_party
             'railway_congress',
             'german_revolution',
             'ukrainian_congress',
+            'lenin_advisor', 'trotsky_advisor', 'kamenev_advisor', 'sverdlov_advisor', 'skvortsov_advisor',
+            'krylenko_advisor', 'lunacharsky_advisor', 'rykov_advisor', 'nogin_advisor', 'oppokov_advisor',
+            'shliapnikov_advisor', 'milyutin_advisor', 'teodorovich_advisor', 'glebov_advisor', 'stalin_advisor',
+            'chicherin_advisor', 'ioffe_advisor', 'dybenko_advisor', 'podvoisky_advisor', 'krupskaya_advisor',
+            'pokrovsky_advisor', 'bubnov_advisor', 'lebedev_advisor', 'bogdanov_advisor', 'sokolnikov_advisor',
+            'kollontai_advisor', 'vinokurov_advisor', 'n_milyutin_advisor', 'dzerzhinsky_advisor', 'elizarov_advisor',
+            'tomsky_advisor', 'osinsky_advisor', 'larin_advisor',
             ];
 Q.advisor_action_timer = 0;
 Q.labor_unrest_timer = 5;
@@ -1649,6 +1656,15 @@ Q.german_offensive_front = "";
 Q.vilna_attacked = 0;
 Q.estonia_attacked = 0;
 Q.faustschlag_wave = 0;
+Q.lenin_advisor_timer = 0; Q.trotsky_advisor_timer = 0; Q.kamenev_advisor_timer = 0; Q.sverdlov_advisor_timer = 0;
+Q.skvortsov_advisor_timer = 0; Q.krylenko_advisor_timer = 0; Q.lunacharsky_advisor_timer = 0; Q.rykov_advisor_timer = 0;
+Q.nogin_advisor_timer = 0; Q.oppokov_advisor_timer = 0; Q.shliapnikov_advisor_timer = 0; Q.milyutin_advisor_timer = 0;
+Q.teodorovich_advisor_timer = 0; Q.glebov_advisor_timer = 0; Q.stalin_advisor_timer = 0; Q.chicherin_advisor_timer = 0;
+Q.ioffe_advisor_timer = 0; Q.dybenko_advisor_timer = 0; Q.podvoisky_advisor_timer = 0; Q.krupskaya_advisor_timer = 0;
+Q.pokrovsky_advisor_timer = 0; Q.bubnov_advisor_timer = 0; Q.lebedev_advisor_timer = 0; Q.bogdanov_advisor_timer = 0;
+Q.sokolnikov_advisor_timer = 0; Q.kollontai_advisor_timer = 0; Q.vinokurov_advisor_timer = 0; Q.n_milyutin_advisor_timer = 0;
+Q.dzerzhinsky_advisor_timer = 0; Q.elizarov_advisor_timer = 0; Q.tomsky_advisor_timer = 0; Q.osinsky_advisor_timer = 0;
+Q.larin_advisor_timer = 0;
 
 // constituent assembly election
 Q.election_type = "ca";
