@@ -23,7 +23,7 @@ title: Speak at Rallies
 subtitle: Promote the Bolshevik cause before the masses. 
 choose-if: lenin_advisor_timer = 0
 unavailable-subtitle: [? if lenin_advisor_timer > 0 : [+ lenin_advisor_timer +] weeks before next advisor action. ?]
-on-arrival: lenin_advisor_timer = 6; leninist_strength += 5*(1-b_dissent); b_dissent -= 0.01; workers_b += 2*(1-b_dissent); soldiers_b += 1*(1-b_dissent);
+on-arrival: lenin_advisor_timer = 6; leninist_strength += 5*(1-b_dissent); b_dissent -= 0.01; workers_b += 2*(1-b_dissent); soldiers_b += 1*(1-b_dissent); lenin_rallies += 1; 
 
 @polemics
 title: Party Press
