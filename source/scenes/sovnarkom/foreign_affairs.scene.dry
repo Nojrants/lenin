@@ -127,6 +127,9 @@ view-if: call_for_peace != 1 and german_negotiations < 1
 on-arrival: {!
   Q.call_for_peace = 1; Q.german_revolution_timer -= 1; 
   Q.uk_relation -= 4; Q.france_relation -= 4; Q.us_relation -= 2; 
+  window.mapAddStat('germany', 'discipline', -0.1);
+  window.mapAddStat('germany', 'morale', -0.1);
+  window.mapAddStat('bolsheviks', 'discipline', -0.05);
 !}
 
 = Call for Peace
