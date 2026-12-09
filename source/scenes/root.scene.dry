@@ -202,6 +202,7 @@ Q.elderly_founded = 0;
 Q.maternity_founded = 0; 
 Q.widows_founded = 0;
 Q.nurseries_founded = 0; 
+Q.poor_relief_funding = 0;
 Q.vesenkha_founded = 0;
 Q.vesenkha_minister = "Vacant";
 Q.vesenkha_minister_party = "";
