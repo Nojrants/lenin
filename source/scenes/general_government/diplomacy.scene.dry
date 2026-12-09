@@ -10,16 +10,89 @@ go-to: uk_menu
 title: France
 tags: diplomacy
 go-to: france_menu
-  
-@us
+
+@usa
 title: United States
 tags: diplomacy
-go-to: us_menu
+go-to: usa_menu
+
+@italy
+title: Italy
+tags: diplomacy
+go-to: italy_menu
+
+@japan
+title: Japan
+tags: diplomacy
+go-to: japan_menu
 
 @germany
 title: Germany
 tags: diplomacy
 go-to: germany_menu
+
+@austria
+title: Austria-Hungary
+tags: diplomacy
+go-to: austria_menu
+
+@ottoman
+title: Ottoman Empire
+tags: diplomacy
+go-to: ottoman_menu
+
+@iran
+title: Iran
+tags: diplomacy
+go-to: iran_menu
+
+@finland
+title: Finland
+tags: diplomacy
+view-if: finland_independence = 1
+go-to: finland_menu
+
+@upr
+title: Ukrainian People's Republic
+tags: diplomacy
+view-if: upr_independence = 1
+go-to: upr_menu
+
+@moldavia
+title: Moldavian Democratic Republic
+tags: diplomacy
+view-if: moldavia_independence = 1
+go-to: moldavia_menu
+
+@transcaucasia
+title: Transcaucasian Federation
+tags: diplomacy
+view-if: transcaucasia_independence = 1
+go-to: transcaucasia_menu
+
+@georgia
+title: Georgia
+tags: diplomacy
+view-if: georgia_independence = 1
+go-to: georgia_menu
+
+@azerbaijan
+title: Azerbaijan
+tags: diplomacy
+view-if: azerbaijan_independence = 1
+go-to: azerbaijan_menu
+
+@armenia
+title: Armenia
+tags: diplomacy
+view-if: armenia_independence = 1
+go-to: armenia_menu
+
+@don
+title: Don Cossack Host
+tags: diplomacy
+view-if: don_independence = 1
+go-to: don_menu
 
 @diplomacy_cancel
 title: Cancel action.
@@ -27,7 +100,7 @@ go-to: foreign_affairs.diplomacy
 
 
 
-  
+
 @uk_menu
 new-page: true
 
@@ -37,7 +110,7 @@ new-page: true
 - @diplomacy_cancel
 
 @uk_improve
-title: Conduct a diplomatic visit to improve relations. 
+title: Conduct a diplomatic visit to improve relations.
 tags: uk_menu
 on-arrival: {!
   Q.uk_relation += 10;
@@ -59,7 +132,6 @@ max-visits: 1
 The talks prove fruitful, as we manage to arrange for a number of exchanges. Notably, the experienced diplomat and long-standing social-democrat Georgy Chicherin has been released from Brixton Prison, and is now on his way to Russia. In turn, we have released from custody the former ambassador to the Russian Empire, George Buchanan.
 
 
-
 @france_menu
 new-page: true
 
@@ -69,7 +141,7 @@ new-page: true
 - @diplomacy_cancel
 
 @france_improve
-title: Conduct a diplomatic visit to improve relations. 
+title: Conduct a diplomatic visit to improve relations.
 tags: france_menu
 on-arrival: {!
   Q.france_relation += 10;
@@ -80,27 +152,64 @@ on-arrival: {!
 We send a diplomatic mission to France. [?if german_negotiations >= 1 and great_war_ended != 1 : It seems our separate negotiations with the Germans have strained relations. ?]
 
 
-
-
-@us_menu
+@usa_menu
 new-page: true
 
 = United States
 
-- #us_menu
+- #usa_menu
 - @diplomacy_cancel
 
-@us_improve
-title: Conduct a diplomatic visit to improve relations. 
-tags: us_menu
+@usa_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: usa_menu
 on-arrival: {!
-  Q.us_relation += 10;
-  if (Q.german_negotiations >= 1 && Q.great_war_ended != 1) Q.us_relation -= 1;
-  if (Q.brest_signed == 1 && Q.great_war_ended != 1) Q.us_relation -= 4;
+  Q.usa_relation += 10;
+  if (Q.german_negotiations >= 1 && Q.great_war_ended != 1) Q.usa_relation -= 1;
+  if (Q.brest_signed == 1 && Q.great_war_ended != 1) Q.usa_relation -= 4;
 !}
 
 We send a diplomatic mission to the United States. [?if german_negotiations >= 1 and great_war_ended != 1 : It seems our separate negotiations with the Germans have strained relations. ?]
 
+
+@italy_menu
+new-page: true
+
+= Italy
+
+- #italy_menu
+- @diplomacy_cancel
+
+@italy_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: italy_menu
+on-arrival: {!
+  Q.italy_relation += 10;
+  if (Q.german_negotiations >= 1 && Q.great_war_ended != 1) Q.italy_relation -= 2;
+  if (Q.brest_signed == 1 && Q.great_war_ended != 1) Q.italy_relation -= 5;
+!}
+
+We send a diplomatic mission to Italy. [?if german_negotiations >= 1 and great_war_ended != 1 : It seems our separate negotiations with the Germans have strained relations. ?]
+
+
+@japan_menu
+new-page: true
+
+= Japan
+
+- #japan_menu
+- @diplomacy_cancel
+
+@japan_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: japan_menu
+on-arrival: {!
+  Q.japan_relation += 10;
+  if (Q.german_negotiations >= 1 && Q.great_war_ended != 1) Q.japan_relation -= 1;
+  if (Q.brest_signed == 1 && Q.great_war_ended != 1) Q.japan_relation -= 3;
+!}
+
+We send a diplomatic mission to Japan. [?if german_negotiations >= 1 and great_war_ended != 1 : It seems our separate negotiations with the Germans have strained relations. ?]
 
 
 @germany_menu
@@ -112,14 +221,14 @@ new-page: true
 - @diplomacy_cancel
 
 @germany_improve
-title: Conduct a diplomatic visit to improve relations. 
+title: Conduct a diplomatic visit to improve relations.
 tags: germany_menu
 view-if: brest_signed = 1
 on-arrival: {!
   Q.germany_relation += 10;
 !}
 
-We send a diplomatic mission to Germany. 
+We send a diplomatic mission to Germany.
 
 @open_negotiations
 title: Send word to the Germans that we wish to negotiate an end to the war. 
@@ -138,3 +247,290 @@ tags: germany_menu, foreign_special
 go-to: peace_strategy
 on-arrival: german_negotiations = 2;
 
+
+@austria_menu
+new-page: true
+
+= Austria-Hungary
+
+- #austria_menu
+- @diplomacy_cancel
+
+@austria_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: austria_menu
+view-if: brest_signed = 1
+on-arrival: {!
+  Q.austria_relation += 10;
+!}
+
+We send a diplomatic mission to Austria-Hungary.
+
+
+@ottoman_menu
+new-page: true
+
+= Ottoman Empire
+
+- #ottoman_menu
+- @diplomacy_cancel
+
+@ottoman_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: ottoman_menu
+view-if: brest_signed = 1
+on-arrival: {!
+  Q.ottoman_relation += 10;
+!}
+
+We send a diplomatic mission to the Ottoman Empire.
+
+
+@iran_menu
+new-page: true
+
+= Iran
+
+- #iran_menu
+- @diplomacy_cancel
+
+@iran_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: iran_menu
+on-arrival: {!
+  Q.iran_relation += 10;
+!}
+
+We send a diplomatic mission to Tehran.
+
+
+@finland_menu
+new-page: true
+
+= Finland
+
+- #finland_menu
+- @diplomacy_cancel
+
+@finland_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: finland_menu
+on-arrival: {!
+  Q.finland_relation += 10;
+!}
+
+We send a diplomatic mission to the government of Finland.
+
+@finland_recognize
+title: Formally recognise the independence of Finland.
+tags: finland_menu
+view-if: finland_recognized = 0
+on-arrival: {!
+  Q.finland_recognized = 1;
+  Q.finland_relation += 20;
+!}
+
+We extend formal recognition to Finland.
+
+
+@upr_menu
+new-page: true
+
+= Ukrainian People's Republic
+
+- #upr_menu
+- @diplomacy_cancel
+
+@upr_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: upr_menu
+on-arrival: {!
+  Q.upr_relation += 10;
+!}
+
+We send a diplomatic mission to the government of the Ukrainian People's Republic.
+
+@upr_recognize
+title: Formally recognise the independence of the Ukrainian People's Republic.
+tags: upr_menu
+view-if: upr_recognized = 0
+on-arrival: {!
+  Q.upr_recognized = 1;
+  Q.upr_relation += 20;
+!}
+
+We extend formal recognition to the Ukrainian People's Republic.
+
+
+@moldavia_menu
+new-page: true
+
+= Moldavian Democratic Republic
+
+- #moldavia_menu
+- @diplomacy_cancel
+
+@moldavia_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: moldavia_menu
+on-arrival: {!
+  Q.moldavia_relation += 10;
+!}
+
+We send a diplomatic mission to the government of the Moldavian Democratic Republic.
+
+@moldavia_recognize
+title: Formally recognise the independence of the Moldavian Democratic Republic.
+tags: moldavia_menu
+view-if: moldavia_recognized = 0
+on-arrival: {!
+  Q.moldavia_recognized = 1;
+  Q.moldavia_relation += 20;
+!}
+
+We extend formal recognition to the Moldavian Democratic Republic.
+
+
+@transcaucasia_menu
+new-page: true
+
+= Transcaucasian Federation
+
+- #transcaucasia_menu
+- @diplomacy_cancel
+
+@transcaucasia_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: transcaucasia_menu
+on-arrival: {!
+  Q.transcaucasia_relation += 10;
+!}
+
+We send a diplomatic mission to the government of the Transcaucasian Federation.
+
+@transcaucasia_recognize
+title: Formally recognise the independence of the Transcaucasian Federation.
+tags: transcaucasia_menu
+view-if: transcaucasia_recognized = 0
+on-arrival: {!
+  Q.transcaucasia_recognized = 1;
+  Q.transcaucasia_relation += 20;
+!}
+
+We extend formal recognition to the Transcaucasian Federation.
+
+
+@georgia_menu
+new-page: true
+
+= Georgia
+
+- #georgia_menu
+- @diplomacy_cancel
+
+@georgia_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: georgia_menu
+on-arrival: {!
+  Q.georgia_relation += 10;
+!}
+
+We send a diplomatic mission to the government of Georgia.
+
+@georgia_recognize
+title: Formally recognise the independence of Georgia.
+tags: georgia_menu
+view-if: georgia_recognized = 0
+on-arrival: {!
+  Q.georgia_recognized = 1;
+  Q.georgia_relation += 20;
+!}
+
+We extend formal recognition to Georgia.
+
+
+@azerbaijan_menu
+new-page: true
+
+= Azerbaijan
+
+- #azerbaijan_menu
+- @diplomacy_cancel
+
+@azerbaijan_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: azerbaijan_menu
+on-arrival: {!
+  Q.azerbaijan_relation += 10;
+!}
+
+We send a diplomatic mission to the government of Azerbaijan.
+
+@azerbaijan_recognize
+title: Formally recognise the independence of Azerbaijan.
+tags: azerbaijan_menu
+view-if: azerbaijan_recognized = 0
+on-arrival: {!
+  Q.azerbaijan_recognized = 1;
+  Q.azerbaijan_relation += 20;
+!}
+
+We extend formal recognition to Azerbaijan.
+
+
+@armenia_menu
+new-page: true
+
+= Armenia
+
+- #armenia_menu
+- @diplomacy_cancel
+
+@armenia_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: armenia_menu
+on-arrival: {!
+  Q.armenia_relation += 10;
+!}
+
+We send a diplomatic mission to the government of Armenia.
+
+@armenia_recognize
+title: Formally recognise the independence of Armenia.
+tags: armenia_menu
+view-if: armenia_recognized = 0
+on-arrival: {!
+  Q.armenia_recognized = 1;
+  Q.armenia_relation += 20;
+!}
+
+We extend formal recognition to Armenia.
+
+
+@don_menu
+new-page: true
+
+= Don Cossack Host
+
+- #don_menu
+- @diplomacy_cancel
+
+@don_improve
+title: Conduct a diplomatic visit to improve relations.
+tags: don_menu
+on-arrival: {!
+  Q.don_relation += 10;
+!}
+
+We send a diplomatic mission to the government of the Don Cossack Host.
+
+@don_recognize
+title: Formally recognise the independence of the Don Cossack Host.
+tags: don_menu
+view-if: don_recognized = 0
+on-arrival: {!
+  Q.don_recognized = 1;
+  Q.don_relation += 20;
+!}
+
+We extend formal recognition to the Don Cossack Host.
