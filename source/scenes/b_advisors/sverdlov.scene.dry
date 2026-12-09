@@ -33,7 +33,7 @@ title: Party Unity
 subtitle: Reduce dissent across the party.
 choose-if: sverdlov_advisor_timer = 0
 unavailable-subtitle: [? if sverdlov_advisor_timer > 0 : [+ sverdlov_advisor_timer +] weeks before next advisor action. ?]
-on-arrival: sverdlov_advisor_timer = 4; leninist_dissent -= 5; moderate_dissent -= 10; leftcom_dissent -= 10; b_dissent -= 0.1; 
+on-arrival: sverdlov_advisor_timer = 6; leninist_dissent -= 5; moderate_dissent -= 10; leftcom_dissent -= 10; b_dissent -= 0.1; 
 
 We have enforced party discipline to reduce dissent across all factions.
 
@@ -51,7 +51,7 @@ title: Whip the Votes
 subtitle: Enforce party discipline in the CEC and promote the Leninist line. 
 choose-if: sverdlov_advisor_timer = 0
 unavailable-subtitle: [? if sverdlov_advisor_timer > 0 : [+ sverdlov_advisor_timer +] weeks before next advisor action. ?]
-on-arrival: sverdlov_advisor_timer = 6; leninist_strength += 4; leftcom_strength -= 2; moderate_strength -= 4; b_strength += 0.5; workers_b += 1*(1-b_dissent);
+on-arrival: sverdlov_advisor_timer = 6; leninist_strength += 4; leftcom_strength -= 2; moderate_strength -= 4; b_strength += 0.5; workers_b += 2*(1-b_dissent);
 
 Through careful recruitment, monitoring, and cajoling of delegates, we're able to maintain a reliable fraction in the CEC. 
 
