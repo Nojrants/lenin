@@ -1,5 +1,60 @@
 title: Mikhail Kalinin
 card-image: img/portraits/b/kalinin.jpg
 new-page: true 
+tags: advisor
+card-image: img/portraits/b/kalinin.jpg
+view-if: kalinin_advisor = 1 and player_party = "b"
+new-page: true
 
 = Mikhail Kalinin
+
+Mikhail Kalinin is an elder statesman of peasant origins. 
+
+- @clear_agenda
+- @party_unity
+- @starosta
+- @peasant_outreach
+- @build_apparatus
+- @root: Return to main
+
+@clear_agenda
+title: Clear the agenda
+subtitle: Removes all cards from the hand.
+choose-if: kalinin_advisor_timer = 0
+unavailable-subtitle: [? if kalinin_advisor_timer > 0 : [+ kalinin_advisor_timer +] weeks before next advisor action. ?]
+on-arrival: {!
+Q.kalinin_advisor_timer = 6;
+window.dendryUI.dendryEngine.state.currentHands['main'] = [];
+!}
+
+All items from our agenda have been cleared.
+
+@starosta
+title: Soviet Starosta 
+subtitle: Host state events and meet-and-greets to improve the party's reputation. 
+choose-if: kalinin_advisor_timer = 0
+unavailable-subtitle: [? if kalinin_advisor_timer > 0 : [+ kalinin_advisor_timer +] weeks before next advisor action. ?]
+on-arrival: {!
+  Q.kalinin_advisor_timer = 6; 
+  Q.b_dissent -= 0.1; 
+  Q.disillusionment -= 5; Q.democraticity += 0.5; instability -= 1; 
+  Q.workers_unrest -= 5; Q.peasants_unrest -= 5; 
+  Q.workers_b += 2*(1-Q.b_dissent); Q.peasants_b += 2*(1-Q.b_dissent);
+!}
+
+A series of events are held, where Kalinin gives out medals and converses with constituents. 
+
+@peasant_outreach
+title: Peasant Outreach
+subtitle: Appeal to peasants on the countryside and intercede on their behalf. 
+choose-if: kalinin_advisor_timer = 0
+unavailable-subtitle: [? if kalinin_advisor_timer > 0 : [+ kalinin_advisor_timer +] weeks before next advisor action. ?]
+on-arrival: {!
+  Q.kalinin_advisor_timer = 6;
+  Q.peasants_unrest -= 10; 
+  Q.peasants_b += 8*(1-Q.b_dissent);
+  Q.democraticity += 0.5; 
+!}
+
+Kalinin's outreach helps to build our reputation among the peasants. Thousands of people write him with letters and petitions personally. 
+ves. 
