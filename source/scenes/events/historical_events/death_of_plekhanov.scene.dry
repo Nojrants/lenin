@@ -2,7 +2,7 @@ title: Death of Plekhanov
 new-page: true 
 view-if: year = 1918 and month = 5 and week = 4
 max-visits: 1
-on-arrival: right_m_strength -= 2
+on-arrival: right_m_strength -= 2; plekhanov_available = 0
 tags: event 
 
 = Death of Plekahnov
