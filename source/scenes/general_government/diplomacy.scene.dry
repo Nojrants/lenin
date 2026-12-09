@@ -120,6 +120,60 @@ on-arrival: {!
 
 We send a diplomatic mission to the United Kingdom. [?if german_negotiations >= 1 and great_war_ended != 1 : It seems our separate negotiations with the Germans have strained relations. ?]
 
+@uk_baltic_fleet
+title: Accept British financial aid to maintain the Baltic Fleet.
+subtitle: London would pay to keep the fleet out of German hands.
+tags: uk_menu
+view-if: great_war_ended != 1 and baltic_fleet_aid = 0
+choose-if: uk_relation >= 35 and brest_signed != 1
+unavailable-subtitle: The British do not trust us enough.
+on-arrival: {!
+  Q.baltic_fleet_aid = 1;
+  window.mapFortify('petrograd', 0.1);
+  Q.resources += 1; Q.military_expend -= 0.25;
+  Q.uk_relation += 5; Q.germany_relation -= 5;
+  Q.soldiers_unrest -= 5;
+  Q.anarchist_relation -= 2;
+  Q.leftcom_dissent += 4; 
+!}
+
+British funding arrives through the naval attaché, for the purposes of maintaining the combat readiness of the Baltic Fleet. An understanding is reached that if needed the ships will be scuttled rather than surrendered to the Germans. 
+
+@uk_murmansk
+title: Invite British expeditionary forces to garrison strategic points in Murmansk.
+subtitle: They will guard Allied stores and help defend against German or Finnish incursions. 
+tags: uk_menu
+view-if: great_war_ended != 1 and murmansk_garrison = 0
+choose-if: uk_relation >= 40 and brest_signed != 1
+unavailable-subtitle: The British do not trust us enough.
+on-arrival: {!
+  Q.murmansk_garrison = 1;
+  window.mapFortify('murmansk', 0.1);
+  Q.uk_relation += 10; Q.france_relation += 5; Q.usa_relation += 3; Q.germany_relation -= 10;
+  Q.leftcom_dissent += 10; Q.lsr_relation -= 3;
+  Q.instability += 0.5;
+!}
+
+British marines arrive in Murmansk and take up defensive positions around the port and the railway. Whether they will leave again is another matter.
+
+@uk_military_aid
+title: Accept military aid from the British to build up the Red Army. 
+subtitle: We will receive supplies and British officers to help train our forces. 
+tags: uk_menu
+view-if: great_war_ended != 1 and uk_military_aid = 0
+choose-if: uk_relation >= 40 and (brest_signed != 1 or brest_annulled = 1)
+unavailable-subtitle: [?if uk_relation < 40 : The British do not trust us enough. ?][?if brest_signed = 1 and brest_annulled != 1 : This would violate the treaty with Germany. ?]
+on-arrival: {!
+  Q.uk_military_aid = 1;
+  Q.discipline = Math.min(1, Q.discipline + 0.05); Q.leadership = Math.min(1, Q.leadership + 0.05);
+  Q.morale = Math.min(1, Q.morale + 0.0);
+  Q.materiel += 60; Q.supply_quality = Math.min(1, Q.supply_quality + 0.03);
+  Q.uk_relation += 10; Q.germany_relation -= 10;
+  Q.leftcom_dissent += 5;
+!}
+
+A British military mission arrives to advise on the organization of the Red Army. The Left Communists grumble about taking "potatoes and arms from the imperialist bandits".
+
 @prisoner_exchanges
 title: Open negotiations with the British for the release of known Russian revolutionaries being held by them. 
 subtitle: We could offer the release of British subjects in our custody in exchange. 
@@ -152,6 +206,37 @@ on-arrival: {!
 We send a diplomatic mission to France. [?if german_negotiations >= 1 and great_war_ended != 1 : It seems our separate negotiations with the Germans have strained relations. ?]
 
 
+@france_military_aid
+title: Accept military aid from the French to build up the Red Army.
+subtitle: We will receive supplies and French officers to help train our forces.
+tags: france_menu
+view-if: great_war_ended != 1 and france_military_aid = 0
+choose-if: france_relation >= 40 and (brest_signed != 1 or brest_annulled = 1)
+unavailable-subtitle: [?if france_relation < 40 : The French do not trust us enough. ?][?if brest_signed = 1 and brest_annulled != 1 : This would violate the treaty with Germany. ?]
+on-arrival: {!
+  Q.france_military_aid = 1;
+  Q.discipline = Math.min(1, Q.discipline + 0.07); Q.leadership = Math.min(1, Q.leadership + 0.05);
+  Q.morale = Math.min(1, Q.morale + 0.0);
+  Q.materiel += 80; Q.supply_quality = Math.min(1, Q.supply_quality + 0.05);
+  Q.france_relation += 10; Q.germany_relation -= 10;
+  Q.leftcom_dissent += 5;
+!}
+
+General Niessel's military mission, already the largest in Russia, is placed at our disposal to help organize the Red Army, along with stockpiles of artillery and shells left over from the Romanian Front. The Left Communists grumble about taking "potatoes and arms from the imperialist bandits".
+
+@france_czech_legion
+title: Agree to the safe transit of the Czechoslovak Legion to France.
+subtitle: This veteran unit of the former Imperial Army will be allowed to leave the country. 
+tags: france_menu
+view-if: czech_legion_transit = 0
+on-arrival: {!
+  Q.czech_legion_transit = 1;
+  Q.france_relation += 10; Q.uk_relation += 5;
+  Q.germany_relation -= 5; Q.austria_relation -= 5;
+!}
+
+An agreement is reached allowing the Czechoslovak Legion to leave the country and receive transportation to the Western Front.
+
 @usa_menu
 new-page: true
 
@@ -171,6 +256,25 @@ on-arrival: {!
 
 We send a diplomatic mission to the United States. [?if german_negotiations >= 1 and great_war_ended != 1 : It seems our separate negotiations with the Germans have strained relations. ?]
 
+
+@usa_military_aid
+title: Accept military aid from the Americans to build up the Red Army.
+subtitle: We will receive supplies and American officers to help train our forces.
+tags: usa_menu
+view-if: great_war_ended != 1 and usa_military_aid = 0
+choose-if: usa_relation >= 40 and (brest_signed != 1 or brest_annulled = 1)
+unavailable-subtitle: [?if usa_relation < 40 : The Americans do not trust us enough. ?][?if brest_signed = 1 and brest_annulled != 1 : This would violate the treaty with Germany. ?]
+on-arrival: {!
+  Q.usa_military_aid = 1;
+  Q.discipline = Math.min(1, Q.discipline + 0.03); Q.leadership = Math.min(1, Q.leadership + 0.02);
+  Q.morale = Math.min(1, Q.morale + 0.03);
+  Q.materiel += 40; Q.supply_quality = Math.min(1, Q.supply_quality + 0.02);
+  Q.urban_stockpile += 200; Q.railways_expend -= 0.1;
+  Q.usa_relation += 10; Q.germany_relation -= 10;
+  Q.leftcom_dissent += 5;
+!}
+
+A small group of American officers and Red Cross volunteers arrives to advise on training and logistics. American trucks, locomotives and foodstuffs are sent through Vladivostok. The Left Communists grumble about taking "potatoes and arms from the imperialist bandits".
 
 @italy_menu
 new-page: true
@@ -229,6 +333,25 @@ on-arrival: {!
 !}
 
 We send a diplomatic mission to Germany.
+
+@germany_propaganda
+title: Spread revolutionary propaganda through the German embassy.
+subtitle: -0.5 resources – Take advantage of diplomatic immunity to smuggle subversive literature and funds. 
+tags: germany_menu
+view-if: brest_signed = 1 and german_revolution != 1
+choose-if: resources >= 0.5
+unavailable-subtitle: -0.5 resources – We lack the resources.
+max-visits: 3
+on-arrival: {!
+  Q.resources -= 0.5;
+  window.mapAddStat('germany', 'morale', -0.03);
+  window.mapAddStat('germany', 'discipline', -0.03);
+  Q.germany_relation -= 8;
+  Q.german_revolution_timer -= 1; 
+  Q.leftcom_strength += 5; Q.leftcom_dissent -= 5;
+!}
+
+Our embassy in Berlin covertly distributes funds and printing materials to the German Left. The Foreign Office has begun to take notice.
 
 @open_negotiations
 title: Send word to the Germans that we wish to negotiate an end to the war. 
@@ -304,6 +427,31 @@ on-arrival: {!
 We send a diplomatic mission to Tehran.
 
 
+@iran_privileges
+title: Renounce the privileges of the Tsarist government in Iran.
+subtitle: We will forfeit any Russian concessions in the country.
+tags: iran_menu
+view-if: iran_privileges_renounced = 0
+on-arrival: {!
+  Q.iran_privileges_renounced = 1;
+  Q.iran_relation += 25; Q.uk_relation -= 3; Q.ottoman_relation += 3;
+!}
+
+We declare all  unequal treaties, concessions, and debts imposed on Iran by the Tsarist government to be null and void. The declaration is read with interest across the Muslim East.
+
+@iran_withdraw
+title: Agree to withdraw Russian forces from northern Iran.
+subtitle: The troops want to go home anyway.
+tags: iran_menu
+view-if: iran_withdrawal = 0
+on-arrival: {!
+  Q.iran_withdrawal = 1;
+  Q.iran_relation += 15; Q.uk_relation -= 5;
+  Q.soldiers_unrest -= 5; Q.military_expend -= 0.25;
+!}
+
+Any remaining Russian forces in the country are ordered to withdraw, improving our relations with the Iranian government, though displeasing the British. 
+
 @finland_menu
 new-page: true
 
@@ -322,16 +470,35 @@ on-arrival: {!
 We send a diplomatic mission to the government of Finland.
 
 @finland_recognize
-title: Formally recognise the independence of Finland.
+title: Formally recognize the independence of Finland.
+subtitle: We have long promised the right of self-determination.
 tags: finland_menu
 view-if: finland_recognized = 0
 on-arrival: {!
   Q.finland_recognized = 1;
   Q.finland_relation += 20;
+  Q.democraticity += 1;
+  Q.left_m_relation += 4; Q.lsr_relation += 4; Q.k_relation -= 5;
 !}
 
-We extend formal recognition to Finland.
+An agreement is signed formally recognizing the independence of the Finnish Republic. Though generally well-received, and demonstrating our seriousness about the right to self-determination, some criticize us for "ceding Finland to the bourgeoisie". 
 
+
+@finland_red_guards
+title: Provide arms and funding to the Red Guards in Finland.
+subtitle: -1 resources – Aid local forces in overthrowing the bourgeois government. 
+tags: finland_menu
+view-if: finnish_reds_aid < 3
+choose-if: resources >= 1
+unavailable-subtitle: -1 resources – We lack the resources.
+on-arrival: {!
+  Q.resources -= 1; Q.finnish_reds_aid += 1;
+  Q.finland_relation -= 15; Q.germany_relation -= 5;
+  Q.leftcom_strength += 2;
+  Q.leftcom_dissent -= 5;
+!}
+
+Volunteers, supplies, and propaganda materials are smuggled across the border. The Senate in Helsinki protests loudly.
 
 @upr_menu
 new-page: true
