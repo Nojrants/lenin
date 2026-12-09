@@ -1061,6 +1061,25 @@ Q.ottoman_relation = 5;
 Q.upr_relation = 60;
 Q.moldavia_relation = 60;
 Q.transcaucasia_relation = 50;
+Q.iran_relation = 50;
+Q.finland_relation = 50;
+Q.georgia_relation = 50;
+Q.azerbaijan_relation = 50;
+Q.armenia_relation = 40;
+Q.don_relation = 10;
+Q.finland_independence = 0; Q.finland_recognized = 0;
+Q.upr_independence = 0; Q.upr_recognized = 0;
+Q.moldavia_independence = 0; Q.moldavia_recognized = 0;
+Q.transcaucasia_independence = 0; Q.transcaucasia_recognized = 0;
+Q.georgia_independence = 0; Q.georgia_recognized = 0;
+Q.azerbaijan_independence = 0; Q.azerbaijan_recognized = 0;
+Q.armenia_independence = 0; Q.armenia_recognized = 0;
+Q.don_independence = 0; Q.don_recognized = 0;
+Q.uk_military_aid = 0; Q.france_military_aid = 0; Q.usa_military_aid = 0;
+Q.uk_officers = 0; Q.france_officers = 0; Q.usa_officers = 0; Q.entente_officers = 0;
+Q.baltic_fleet_aid = 0; Q.murmansk_garrison = 0; Q.czech_legion_transit = 0;
+Q.iran_privileges_renounced = 0; Q.iran_withdrawal = 0; Q.finnish_reds_aid = 0;
+Q.great_war_ended = 0;
 
 // negotiations for a general peace
 Q.general_negotiations = 0;
