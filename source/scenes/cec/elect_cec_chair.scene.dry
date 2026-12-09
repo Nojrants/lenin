@@ -3,6 +3,7 @@ new-page: true
 view-if: soviet_chair = "Vacant"
 tags: cec
 on-arrival: {!
+  Q.week_actions += 1;
   var brest = Q.brest_signed == 1 && Q.german_revolution != 1 && Q.brest_annulled != 1;
   var seats = Q.cec_seats || 1;
   var mc = Q.menshevik_coalition || 'Centre';
