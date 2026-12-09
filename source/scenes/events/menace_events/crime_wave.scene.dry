@@ -1,64 +1,162 @@
 title: Crime Wave
 subtitle: Petty thefts, gangs of deserters, and mob justice...
-view-if: crime_wave_timer == 0 and crime > 30
-on-arrival: crime_wave_timer = 5; prov_gov_legitimacy -= 3; workers_m -= 2 if m_in_gov; workers_sr -= 2 if sr_in_gov; middle_m -= 2 if m_in_gov; middle_sr -= 2 if sr_in_gov; middle_popular_socialist -= 4 if sr_in_gov or k_in_gov; middle_other -= 2; middle_none += 2; industry *= 0.995;
+view-if: crime_wave_timer = 0 and crime > 30 and (year > 1918 or (year = 1918 and month > 1))
+on-arrival: {!
+  Q.crime_wave_timer = 9;
+  Q.workers_b -= 1; Q.middle_b -= 2;
+  window.indShock('crime', Math.min(0.15, Q.crime / 600));
+  window.indDisrupt('transportation', 'all', 0.1, 6);
+  Q.black_market += 5;
+  Q.investor_confidence = Math.max(0, Q.investor_confidence - 0.03);
+  Q.bourgeois_specialists_unrest += 5;
+  Q.unemployed += 0.2;
+  Q.instability += 1;
+!}
 new-page: true
 tags: event
 
 = Crime Wave
 
-In the wake of the revolution, a crime wave has erupted throughout Russia, and Petrograd in particular. The newspapers tell lurid stories of thefts caused by desperation and hunger, of released prisoners returning to their criminal craft, of deserting soldiers resorting to banditry. In response, many citizens have turned to vigilantism, enacting mob justice on accused thieves. The economic deprivation and rapid changes in government have combined to create an atmosphere of chaos.
+A crime wave has erupted in major cities, especially in the capital. The newspapers tell lurid stories of thefts caused by desperation and hunger, of released prisoners returning to their criminal craft, of deserting soldiers resorting to banditry. In response, many citizens have turned to vigilantism, enacting mob justice on accused thieves. The economic deprivation and rapid changes in government have combined to create an atmosphere of chaos.
 
 What can we do?
 
 - @city_militia
 - @workers_militias
-- @economic_change
+- @cheka
+- @punishment
+- @relief
+- @disarm
+- @propaganda
+- @vigilantes
 - @nothing
 
-# use the workers' militias to restore order.
-# use the city militia to restore order.
-# increase punishments for criminals and hold speedy trials (not yet implemented).
-# only economic change can solve the problem of crime.
-# only political stability and victory in the war can solve the problem of crime. 
-# 
 
 @city_militia
-title: Use the city militia to restore order.
-choose-if: player_in_gov
-unavailable-subtitle: [? if not player_in_gov: We must be part of the government. ?]
-on-arrival: crime -= city_militia_strength*city_militia_militancy*unrest_modifier; prov_gov_legitimacy += 5 if crime < 30
+title: Use the official city militias to restore order.
+subtitle: [?if city_militia_strength < 50 : Until we build up the police apparatus, the militias will be at a disadvantage. ?] 
+on-arrival: {!
+  Q.crime -= Q.city_militia_strength * Q.city_militia_militancy;
+  Q.city_militia_strength += 2;
+  Q.city_militia_b_loyalty += 5;
+  Q.internal_expend += 0.1;
+  if (Q.crime < 30) { Q.workers_unrest -= 3; Q.underclass_unrest -= 3; Q.workers_b += 0.5; Q.instability -= 0.5; }
+!}
 
-We have deployed our city militia to fight crime. A replacement for the tsarist police, the militias are comprised mostly of enthusiastic but ill-trained and equiped student volunteers. [? if crime > 5: We should improve their quality if they are to successfully combat crime. ?]
-
-[? if crime < 30 : Crime rates have been successfully reduced to an extent. ?]
+We have deployed the city militias to fight crime. [? if crime > 5: We should improve their quality if they are to have any real impact. ?]
 
 @workers_militias
-title: Use the workers' militias to restore order.
-view-if: (player_party = "b" or player_party = "m" or player_party = "sr")
-choose-if: player_in_exco
-unavailable-subtitle: [? if not player_in_exco : We must be part of the Soviet Executive Committee. ?]
-on-arrival: crime -= workers_militia_strength*workers_militia_militancy*unrest_modifier; prov_gov_legitimacy += 5 if crime < 30
+title: Empower the workers' militias to restore order.
+subtitle: They should have easier reach in working-class districts, though this may grow forces independent of our authority. 
+on-arrival: {!
+  Q.crime -= Q.workers_militia_strength * Q.workers_militia_militancy * 1.25;
+  Q.workers_militia_strength += 6; Q.workers_militia_militancy += 0.1;
+  Q.workers_militia_b_loyalty += 4; Q.workers_militia_independent += 2; Q.workers_militia_lsr_loyalty += 2;
+  Q.anarchist_strength += 1; Q.maximalist_strength += 1; 
+  Q.workers_unrest -= 5; Q.workers_strength += Q.workers_militia_strength / 10; 
+  
+  if (Q.workers_militia_b_loyalty < 50) { Q.workers_militia_b_loyalty -= 1; }
+  if (Q.workers_unrest >= 65) { Q.workers_militia_b_loyalty -= (Q.workers_unrest / 25); }
+  Q.middle_unrest += 3; Q.middle_b -= 1;
+  if (Q.crime < 30) { Q.workers_unrest -= 3; Q.underclass_unrest -= 3; Q.workers_b += 0.5; Q.instability -= 0.5; Q.disillusionment -= 2; }
+!}
 
-We have deployed the workers' militia to fight crime. In the working-class neighborhoods, they have already been successful in deterring criminal activity. [? if crime > 5 : Now, we will see if they can be effective in other parts of the city. ?]
+We have deployed the workers' militia to fight crime. Those the workers respond favorably, we receive protests that the militias act with little regard for orders from above.
 
-[? if crime < 30 : Crime rates have been successfully reduced to an extent. ?]
+
+@cheka
+title: Give the Cheka free-rein to deal with the banditry.
+view-if: cheka_founded = 1
+on-arrival: {!
+  Q.crime -= 5 + (Q.cheka_strength * Q.cheka_militancy * 1.5);
+  Q.cheka_strength += 3;
+  Q.cheka_militancy += 0.1;
+  Q.democraticity -= 1; Q.instability += 0.5; 
+  Q.intelligentsia_unrest += 3; Q.middle_unrest += 2; Q.elite_unrest += 2; 
+  Q.lsr_relation -= 4;
+  Q.internal_expend += 0.05; 
+!}
+
+The Cheka embarks on a broad campaign to root out the criminal underworld, though we receive complaints that they are acting arbitrarily, and that civil liberties are being violated. 
+
 
 @punishment
-title: Increase legal punishments for criminals and hold speedy trials.
-choose-if: player_in_gov
-unavailable-subtitle: [? if not player_in_gov: We must be part of the government. ?]
+title: Ramp up the punishments for criminals and make an example of the worst offenders.
+subtitle: Harsh revolutionary tribunals will deter some and frighten many more.
+on-arrival: {!
+  Q.crime -= 8 * Q.cheka_militancy * Q.workers_militia_militancy;
+  Q.justice_expend += 0.1;
+  Q.democraticity -= 0.5; Q.disillusionment += 2; 
+  Q.middle_unrest -= 2; Q.workers_unrest -= 1;
+  Q.underclass_unrest += 4; Q.intelligentsia_unrest += 2;
+  Q.lsr_relation -= 2; Q.left_m_relation -= 2;
+!}
+
+The revolutionary tribunals are instructed to show no leniency, and the sentences of the most notorious offenders are published in the press.
 
 
-@economic_change
-title: Only economic change can reduce the causes of crime.
-on-arrival: crime -= 8*unrest_modifier if inflation <= 50 and crime > 30; crime -= 6*unrest_modifier if inflation <= 20 and crime > 30; crime -= 6*unrest_modifier if hunger < 20; prov_gov_legitimacy += 5 if crime < 30
+@relief
+title: With must attack the root causes by organizing food relief and public works for the destitute.
+subtitle: -1 resources 
+choose-if: resources >= 1 and welfare_founded = 1
+unavailable-subtitle: -1 resources – [?if resources < 1 : We lack the resources. ?][?if welfare_founded != 1 : We lack a welfare commissariat. ?]
+on-arrival: {!
+  Q.crime -= 8;
+  Q.welfare_expend += 0.25; Q.poor_relief_funding += 0.25; 
+  Q.unemployed = Math.max(0, Q.unemployed - 0.5);
+  Q.underclass_unrest -= 8; Q.workers_unrest -= 4;
+  Q.underclass_b += 2; Q.workers_b += 1;
+  Q.urban_stockpile = Math.max(0, Q.urban_stockpile - 100);
+!}
 
-[? if inflation <= 50: Our inflation rates, while still high, are no longer at their peak. ?][? if hunger < 20: Rates of hunger have been lowered, which should lower the rates of economic crime. ?][? if inflation > 50 and hunger > 20 : Unfortunately, the economic suffering continues, and so will the crime wave. ?]
+Soup kitchens and labor brigades are organised in the working-class districts. 
 
-[? if crime < 30 : Crime rates have been successfully reduced to an extent. ?]
+
+@disarm
+title: This is all the more reason to disarm the populace!
+subtitle: Confiscate weapons and disband unregistered groups. 
+on-arrival: {!
+  Q.crime -= 4;
+  Q.soldiers_unrest += 3; Q.underclass_unrest += 2; Q.workers_unrest += 8; Q.peasants_unrest += 4;
+  Q.anarchist_relation -= 10; Q.maximalist_relation -= 5; Q.lsr_relation -= 5; 
+  Q.workers_militia_militancy -= 0.1; Q.workers_militia_strength -= 10; Q.city_militia_strength += 5; 
+  Q.workers_militia_b_loyalty -= 8; 
+  Q.instability += 0.5;
+  Q.leftcom_dissent += 5;
+!}
+
+Searches are conducted for weapons, angering many in the cities and weakening the workers' militias. The far-left criticize us for going against our principles. 
+
+
+@propaganda
+title: This is the fault of saboteurs and counterrevolutionaries!
+on-arrival: {!
+  Q.instability += 0.5;
+  Q.workers_militia_militancy += 0.1;
+  Q.city_militia_militancy += 0.05;
+  Q.cheka_militancy += 0.05;
+  Q.workers_unrest -= 4;
+  Q.workers_b += 0.5; 
+!}
+
+We run stories blaming the crime on critics of the regime. This redirects angers, though does little to address the underlying issue. 
+
+
+@vigilantes
+title: Let the people deal with the criminals themselves.
+on-arrival: {!
+  Q.crime -= 4;
+  Q.democraticity -= 2;
+  Q.instability += 1;
+  Q.workers_militia_strength += 4; 
+  Q.workers_militia_independent += 5; Q.workers_militia_lsr += 2;
+  Q.workers_b -= 0.5; Q.workers_lsr += 0.25; Q.workers_anarchist += 0.25; Q.workers_maximalist += 0.5; 
+  Q.intelligentsia_unrest += 5; Q.middle_unrest += 4; Q.underclass_unrest += 2; 
+  Q.disillusionment += 5;
+!}
+
+The authorities turn a blind eye to the mob violence, letting it run its course. 
 
 @nothing
-title: Nothing can be done.
-
-There is nothing we can do. The crime wave continues to run rampant.
+title: There's nothing more we can do.
+go-to: root
