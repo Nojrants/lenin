@@ -552,6 +552,14 @@ Q.resources = Math.round(Q.resources * 10) /10;
 // industrial production ////////////////////////////////////////
 // INDUSTRY SECTION
 if (newWeek) { window.industryWeek(Q); }
+
+// GERMAN ARMY DECLINE
+if (newWeek && Q.german_revolution != 1) {
+    var gerDiscipline = window.mapGetStat('germany', 'discipline');
+    var gerMorale = window.mapGetStat('germany', 'morale');
+    if (gerDiscipline > 0.3) { window.mapSetStat('germany', 'discipline', Math.max(0.3, gerDiscipline - 0.7 / 48)); }
+    if (gerMorale > 0.5) { window.mapSetStat('germany', 'morale', Math.max(0.5, gerMorale - 0.3 / 48)); }
+}
 window.industryDerive(Q);
 if (newWeek) {
     Q.private_investment_elites = 0.02 * (Q.ind_opened_large_private || 0) + 0.0009 * (Q.ind_opened_medium_private || 0);
