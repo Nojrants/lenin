@@ -1,6 +1,7 @@
 title: Sovnarkom
 is-pinned-card: true
 tags: advisor
+order: 1
 card-image: img/sovnarkom1.jpg
 view-if: sovnarkom_advisor = 1 and player_party = "b"
 new-page: true 
