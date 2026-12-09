@@ -44,7 +44,7 @@ A series of events are held, where Kalinin gives out medals and converses with c
 
 @peasant_outreach
 title: Peasant Outreach
-subtitle: Appeal to peasants on the countryside and intercede on their behalf. 
+subtitle: Appeal to peasants in the countryside and intercede on their behalf. 
 choose-if: kalinin_advisor_timer = 0
 unavailable-subtitle: [? if kalinin_advisor_timer > 0 : [+ kalinin_advisor_timer +] weeks before next advisor action. ?]
 on-arrival: {!
@@ -55,4 +55,4 @@ on-arrival: {!
 !}
 
 Kalinin's outreach helps to build our reputation among the peasants. Thousands of people write him with letters and petitions personally. 
-ves. 
+
