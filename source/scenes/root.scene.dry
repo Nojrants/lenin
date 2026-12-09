@@ -1704,6 +1704,15 @@ Q.axelrod_advisor = 0; // Pavel Axelrod
 Q.sukhanov_advisor = 1; // Nikolai Sukhanov
 
 Q.elizarov_available = 1;
+Q.kamenev_available = 1;
+Q.sverdlov_available = 1;
+Q.kalinin_available = 1;
+Q.bukharin_available = 1;
+Q.spiridonova_available = 1;
+Q.martov_available = 1;
+Q.chernov_available = 1;
+Q.potresov_available = 1;
+Q.plekhanov_available = 1;
 Q.sukhanov_available = 1;
 Q.chicherin_available = 0;
 Q.chicherin_negotiation = 0;
