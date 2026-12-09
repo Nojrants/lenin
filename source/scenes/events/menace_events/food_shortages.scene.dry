@@ -4,12 +4,12 @@ new-page: true
 view-if: hunger >= 25 and food_shortages_timer = 0 and year != 1917
 tags: event
 on-arrival: {!
-  Q.food_shortages_timer += 8;
+  Q.food_shortages_timer += 10;
   Q.workers_none += 2; 
-  Q.workers_b -= 4; Q.middle_b -= 2; Q.intelligentsia_b -= 2
-  Q.workers_unrest += 5; Q.middle_unrest += 2; Q.intelligentsia_unrest += 2;
+  Q.underclass_b -= 6; Q.workers_b -= 4; Q.middle_b -= 2; Q.intelligentsia_b -= 2; 
+  Q.underclass_unrest += 8; Q.workers_unrest += 5; Q.middle_unrest += 2; Q.intelligentsia_unrest += 2;
   if (Q.crime < 50) { Q.crime_rate += 3; }
-  Q.instability += 0.5; Q.disillusionment += 0.1;
+  Q.instability += 0.5; Q.disillusionment += 1;
 
   if (Q.m_in_gov != 1) {
     Q.workers_left_m += 1; Q.workers_m += 1; Q.workers_right_m += 1; 
@@ -50,7 +50,7 @@ on-arrival: {!
 We use government resources to purchase grain directly from the peasants, and issue a round of emergency rations. These are at best temporary measures, however.
 
 @agitate
-title: We must agitate against the bourgeois speculators who are sabotaging the grain supply! 
+title: Agitate against the bourgeois speculators who are sabotaging the grain supply! 
 on-arrival: {!
   Q.workers_b += 2*(1-Q.b_dissent); 
   Q.instability += 0.5;
@@ -66,7 +66,7 @@ unavailable-subtitle: The urban stockpiles are drained.
 on-arrival: {!
   Q.urban_stockpile_release += 0.2; 
   Q.workers_b += 2*(1-Q.b_dissent); 
-  Q.workers_unrest -= 3;
+  Q.workers_unrest -= 5;
 !}
 
 We use our reserves to offset some of the shortages in the cities, although this is at best a temporary concession if the underlying problem is not addressed. 
