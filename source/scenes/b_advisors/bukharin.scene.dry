@@ -35,7 +35,7 @@ go-to: b_ideology.support_leftcoms
 title: Party Press
 subtitle: Engage in polemics in the party press. 
 unavailable-subtitle: [? if bukharin_advisor_timer > 0 : [+ bukharin_advisor_timer +] weeks before next advisor action. ?]
-choose-if: lenin_advisor_timer <= 0
+choose-if: bukharin_advisor_timer <= 0
 on-arrival: {!
     Q.bukharin_advisor_timer = 6; 
     Q.workers_b += 1*(1-Q.b_dissent); 
