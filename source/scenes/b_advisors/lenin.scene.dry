@@ -3,6 +3,7 @@ is-pinned-card: true
 tags: advisor
 card-image: img/portraits/b/lenin.jpg
 view-if: lenin_advisor = 1 and player_party = "b"
+order: 3
 new-page: true 
 
 = Vladimir Lenin
