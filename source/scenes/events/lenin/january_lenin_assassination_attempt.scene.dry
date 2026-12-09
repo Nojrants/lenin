@@ -35,7 +35,7 @@ on-arrival: {!
 We put out pieces blaming the <span style="color: var(--m); font-weight: bold;">Mensheviks</span> and <span style="color: var(--sr); font-weight: bold;">SRs</span> for the attack. Both parties deny any involvement, and the latter go so far as to accuse us of even fabricating the incident as a pretext for further suppression. 
 
 @security
-title: Invest in security, and compel Lenin to be more careful with his public appearances.
+title: Invest in security, and compel Lenin to be more reserved. 
 subtitle: This will add to the budget, and limit Lenin's campaigning effectiveness. 
 view-if: lenin_nosecurity != 1
 max-visits: 1
