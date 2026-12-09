@@ -9,10 +9,8 @@ view-if: kalinin_advisor = 1 and player_party = "b"
 Mikhail Kalinin is an elder statesman of peasant origins. 
 
 - @clear_agenda
-- @party_unity
 - @starosta
 - @peasant_outreach
-- @build_apparatus
 - @root: Return to main
 
 @clear_agenda
