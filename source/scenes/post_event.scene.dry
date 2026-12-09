@@ -970,21 +970,24 @@ if (Q.unemployed >= 8) {
 
 // WELFARE
 var welfare_programs = {
+    poor_relief: { support: { underclass: 0.3, workers: 0.1, intelligentsia: 0.05 }, relief: { underclass: 0.8, workers: 0.4, peasants: 0.05 },
+        instability: 0.02, crime: 0.3, disillusionment: 0.05,
+        need: function() { return Math.max(0.25, Math.min(2, Q.hunger / 20)); } },
     worker_insurance: { support: { workers: 0.2 }, relief: { workers: 0.5 },
-        instability: 0.02 },
+        instability: 0.02, disillusionment: 0.025 },
     unemployment: { support: { underclass: 0.4, workers: 0.1 }, relief: { underclass: 0.6, workers: 0.3 },
-        instability: 0.03, jobs: 0.01,
+        instability: 0.03, jobs: 0.01, disillusionment: 0.05,
         need: function() { return Math.min(2, Q.unemployed / 10); } },
     invalids: { support: { soldiers: 0.4, underclass: 0.1, peasants: 0.05, kulaks: 0.01 }, relief: { soldiers: 0.5 },
-        instability: 0.01 },
+        instability: 0.01, disillusionment: 0.025 },
     elderly: { support: { workers: 0.1, middle: 0.1, peasants: 0.1, kulaks: 0.1, elites: 0.01 }, relief: { middle: 0.3, workers: 0.2, peasants: 0.2, underclass: 0.2, kulaks: 0.05, elites: 0.05 },
-        instability: 0.01, democraticity: 0.01, jobs: 0.02 },
+        instability: 0.01, democraticity: 0.01, jobs: 0.02, disillusionment: 0.01 },
     maternity: { support: { workers: 0.2, middle: 0.1, intelligentsia: 0.1 }, relief: { workers: 0.1, middle: 0.1, intelligentsia: 0.1 },
-        democraticity: 0.02 },
+        democraticity: 0.02, disillusionment: 0.01 },
     widows: { support: { soldiers: 0.2, underclass: 0.2, peasants: 0.15, kulaks: 0.05 }, relief: { soldiers: 0.3, underclass: 0.3, peasants: 0.1, kulaks: 0.05 },
-        instability: 0.01 },
+        instability: 0.01, disillusionment: 0.025 },
     nurseries: { support: { workers: 0.2, intelligentsia: 0.2, middle: 0.1 }, relief: { workers: 0.1, intelligentsia: 0.1, middle: 0.1 },
-        democraticity: 0.02, jobs: 0.03 }
+        democraticity: 0.02, jobs: 0.03, disillusionment: 0.01 }
 };
 
 if (newWeek) {
@@ -1003,6 +1006,8 @@ if (newWeek) {
         if (effects.instability) Q.instability = Math.max(0, Q.instability - effects.instability * level);
         if (effects.democraticity) Q.democraticity = Math.min(100, Q.democraticity + effects.democraticity * level);
         if (effects.jobs) Q.unemployed -= effects.jobs * level;
+        if (effects.crime) Q.crime = Math.max(0, Q.crime - effects.crime * level);
+        if (effects.disillusionment) Q.disillusionment = Math.max(0, Q.disillusionment - effects.disillusionment * level);
     }
     Q.democraticity = Math.round(100 * Q.democraticity) / 100;
 }
