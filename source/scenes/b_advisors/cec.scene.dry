@@ -1,6 +1,7 @@
 title: CEC
 is-pinned-card: true
 tags: advisor
+order: 2
 card-image: img/soviet1.jpg
 view-if: cec_advisor = 1 and player_party = "b"
 new-page: true 
