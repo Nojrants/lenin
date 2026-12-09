@@ -611,6 +611,13 @@ window.mapProvinceFields = [
         }
     },
     {
+        label: 'Fortifications',
+        value: function(d) {
+            var f = window.mapFortifications[d.id] || 0;
+            return f > 0 ? '+' + (Math.round(f * 100) / 100) + ' defence' : null;
+        }
+    },
+    {
         label: 'Supply limit',
         value: function(d) {
             var n = window.mapSupplyLimit(d.id);
@@ -1005,6 +1012,7 @@ function mapGauss() {
 
 var MAP_STATS = ['morale', 'discipline', 'supply_quality', 'defense_bonus'];
 window.mapStatOverrides = {};
+window.mapFortifications = {};
 
 window.mapStatsFor = function(owner, provinceId) {
     var Q = mapQ();
@@ -1040,6 +1048,7 @@ window.mapDefenseStats = function(owner, provinceId) {
             st.defense_bonus += p.control / 100;
         }
         st.defense_bonus -= 0.5 * (p.devastation || 0) / 100;
+        st.defense_bonus += window.mapFortifications[provinceId] || 0;
     }
     st.defense_bonus = Math.max(-1, st.defense_bonus);
     return st;
@@ -1367,6 +1376,7 @@ window.saveMapState = function() {
     q.map_owners = JSON.stringify(owners);
     q.map_wars = JSON.stringify(window.mapWarOverrides);
     q.map_stats = JSON.stringify(window.mapStatOverrides);
+    q.map_forts = JSON.stringify(window.mapFortifications);
     q.map_divisions = JSON.stringify(positions);
     var demo = {};
     Object.keys(window.mapProvinces).forEach(function(id) {
@@ -1458,6 +1468,9 @@ window.loadMapState = function() {
 
     var stats = readJson(q.map_stats, {});
     window.mapStatOverrides = stats && typeof stats === 'object' ? stats : {};
+
+    var forts = readJson(q.map_forts, {});
+    window.mapFortifications = forts && typeof forts === 'object' ? forts : {};
 
     var wars = readJson(q.map_wars, {});
     window.mapWarOverrides = wars && typeof wars === 'object' ? wars : {};
@@ -3102,6 +3115,29 @@ window.mapAddDevastation = function(id, delta) {
 window.mapDevastation = function(id) {
     var p = window.mapProvinces[id];
     return p ? (p.devastation || 0) : 0;
+};
+
+window.mapSetFortification = function(id, value) {
+    if (!knownProvince(id, 'mapSetFortification')) {
+        return false;
+    }
+    return editMapState(function() {
+        var v = Math.max(0, Number(value) || 0);
+        if (v > 0) {
+            window.mapFortifications[id] = v;
+        } else {
+            delete window.mapFortifications[id];
+        }
+        return true;
+    });
+};
+window.mapFortify = function(id, amount) {
+    window.loadMapState();
+    return window.mapSetFortification(id, (window.mapFortifications[id] || 0) + Number(amount || 0));
+};
+window.mapFortification = function(id) {
+    window.loadMapState();
+    return window.mapFortifications[id] || 0;
 };
 
 window.mapAddControl = function(id, delta) {
