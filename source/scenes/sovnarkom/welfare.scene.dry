@@ -105,6 +105,7 @@ on-arrival: {!
 title: FUNDING
 new-page: true
 on-arrival: {!
+  Q.poor_relief_funding = Math.round(10*(Q.poor_relief_funding || 0))/10;
   Q.worker_insurance_funding = Math.round(10*(Q.worker_insurance_funding || 0))/10;
   Q.unemployment_funding = Math.round(10*(Q.unemployment_funding || 0))/10;
   Q.invalids_funding = Math.round(10*(Q.invalids_funding || 0))/10;
@@ -118,6 +119,14 @@ on-arrival: {!
 = Welfare Funding
 
 <table style="width:100%; border-collapse:collapse; margin:10px 0;">
+<tr>
+<td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
+<span style="color: var(--bolshevik-color); font-weight:bold;">Poor Relief</span>
+</td>
+<td style="text-align:center; padding:5px; border-bottom:1px solid rgba(128,128,128,0.25);">
+[+ poor_relief_funding +]
+</td>
+</tr>
 <tr>
 <td style="text-align:left; padding:5px 5px 5px 15px; border-bottom:1px solid rgba(128,128,128,0.25);">
 <span style="color: var(--bolshevik-color); font-weight:bold;">Worker Insurance</span>
@@ -187,6 +196,28 @@ on-arrival: {!
 - #welfare_funding
 - @welfare_return
 
+
+@increase_poor_relief_funding
+title: Increase funding for poor relief.
+tags: welfare_funding
+go-to: funding
+choose-if: poor_relief_funding < 2
+unavailable-subtitle: Funding is already maxed. 
+on-arrival: {!
+  Q.poor_relief_funding += 0.1;
+  Q.welfare_expend += 0.1;
+!}
+
+@decrease_poor_relief_funding
+title: Decrease funding for poor relief.
+tags: welfare_funding
+go-to: funding
+choose-if: poor_relief_funding > 0
+unavailable-subtitle: Funding is already non-existent. 
+on-arrival: {!
+  Q.poor_relief_funding -= 0.1;
+  Q.welfare_expend -= 0.1;
+!}
 
 @increase_worker_insurance_funding
 title: Increase funding for worker insurance.
