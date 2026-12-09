@@ -81,7 +81,7 @@ The Cheka embarks on a broad campaign to root out the criminal underworld, thoug
 
 
 @punishment
-title: Ramp up the punishments for criminals and make an example of the worst offenders.
+title: Ramp up the punishments and make an example of the worst offenders.
 subtitle: Harsh revolutionary tribunals will deter some and frighten many more.
 on-arrival: {!
   Q.crime -= 8 * Q.cheka_militancy * Q.workers_militia_militancy;
@@ -96,7 +96,7 @@ The revolutionary tribunals are instructed to show no leniency, and the sentence
 
 
 @relief
-title: With must attack the root causes by organizing food relief and public works for the destitute.
+title: Attack the root causes of crime by organizing food relief and public works. 
 subtitle: -1 resources 
 choose-if: resources >= 1 and welfare_founded = 1
 unavailable-subtitle: -1 resources – [?if resources < 1 : We lack the resources. ?][?if welfare_founded != 1 : We lack a welfare commissariat. ?]
