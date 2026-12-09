@@ -9,7 +9,6 @@ on-arrival: {!
 
   var leninist = Math.max(0, Q.leninist_strength), moderate = Math.max(0, Q.moderate_strength), leftcom = Math.max(0, Q.leftcom_strength);
   Q.leftcom_majority = leftcom > leninist + moderate ? 1 : 0;
-  Q.plekhanov_alive = (Q.year < 1918 || (Q.year == 1918 && (Q.month < 5 || (Q.month == 5 && Q.week < 4)))) ? 1 : 0;
 
   var unity = Math.max(0, 1 - 0.3 * Math.pow(Math.max(0, Q.b_dissent), 2));
   var bAlone = Q.b_cec * unity / seats > 0.5;
@@ -21,8 +20,9 @@ on-arrival: {!
   var available = {
     kamenev: Q.moderates_resigned != 1, sverdlov: true, kalinin: true, bukharin: Q.leftcom_majority == 1,
     spiridonova: Q.lsr_legal == 1, martov: Q.mensheviks_legal == 1, chernov: Q.sr_legal == 1,
-    potresov: Q.mensheviks_legal == 1 && Q.defencist_boycott != 1, plekhanov: Q.plekhanov_alive == 1
+    potresov: Q.mensheviks_legal == 1 && Q.defencist_boycott != 1, plekhanov: true
   };
+  for (var c in available) available[c] = available[c] && Q[c + '_available'] == 1;
 
   var relation = {
     anarchist: Q.anarchist_relation, maximalist: Q.maximalist_relation, sdi: Q.sdi_relation,
@@ -42,6 +42,7 @@ on-arrival: {!
 
   // BOLSHEVIKS
   eachB(function(c) { set(c, 'b', unity); });
+  if (Q.sverdlov_available == 1) set('kalinin', 'b', unity * (1 - 0.1 * leninist / (leninist + moderate + leftcom || 1)));
   set('spiridonova', 'b', 0.15);
 
   // LEFT SRS
@@ -173,6 +174,7 @@ title: Lev Kamenev (<span style="color: var(--b);">Bolshevik — Moderate</span>
 subtitle: [+ coalition1 +]% – This would appease moderates within our party.
 unavailable-subtitle: [+ coalition1 +]% – [?if moderates_resigned = 1 : Kamenev has resigned from his posts. ?][?if moderates_resigned != 1 : This would appease moderates within our party. ?]
 choose-if: moderates_resigned != 1 and coalition1 > 50
+view-if: kamenev_available = 1
 tags: cec_chair_options
 on-arrival: {!
   Q.soviet_chair = "Kamenev";
@@ -180,13 +182,14 @@ on-arrival: {!
   Q.moderate_strength += 10; Q.leninist_strength -= 3; Q.leftcom_strength -= 3;
   Q.moderate_dissent -= 5;
 !}
-go-to: kamenev
+go-to: .kamenev
 
 @sverdlov
 title: Yakov Sverdlov (<span style="color: var(--b);">Bolshevik — Leninist</span>)
 subtitle: [+ coalition2 +]% – A loyal organiser who will keep the CEC in line.
 unavailable-subtitle: [+ coalition2 +]% – A loyal organiser who will keep the CEC in line.
 choose-if: coalition2 > 50
+view-if: sverdlov_available = 1
 tags: cec_chair_options
 on-arrival: {!
   Q.soviet_chair = "Sverdlov";
@@ -194,13 +197,14 @@ on-arrival: {!
   Q.leninist_strength += 10;
   Q.leninist_dissent -= 5; Q.moderate_dissent += 5;
 !}
-go-to: sverdlov
+go-to: .sverdlov
 
 @kalinin
 title: Mikhail Kalinin (<span style="color: var(--b);">Bolshevik — Leninist</span>)
 subtitle: [+ coalition6 +]% – An elder of peasant stock, who could reassure the countryside.
 unavailable-subtitle: [+ coalition6 +]% – An elder of peasant stock, who could reassure the countryside.
 choose-if: coalition6 > 50
+view-if: kalinin_available = 1
 tags: cec_chair_options
 on-arrival: {!
   Q.soviet_chair = "Kalinin";
@@ -208,13 +212,14 @@ on-arrival: {!
   Q.leninist_strength += 5;
   Q.peasants_b += 1; Q.peasants_unrest -= 2;
 !}
-go-to: kalinin
+go-to: .kalinin
 
 @bukharin
 title: Nikolai Bukharin (<span style="color: var(--b);">Bolshevik — Leftcom</span>)
 subtitle: [+ coalition7 +]% – The Left Communists would have their voice at the head of the CEC.
 unavailable-subtitle: [+ coalition7 +]% – [?if leftcom_majority != 1 : The Central Committee won't allow this. ?][?if leftcom_majority = 1 : The Left Communists would have their voice at the head of the CEC. ?]
 choose-if: leftcom_majority = 1 and coalition7 > 50
+view-if: bukharin_available = 1
 tags: cec_chair_options
 on-arrival: {!
   Q.soviet_chair = "Bukharin";
@@ -222,13 +227,13 @@ on-arrival: {!
   Q.leftcom_strength += 10; Q.leninist_strength -= 3; Q.moderate_strength -= 3;
   Q.leftcom_dissent -= 5; Q.leninist_dissent += 10;
 !}
-go-to: bukharin
+go-to: .bukharin
 
 @spiridonova
 title: Maria Spiridonova (<span style="color: var(--lsr);">Left-SR</span>)
 subtitle: [+ coalition3 +]% – A concession to our Left-SR partners.
 unavailable-subtitle: [+ coalition3 +]% – A concession to our Left-SR partners.
-view-if: lsr_legal = 1
+view-if: spiridonova_available = 1 and lsr_legal = 1
 choose-if: coalition3 > 50
 tags: cec_chair_options
 on-arrival: {!
@@ -245,7 +250,7 @@ go-to: root
 title: Iulius Martov (<span style="color: var(--m);">Menshevik — Internationalist</span>)
 subtitle: [+ coalition4 +]% – The opposition would hold the CEC.
 unavailable-subtitle: [+ coalition4 +]% – The opposition would hold the CEC.
-view-if: mensheviks_legal = 1
+view-if: martov_available = 1 and mensheviks_legal = 1
 choose-if: coalition4 > 50
 tags: cec_chair_options
 on-arrival: {!
@@ -263,7 +268,7 @@ go-to: root
 title: Viktor Chernov (<span style="color: var(--sr);">SR</span>)
 subtitle: [+ coalition5 +]% – The opposition would hold the CEC.
 unavailable-subtitle: [+ coalition5 +]% – The opposition would hold the CEC.
-view-if: sr_legal = 1
+view-if: chernov_available = 1 and sr_legal = 1
 choose-if: coalition5 > 50
 tags: cec_chair_options
 on-arrival: {!
@@ -279,7 +284,7 @@ go-to: root
 title: Alexander Potresov (<span style="color: var(--m);">Menshevik — Defencist</span>)
 subtitle: [+ coalition8 +]% – The Defencists would hold the CEC.
 unavailable-subtitle: [+ coalition8 +]% – [?if defencist_boycott = 1 : The Defencists are boycotting the CEC. ?][?if defencist_boycott != 1 : The Defencists would hold the CEC. ?]
-view-if: mensheviks_legal = 1
+view-if: potresov_available = 1 and mensheviks_legal = 1
 choose-if: defencist_boycott != 1 and coalition8 > 50
 tags: cec_chair_options
 on-arrival: {!
@@ -297,7 +302,7 @@ go-to: root
 title: Georgi Plekhanov (<span style="color: var(--m);">Edinstvo</span>)
 subtitle: [+ coalition9 +]% – The father of Russian Marxism, and a bitter enemy of our party.
 unavailable-subtitle: [+ coalition9 +]% – The father of Russian Marxism, and a bitter enemy of our party.
-view-if: plekhanov_alive = 1
+view-if: plekhanov_available = 1
 choose-if: coalition9 > 50
 tags: cec_chair_options
 on-arrival: {!
