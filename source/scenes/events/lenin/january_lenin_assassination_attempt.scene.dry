@@ -1,0 +1,83 @@
+title: Assassination Attempt Against Lenin!
+new-page: true
+tags: event
+view-if: year = 1918 and month = 1
+max-visits: 1
+on-arrival: {!
+    Q.instability += 0.5;
+    Q.cheka_militancy += 0.1; 
+!}
+go-to: menu
+
+= Assassination Attempt
+
+On New Years' Day, an unknown assailant fires four shots in Lenin's direction before escaping, missing the leader but slightly grazing a companion, Friedrich Platten. Though Lenin is unscathed, the event has caused an uproar in the capital. 
+  
+Some within the leadership are advising that Lenin take more serious security precautions and limit his public exposure, though he personally balks at this, arguing that the additional security procedures would only be a waste of money and burden his ability to do valuable campaigning.  
+
+@menu
+  
+- @blame
+- @security
+- @cheka
+- @rally
+- @nothing
+
+@blame
+title: This is the fault of the conniving oppositionist parties! 
+max-visits: 1
+go-to: menu
+on-arrival: {!
+  Q.workers_m -= 0.25; Q.workers_left_m -= 0.25; Q.workers_sr -= 0.25;
+  Q.left_m_relation -= 4; Q.centre_m_relation -= 4; Q.centre_sr_relation -= 4; 
+!} 
+
+We put out pieces blaming the <span style="color: var(--m); font-weight: bold;">Mensheviks</span> and <span style="color: var(--sr); font-weight: bold;">SRs</span> for the attack. Both parties deny any involvement, and the latter go so far as to accuse us of even fabricating the incident as a pretext for further suppression. 
+
+@security
+title: Invest in security, and compel Lenin to be more careful with his public appearances.
+subtitle: This will add to the budget, and limit Lenin's campaigning effectiveness. 
+view-if: lenin_nosecurity != 1
+max-visits: 1
+go-to: menu
+on-arrival: {!
+  Q.lenin_security = 1;
+  Q.internal_expend += 0.15;
+  Q.workers_unrest += 5; 
+  Q.workers_b -= 1;
+!}
+
+Although Lenin grumbles, he eventually accepts a security personnel around him at all times. He complains that this will make the Bolsheviks appear weaker in the eyes of the workers, and that it'll be harder to arrange for public rallies in the future. 
+
+@cheka
+title: Have the Cheka run a full investigation! Find the people responsible!
+max-visits: 1
+view-if: cheka_founded = 1
+go-to: menu
+on-arrival: {!
+  Q.internal_expend += 0.05;
+  Q.cheka_militancy += 0.1; 
+  Q.cheka_strength += 0.05; 
+  Q.elites_unrest += 2;
+  Q.lenin_rallies -= 1; 
+!}
+
+Numerous people are arrested and questioned by the Cheka, though no definitive suspect materializes. 
+
+@rally
+title: We won't be afraid! In fact, Lenin should hold a rally to reassure our base. 
+view-if: lenin_security != 1
+max-visits: 1
+go-to: menu
+on-arrival: {!
+  Q.leninist_strength += 5*(1-Q.b_dissent); Q.b_dissent -= 0.01;
+  Q.workers_b += 2*(1-Q.b_dissent); Q.soldiers_b += 1*(1-Q.b_dissent);
+  Q.lenin_rallies += 1; 
+  Q.lenin_nosecurity = 1; 
+!}
+
+We hold a rally at a popular factory plant, where Lenin is greeted with much enthusiasm. He takes the opportunity to attack the other parties, and promises that the Bolsheviks will match the terror of the bourgeois with terror of their own. 
+
+@nothing
+title: There's nothing more we can do.
+go-to: root 
