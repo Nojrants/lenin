@@ -36,6 +36,7 @@ on-arrival: {!
 	Q.democraticitiy -= 5; 
 	Q.upr_relation -= 10; 
 	Q.ukrainian_congress_timer = 0; 
+	Q.ukraine_congress_redo = 1;
 !}
 
 Our delegates in Kyiv are ordered to head for Kharkiv, where we've begun hastily preparing a new congress. 
