@@ -2,9 +2,7 @@ title: Mikhail Kalinin
 card-image: img/portraits/b/kalinin.jpg
 new-page: true 
 tags: advisor
-card-image: img/portraits/b/kalinin.jpg
 view-if: kalinin_advisor = 1 and player_party = "b"
-new-page: true
 
 = Mikhail Kalinin
 
