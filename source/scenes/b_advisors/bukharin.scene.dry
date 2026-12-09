@@ -1,5 +1,47 @@
 title: Nikolai Bukharin
 card-image: img/portraits/b/bukharin.jpg
+tags: advisor
+view-if: bukharin_advisor = 1 and player_party = "b"
 new-page: true 
 
-= Nikolai Bukharin
+= Nikolai Bukharin 
+
+- @theory
+- @leftcom
+- @polemics
+- @militias
+- @root: Return to main
+
+@theory
+title: Marxist Theory
+subtitle: Craft articles and educational lectures explaining Bolshevik policy. 
+choose-if: bukharin_advisor_timer = 0
+unavailable-subtitle: [? if bukharin_advisor_timer > 0 : [+ bukharin_advisor_timer +] weeks before next advisor action. ?]
+on-arrival: {!
+    Q.bukharin_advisor_timer = 6; 
+    Q.leftcom_strength += 5*(1-Q.b_dissent); Q.leninist_strength += 2*(1-Q.b_dissent); Q.b_dissent -= 0.05;
+    Q.workers_b += 2*(1-Q.b_dissent); Q.intelligentsia_b += 2*(1-Q.b_dissent);
+!} 
+
+@leftcom
+title: Bolshevik Radicalism 
+subtitle: Promote the course of the Leftcoms to party members. 
+choose-if: bukharin_advisor_timer = 0
+unavailable-subtitle: [? if bukharin_advisor_timer > 0 : [+ bukharin_advisor_timer +] weeks before next advisor action. ?]
+on-arrival: bukharin_advisor_timer = 6; 
+go-to: b_ideology.support_leftcoms
+
+@polemics
+title: Party Press
+subtitle: Engage in polemics in the party press. 
+unavailable-subtitle: [? if bukharin_advisor_timer > 0 : [+ bukharin_advisor_timer +] weeks before next advisor action. ?]
+choose-if: lenin_advisor_timer <= 0
+on-arrival: {!
+    Q.bukharin_advisor_timer = 6; 
+    Q.workers_b += 1*(1-Q.b_dissent); 
+    Q.leftcom_strength += 5;
+    Q.moderate_strength -= 5; Q.leninist_strength -= 5; 
+    Q.moderate_dissent += 5; Q.leninist_dissent += 5; Q.b_dissent += 0.05;
+!}
+
+
