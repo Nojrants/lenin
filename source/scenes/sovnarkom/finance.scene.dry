@@ -200,11 +200,12 @@ go-to: finance
 
 @seize_banks
 title: Seize the banks!
-subtitle: Nationalize banks to allow us full control over fiscal policy. 
+subtitle: Nationalize banks to allow us full control over fiscal policy, and the gold in their vaults. 
 view-if: banks_seized = 0
 on-arrival: {!
   Q.banks_seized = 1;
   Q.resources += 4;
+  Q.gold_reserve += Q.gold_vault; Q.gold_vault = 0;
   Q.elites_unrest += 5; Q.middle_unrest += 5;
   Q.instability += 5; Q.capital_flight_progress += 0.5;
   Q.efficacy_finance = Math.max(0, Q.efficacy_finance - 0.1);
@@ -1450,11 +1451,12 @@ on-arrival: {!
 
 @seize_safe_deposits
 title: Open the safe-deposit boxes.
-subtitle: +3 resources – Confiscate the gold and foreign currency held in private vaults. 
+subtitle: +3 resources – Confiscate the gold and foreign currency held in private vaults, adding to our gold reserve. 
 view-if: banks_seized = 1 and safes_seized = 0
 on-arrival: {!
   Q.safes_seized = 1;
   Q.resources += 3;
+  Q.gold_reserve += 1;
   Q.elites_wealth -= 2; Q.middle_wealth -= 1;
   Q.elites_unrest += 10; Q.middle_unrest += 5;
   Q.capital_flight_progress += 1;
