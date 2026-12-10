@@ -222,7 +222,7 @@ unavailable-subtitle: We have no outstanding debts.
 on-arrival: {!
   Q.repudiation = 1;
 
-  var owed = { Britain: 0, France: 0, USA: 0, Japan: 0, Italy: 0, Russia: 0 };
+  var owed = { Britain: 0, France: 0, USA: 0, Japan: 0, Italy: 0, Germany: 0, Russia: 0 };
   for (var loan of Q.loans) { owed[loan.lender] = (owed[loan.lender] || 0) + loan.principal; }
   Q.loans = [];
   Q.loans_exist = false;
@@ -236,7 +236,7 @@ on-arrival: {!
   Q.usa_relation -= 20 + 3 * owed.USA;
   Q.italy_relation -= 20 + 3 * owed.Italy;
   Q.japan_relation -= 20 + 3 * owed.Japan;
-  Q.germany_relation -= 5; Q.austria_relation -= 5; Q.ottoman_relation -= 5;
+  Q.germany_relation -= 5 + 3 * owed.Germany; Q.austria_relation -= 5; Q.ottoman_relation -= 5;
 
   var domestic_loss = bonds_annulled + owed.Russia;
   Q.elites_wealth -= domestic_loss * 0.15;
@@ -958,7 +958,7 @@ unavailable-subtitle: We have no loans to repay.
 new-page: true
 on-arrival: {!
   Q.loans.sort(function(a, b) { return b.rate - a.rate; });
-  for (var slot = 1; slot <= 16; slot++) {
+  for (var slot = 1; slot <= 24; slot++) {
       var loan = Q.loans[slot - 1];
       Q['loan_' + slot + '_exists'] = loan ? 1 : 0;
       Q['loan_' + slot + '_lender'] = loan ? loan.lender : "";
@@ -988,7 +988,7 @@ on-arrival: {!
   var loan = Q.loans[0];
   Q.resources -= loan.principal;
   Q.loans.splice(0, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1007,7 +1007,7 @@ on-arrival: {!
   var loan = Q.loans[1];
   Q.resources -= loan.principal;
   Q.loans.splice(1, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1026,7 +1026,7 @@ on-arrival: {!
   var loan = Q.loans[2];
   Q.resources -= loan.principal;
   Q.loans.splice(2, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1045,7 +1045,7 @@ on-arrival: {!
   var loan = Q.loans[3];
   Q.resources -= loan.principal;
   Q.loans.splice(3, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1064,7 +1064,7 @@ on-arrival: {!
   var loan = Q.loans[4];
   Q.resources -= loan.principal;
   Q.loans.splice(4, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1083,7 +1083,7 @@ on-arrival: {!
   var loan = Q.loans[5];
   Q.resources -= loan.principal;
   Q.loans.splice(5, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1102,7 +1102,7 @@ on-arrival: {!
   var loan = Q.loans[6];
   Q.resources -= loan.principal;
   Q.loans.splice(6, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1121,7 +1121,7 @@ on-arrival: {!
   var loan = Q.loans[7];
   Q.resources -= loan.principal;
   Q.loans.splice(7, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1140,7 +1140,7 @@ on-arrival: {!
   var loan = Q.loans[8];
   Q.resources -= loan.principal;
   Q.loans.splice(8, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1159,7 +1159,7 @@ on-arrival: {!
   var loan = Q.loans[9];
   Q.resources -= loan.principal;
   Q.loans.splice(9, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1178,7 +1178,7 @@ on-arrival: {!
   var loan = Q.loans[10];
   Q.resources -= loan.principal;
   Q.loans.splice(10, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1197,7 +1197,7 @@ on-arrival: {!
   var loan = Q.loans[11];
   Q.resources -= loan.principal;
   Q.loans.splice(11, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1216,7 +1216,7 @@ on-arrival: {!
   var loan = Q.loans[12];
   Q.resources -= loan.principal;
   Q.loans.splice(12, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1235,7 +1235,7 @@ on-arrival: {!
   var loan = Q.loans[13];
   Q.resources -= loan.principal;
   Q.loans.splice(13, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1254,7 +1254,7 @@ on-arrival: {!
   var loan = Q.loans[14];
   Q.resources -= loan.principal;
   Q.loans.splice(14, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
@@ -1273,7 +1273,159 @@ on-arrival: {!
   var loan = Q.loans[15];
   Q.resources -= loan.principal;
   Q.loans.splice(15, 1);
-  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy' };
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
+  if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
+  Q.instability = Math.max(0, Q.instability - 0.5);
+  Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + (loan.lender == "Russia" ? 0.03 : 0.015));
+!}
+
+@repay_loan_17
+title: Owed to [+ loan_17_lender +] at [+ loan_17_rate +]% interest.
+subtitle: -[+ loan_17_cost +] resources
+view-if: loan_17_exists = 1
+choose-if: resources >= loan_17_cost
+unavailable-subtitle: -[+ loan_17_cost +] resources – We lack the resources. 
+tags: repay_loan
+go-to: pay_off_loans
+on-arrival: {!
+  var loan = Q.loans[16];
+  Q.resources -= loan.principal;
+  Q.loans.splice(16, 1);
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
+  if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
+  Q.instability = Math.max(0, Q.instability - 0.5);
+  Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + (loan.lender == "Russia" ? 0.03 : 0.015));
+!}
+
+@repay_loan_18
+title: Owed to [+ loan_18_lender +] at [+ loan_18_rate +]% interest.
+subtitle: -[+ loan_18_cost +] resources
+view-if: loan_18_exists = 1
+choose-if: resources >= loan_18_cost
+unavailable-subtitle: -[+ loan_18_cost +] resources – We lack the resources. 
+tags: repay_loan
+go-to: pay_off_loans
+on-arrival: {!
+  var loan = Q.loans[17];
+  Q.resources -= loan.principal;
+  Q.loans.splice(17, 1);
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
+  if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
+  Q.instability = Math.max(0, Q.instability - 0.5);
+  Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + (loan.lender == "Russia" ? 0.03 : 0.015));
+!}
+
+@repay_loan_19
+title: Owed to [+ loan_19_lender +] at [+ loan_19_rate +]% interest.
+subtitle: -[+ loan_19_cost +] resources
+view-if: loan_19_exists = 1
+choose-if: resources >= loan_19_cost
+unavailable-subtitle: -[+ loan_19_cost +] resources – We lack the resources. 
+tags: repay_loan
+go-to: pay_off_loans
+on-arrival: {!
+  var loan = Q.loans[18];
+  Q.resources -= loan.principal;
+  Q.loans.splice(18, 1);
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
+  if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
+  Q.instability = Math.max(0, Q.instability - 0.5);
+  Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + (loan.lender == "Russia" ? 0.03 : 0.015));
+!}
+
+@repay_loan_20
+title: Owed to [+ loan_20_lender +] at [+ loan_20_rate +]% interest.
+subtitle: -[+ loan_20_cost +] resources
+view-if: loan_20_exists = 1
+choose-if: resources >= loan_20_cost
+unavailable-subtitle: -[+ loan_20_cost +] resources – We lack the resources. 
+tags: repay_loan
+go-to: pay_off_loans
+on-arrival: {!
+  var loan = Q.loans[19];
+  Q.resources -= loan.principal;
+  Q.loans.splice(19, 1);
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
+  if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
+  Q.instability = Math.max(0, Q.instability - 0.5);
+  Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + (loan.lender == "Russia" ? 0.03 : 0.015));
+!}
+
+@repay_loan_21
+title: Owed to [+ loan_21_lender +] at [+ loan_21_rate +]% interest.
+subtitle: -[+ loan_21_cost +] resources
+view-if: loan_21_exists = 1
+choose-if: resources >= loan_21_cost
+unavailable-subtitle: -[+ loan_21_cost +] resources – We lack the resources. 
+tags: repay_loan
+go-to: pay_off_loans
+on-arrival: {!
+  var loan = Q.loans[20];
+  Q.resources -= loan.principal;
+  Q.loans.splice(20, 1);
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
+  if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
+  Q.instability = Math.max(0, Q.instability - 0.5);
+  Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + (loan.lender == "Russia" ? 0.03 : 0.015));
+!}
+
+@repay_loan_22
+title: Owed to [+ loan_22_lender +] at [+ loan_22_rate +]% interest.
+subtitle: -[+ loan_22_cost +] resources
+view-if: loan_22_exists = 1
+choose-if: resources >= loan_22_cost
+unavailable-subtitle: -[+ loan_22_cost +] resources – We lack the resources. 
+tags: repay_loan
+go-to: pay_off_loans
+on-arrival: {!
+  var loan = Q.loans[21];
+  Q.resources -= loan.principal;
+  Q.loans.splice(21, 1);
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
+  if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
+  Q.instability = Math.max(0, Q.instability - 0.5);
+  Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + (loan.lender == "Russia" ? 0.03 : 0.015));
+!}
+
+@repay_loan_23
+title: Owed to [+ loan_23_lender +] at [+ loan_23_rate +]% interest.
+subtitle: -[+ loan_23_cost +] resources
+view-if: loan_23_exists = 1
+choose-if: resources >= loan_23_cost
+unavailable-subtitle: -[+ loan_23_cost +] resources – We lack the resources. 
+tags: repay_loan
+go-to: pay_off_loans
+on-arrival: {!
+  var loan = Q.loans[22];
+  Q.resources -= loan.principal;
+  Q.loans.splice(22, 1);
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
+  if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
+  Q.instability = Math.max(0, Q.instability - 0.5);
+  Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
+  Q.investor_confidence = Math.min(1, Q.investor_confidence + (loan.lender == "Russia" ? 0.03 : 0.015));
+!}
+
+@repay_loan_24
+title: Owed to [+ loan_24_lender +] at [+ loan_24_rate +]% interest.
+subtitle: -[+ loan_24_cost +] resources
+view-if: loan_24_exists = 1
+choose-if: resources >= loan_24_cost
+unavailable-subtitle: -[+ loan_24_cost +] resources – We lack the resources. 
+tags: repay_loan
+go-to: pay_off_loans
+on-arrival: {!
+  var loan = Q.loans[23];
+  Q.resources -= loan.principal;
+  Q.loans.splice(23, 1);
+  var creditors = { Britain: 'uk', France: 'france', USA: 'usa', Japan: 'japan', Italy: 'italy', Germany: 'germany' };
   if (creditors[loan.lender]) Q[creditors[loan.lender] + '_relation'] += 2;
   Q.instability = Math.max(0, Q.instability - 0.5);
   Q.capital_flight_progress -= loan.lender == "Russia" ? 0.25 : 0.1;
