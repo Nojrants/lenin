@@ -1890,7 +1890,8 @@ Q.expenditure = Math.round(
     Q.indemnities +
     Q.government_functions +
     Q.enterprises_expenditure +
-    Q.ind_subsidies
+    Q.ind_subsidies +
+    (Q.deferred_payments || 0)
     ) * 100
 ) / 100;
 
