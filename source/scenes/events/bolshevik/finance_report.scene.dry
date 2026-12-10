@@ -79,6 +79,8 @@ on-arrival: {!
   Q.em_deferral = r1(0.2 * Q.government_functions);
   Q.em_gold = r1(Math.min(2, Q.gold_reserve || 0));
 
+  if (Q.report_mode >= 1 && Q.fr_balance >= 0) Q.report_mode = 0;
+
   // FOREIGN LOANS
   var brest = Q.brest_signed == 1 && Q.german_revolution != 1 && Q.brest_annulled != 1;
   var debt = Q.bonds + Q.bank_advances;
@@ -121,7 +123,7 @@ on-arrival: {!
 <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:stretch;">
 <div style="flex:1; min-width:300px; border:2px solid #666; border-radius:6px; padding:10px 12px;">
 <div style="font-size:1.2em; font-weight:bold; text-align:center; margin-bottom:6px;">Revenue</div>
-<table style="width:100%; border-collapse:collapse; font-size:0.9em; line-height:1.4;">
+<table style="width:100%; border-collapse:collapse; font-size:0.82em; line-height:1.4;">
 <tr><td style="text-align:left; padding:5px 5px 3px 6px; border-bottom:3px solid rgba(128,128,128,0.7);"><b>Taxation</b></td><td style="text-align:right; padding:5px 8px 3px 5px; border-bottom:3px solid rgba(128,128,128,0.7);"><b><span style="color: var(--level1-color);">+[+ fr_taxation +]</span></b></td></tr>
 <tr><td style="text-align:left; padding:4px 5px 4px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Income Tax</td><td style="text-align:right; padding:4px 8px 4px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_income_tax +]</span></td></tr>
 <tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:4px 5px 4px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Property Tax</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:4px 8px 4px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_property_tax +]</span></td></tr>
@@ -137,7 +139,7 @@ on-arrival: {!
 </div>
 <div style="flex:1; min-width:300px; border:2px solid #666; border-radius:6px; padding:10px 12px;">
 <div style="font-size:1.2em; font-weight:bold; text-align:center; margin-bottom:6px;">Expenditure</div>
-<table style="width:100%; border-collapse:collapse; font-size:0.9em; line-height:1.4;">
+<table style="width:100%; border-collapse:collapse; font-size:0.82em; line-height:1.4;">
 <tr><td style="text-align:left; padding:5px 5px 3px 6px; border-bottom:3px solid rgba(128,128,128,0.7);"><b>Government Functions</b></td><td style="text-align:right; padding:5px 8px 3px 5px; border-bottom:3px solid rgba(128,128,128,0.7);"><b><span style="color: var(--level7-color);">-[+ fr_government_functions +]</span></b></td></tr>
 <tr><td style="text-align:left; padding:4px 5px 4px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Sovnarkom</td><td style="text-align:right; padding:4px 8px 4px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_sovnarkom_expend +]</span></td></tr>
 <tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:4px 5px 4px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Foreign Affairs</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:4px 8px 4px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_foreignaffairs_expend +]</span></td></tr>
@@ -166,7 +168,7 @@ on-arrival: {!
 </table>
 </div>
 <div style="flex-basis:100%; border:2px solid #666; border-radius:6px; padding:10px 12px;">
-<table style="width:100%; border-collapse:collapse; line-height:1.4;">
+<table style="width:100%; border-collapse:collapse; font-size:0.92em; line-height:1.4;">
 <tr><td style="text-align:left; padding:5px 20px; border-bottom:1px solid rgba(128,128,128,0.25);"><b>Treasury</b></td><td style="text-align:right; padding:5px 20px; border-bottom:1px solid rgba(128,128,128,0.25);">[+ fr_resources +]</td></tr>
 <tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:5px 20px; border-bottom:1px solid rgba(128,128,128,0.25);"><b>Total Revenue</b></td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:5px 20px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_income +]</span></td></tr>
 <tr><td style="text-align:left; padding:5px 20px; border-bottom:1px solid rgba(128,128,128,0.25);"><b>Total Expenditure</b></td><td style="text-align:right; padding:5px 20px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_expenditure +]</span></td></tr>
@@ -175,7 +177,6 @@ on-arrival: {!
 </div>
 </div>
 
-[?if report_mode = 1 and fr_balance < 0 : <b>Emergency measures</b> – we must find [+ fr_balance_abs +] to cover this month's obligations. ?][?if report_mode = 1 and fr_balance >= 0 : <b>Emergency measures</b> – the budget is balanced. ?][?if report_mode = 2 : <b>Foreign loans</b> – our envoys sound out the governments and banks that might still lend to us. The less they trust us, the harder their terms. ?]
 
 - @budget_balancing
 - @report_accept
@@ -297,7 +298,7 @@ on-arrival: {!
 
 @em_gold
 title: Draw on the gold reserve.
-subtitle: +[+ em_gold +] resources – Sell gold abroad to cover the shortfall.<br><span style="padding-left:1.5em;">Remaining stockpile: [+ gold_reserve +].</span>
+subtitle: +[+ em_gold +] resources – Sell gold abroad to cover the shortfall.<br><span style="padding-left:7.5em;">Remaining stockpile: [+ gold_reserve +].</span>
 view-if: report_mode = 1 and (gold_reserve > 0)
 choose-if: report_gold = 0
 unavailable-subtitle: We have already drawn on the gold reserve this month.
