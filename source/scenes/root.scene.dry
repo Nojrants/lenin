@@ -465,6 +465,10 @@ Q.bonds = 30;
 Q.bond_rate = 5; 
 Q.bank_advances = 0;
 Q.indemnities = 0;
+Q.gold_reserve = 20;
+Q.deferred_payments = 0;
+Q.report_expropriated = 0; Q.report_welfare_cut = 0; Q.report_austerity = 0;
+Q.report_deferral = 0; Q.report_moratorium = 0; Q.report_gold = 0;
 
 Q.loans = [
     {
