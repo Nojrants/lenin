@@ -4,283 +4,569 @@ new-page: true
 view-if: report_timer = 0
 tags: event
 on-arrival: {!
-  Q.report_timer = 4;
-  Q.income_tax_display = Math.round(100 * Q.income_tax)/100;
-  Q.property_tax_display = Math.round(100 * Q.property_tax)/100;
-  Q.business_tax_display = Math.round(100 * Q.business_tax)/100;
-  Q.monopolies_display = Math.round(100 * Q.monopolies)/100;
-  Q.customs_display = Math.round(100 * Q.customs)/100;
-  Q.taxation_display = Math.round(100 * Q.income_tax_display + Q.property_tax_display + Q.business_tax_display + Q.monopolies_display + Q.customs_display)/100;
-  Q.government_functions_display = Math.round(100 * Q.government_functions)/100;
-
-  Q.interest = 0;
-  for (var loans of Q.loans) {
-      Q.interest += loans.principal * loans.rate;
+  if (Q.report_timer == 0) {
+    Q.report_expropriated = 0; Q.report_welfare_cut = 0; Q.report_austerity = 0;
+    Q.report_deferral = 0; Q.report_moratorium = 0; Q.report_gold = 0;
   }
-  Q.interest += (
-      (Q.bonds * (Q.bond_rate / 100)) +
-      (Q.bank_advances * 0.02)
-  );
-  Q.interest_display = Math.round(100 * Q.interest)/100;
+  Q.report_timer = 4;
+  var r2 = function(x) { return Math.round(100 * (x || 0)) / 100; };
+  var r1 = function(x) { return Math.round(10 * (x || 0)) / 10; };
 
-  Q.indemnities_display = Math.round(100 * Q.indemnities)/100;
-  Q.surplus_display = Math.round(100 * Q.resources + Q.income - Q.expenditure)/100;
-  Q.bond_sale = Math.round(5 - (Q.bonds / 30)); 
+  Q.government_functions = Q.sovnarkom_expend + Q.internal_expend + Q.foreignaffairs_expend + Q.military_expend +
+    Q.enlightenment_expend + Q.railways_expend + Q.trade_expend + Q.finance_expend + Q.justice_expend + Q.labor_expend +
+    Q.agriculture_expend + Q.foodsupply_expend + Q.posts_expend + Q.nationalities_expend + Q.welfare_expend +
+    (Q.vesenkha_founded == 1 ? Q.vesenkha_expend : 0);
+
+  var foreign_interest = 0;
+  Q.interest = 0;
+  for (var loan of Q.loans) {
+    Q.interest += loan.principal * loan.rate;
+    if (loan.lender != "Russia") foreign_interest += loan.principal * loan.rate;
+  }
+  Q.interest += Q.bonds * (Q.bond_rate / 100) + Q.bank_advances * 0.02;
+  Q.foreign_interest = r2(foreign_interest);
+  var interest_due = Math.max(0, Q.interest - (Q.report_moratorium == 1 ? foreign_interest : 0));
+
+  Q.income = r2(Q.income_tax + Q.property_tax + Q.business_tax + Q.monopolies + Q.customs +
+    Q.railway_revenue + Q.enterprises_revenue + Q.syndicate_levy);
+  Q.expenditure = r2(interest_due + Q.indemnities + Q.government_functions + Q.enterprises_expenditure +
+    Q.ind_subsidies + (Q.deferred_payments || 0) - Q.report_deferral);
+
+  ['income_tax', 'property_tax', 'business_tax', 'syndicate_levy', 'customs', 'monopolies', 'railway_revenue',
+   'enterprises_revenue', 'government_functions', 'enterprises_expenditure', 'ind_subsidies', 'indemnities',
+   'deferred_payments', 'income', 'expenditure'].forEach(function(k) { Q['fr_' + k] = r2(Q[k]); });
+  ['sovnarkom', 'foreignaffairs', 'military', 'enlightenment', 'internal', 'railways', 'trade', 'finance', 'justice',
+   'labor', 'agriculture', 'foodsupply', 'posts', 'nationalities', 'welfare', 'vesenkha'].forEach(function(k) {
+    Q['fr_' + k + '_expend'] = r2(Q[k + '_expend']);
+  });
+  Q.fr_deferred_payments = r2((Q.deferred_payments || 0) - Q.report_deferral);
+  Q.fr_interest = r2(interest_due);
+  Q.fr_taxation = r2(Q.income_tax + Q.property_tax + Q.business_tax + Q.syndicate_levy + Q.customs + Q.monopolies);
+  Q.fr_enterprises_income = r2(Q.railway_revenue + Q.enterprises_revenue);
+  Q.fr_enterprises_outlay = r2(Q.enterprises_expenditure + Q.ind_subsidies);
+  Q.fr_obligations = r2(interest_due + Q.indemnities + Q.fr_deferred_payments);
+  Q.fr_resources = r2(Q.resources);
+  Q.fr_balance = r2(Q.resources + Q.income - Q.expenditure);
+  Q.fr_balance_abs = Math.abs(Q.fr_balance);
+
+  // EMERGENCY MEASURES
+  Q.em_advance_yield = Math.max(0.5, r1(0.8 * 5 / (1 + Q.monthly_inflation / 30)));
+  Q.em_bond_sale = Math.max(0.5, r1(0.8 * (5 - Q.bonds / 30) * (Q.repudiation == 1 ? 0.4 : 1)));
+
+  var diminishing = 1 / (1 + 0.1 * (Q.contributions_levied || 0));
+  var waste = Math.min(0.9, 0.3 + 0.5 * Q.finance_corruption);
+  var elites_rate = 0.12 * Math.pow(Math.min(1, Math.max(0, Q.elites_wealth) / 50), 1.25);
+  var middle_rate = 0.06 * Math.pow(Math.min(1, Math.max(0, Q.middle_wealth) / 30), 1.25);
+  var cheka_bonus = 0;
+  if (Q.cheka_founded == 1) {
+    cheka_bonus = Math.min(0.25, Math.max(0, Q.cheka * Q.cheka_militancy) / 50);
+    cheka_bonus *= 0.75 + 0.25 * Math.min(1, Math.max(0, Q.cheka_loyalty));
+  }
+  Q.em_expropriation_elites = r2(0.75 * Q.elites_wealth * elites_rate * diminishing * (1 + cheka_bonus));
+  Q.em_expropriation_middle = r2(0.75 * Q.middle_wealth * middle_rate * diminishing * (1 + cheka_bonus));
+  Q.em_expropriation_yield = r1((Q.em_expropriation_elites + Q.em_expropriation_middle) * (1 - waste));
+
+  var programs = ['poor_relief', 'worker_insurance', 'unemployment', 'invalids', 'elderly', 'maternity', 'widows', 'nurseries'];
+  var welfare_total = 0;
+  programs.forEach(function(p) { welfare_total += Q[p + '_funding'] || 0; });
+  Q.em_welfare_cut = r1(welfare_total / 2);
+
+  var civil = Q.sovnarkom_expend + Q.internal_expend + Q.foreignaffairs_expend + Q.enlightenment_expend +
+    Q.railways_expend + Q.trade_expend + Q.finance_expend + Q.justice_expend + Q.labor_expend + Q.agriculture_expend +
+    Q.foodsupply_expend + Q.posts_expend + Q.nationalities_expend + (Q.vesenkha_founded == 1 ? Q.vesenkha_expend : 0);
+  Q.em_austerity_saving = r1(0.15 * civil + 0.05 * Q.military_expend);
+  Q.em_deferral = r1(0.2 * Q.government_functions);
+  Q.em_gold = r1(Math.min(2, Q.gold_reserve || 0));
 !}
 
 = Financial Report
 
-<div style="display:flex; flex-wrap:wrap; gap:20px; align-items:stretch;">
-  <div style="flex:1; min-width:300px; border:2px solid #666; border-radius:6px; padding:12px;">
-<div style="font-size:1.2em; font-weight:bold; text-align:center; margin-bottom:8px;">
-  Revenue
+<div style="display:flex; flex-wrap:wrap; gap:16px; align-items:stretch;">
+<div style="flex:1; min-width:300px; border:2px solid #666; border-radius:6px; padding:10px 12px;">
+<div style="font-size:1.2em; font-weight:bold; text-align:center; margin-bottom:6px;">Revenue</div>
+<table style="width:100%; border-collapse:collapse; font-size:0.9em; line-height:1.2;">
+<tr><td style="text-align:left; padding:5px 5px 3px 6px; border-bottom:3px solid rgba(128,128,128,0.7);"><b>Taxation</b></td><td style="text-align:right; padding:5px 8px 3px 5px; border-bottom:3px solid rgba(128,128,128,0.7);"><b><span style="color: var(--level1-color);">+[+ fr_taxation +]</span></b></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Income Tax</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_income_tax +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Property Tax</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_property_tax +]</span></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Business Tax</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_business_tax +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Syndicate Levy</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_syndicate_levy +]</span></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Customs Duties</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_customs +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Monopolies</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_monopolies +]</span></td></tr>
+<tr><td style="text-align:left; padding:5px 5px 3px 6px; border-bottom:3px solid rgba(128,128,128,0.7);"><b>State Enterprises</b></td><td style="text-align:right; padding:5px 8px 3px 5px; border-bottom:3px solid rgba(128,128,128,0.7);"><b><span style="color: var(--level1-color);">+[+ fr_enterprises_income +]</span></b></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Railways</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_railway_revenue +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Other Enterprises</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level1-color);">+[+ fr_enterprises_revenue +]</span></td></tr>
+<tr><td style="text-align:left; padding:6px 5px 4px 6px; border-top:3px solid rgba(128,128,128,0.7); font-size:1.1em;"><b>Total Revenue</b></td><td style="text-align:right; padding:6px 8px 4px 5px; border-top:3px solid rgba(128,128,128,0.7); font-size:1.1em;"><b><span style="color: var(--level1-color);">+[+ fr_income +]</span></b></td></tr>
+</table>
 </div>
-<hr>
-<b>Total Revenue</b> — <span style="color: var(--level1-color);">[+ income +]</span>
-<hr>
-<b>Taxation</b> — <span style="color: var(--level1-color);">[+ taxation_display +]</span>
-<ul style="margin-top:6px; margin-bottom:0; padding-left:20px;">
-  <li style="margin-bottom:4px;">Income Tax: <span style="color: var(--level1-color);">[+ income_tax_display +]</span></li>
-  <li style="margin-bottom:4px;">Property Tax: <span style="color: var(--level1-color);">[+ property_tax_display +]</span></li>
-  <li style="margin-bottom:4px;">Business Tax: <span style="color: var(--level1-color);">[+ business_tax_display +]</span></li>
-  <li style="margin-bottom:4px;">Monopolies: <span style="color: var(--level1-color);">[+ monopolies_display +]</span></li>
-  <li style="margin-bottom:0;">Customs Duties: <span style="color: var(--level1-color);">[+ customs_display +]</span></li>
-</ul>
-<br>
-<b>State Enterprises</b> — <span style="color: var(--level1-color);">[+ (railway_revenue + enterprises_revenue) +]</span>
-<ul style="margin-top:6px; margin-bottom:0; padding-left:20px;">
-  <li style="margin-bottom:8px;">Railways: <span style="color: var(--level1-color);">[+ railway_revenue +]</span></li>
-  <li style="margin-bottom:0;">Other Enterprises: <span style="color: var(--level1-color);">[+ enterprises_revenue +]</span></li>
-</ul>
-  </div>
-  <div style="flex:1; min-width:300px; border:2px solid #666; border-radius:6px; padding:12px;">
-<div style="font-size:1.2em; font-weight:bold; text-align:center; margin-bottom:8px;">
-  Expenditure
+<div style="flex:1; min-width:300px; border:2px solid #666; border-radius:6px; padding:10px 12px;">
+<div style="font-size:1.2em; font-weight:bold; text-align:center; margin-bottom:6px;">Expenditure</div>
+<table style="width:100%; border-collapse:collapse; font-size:0.9em; line-height:1.2;">
+<tr><td style="text-align:left; padding:5px 5px 3px 6px; border-bottom:3px solid rgba(128,128,128,0.7);"><b>Government Functions</b></td><td style="text-align:right; padding:5px 8px 3px 5px; border-bottom:3px solid rgba(128,128,128,0.7);"><b><span style="color: var(--level7-color);">-[+ fr_government_functions +]</span></b></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Sovnarkom</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_sovnarkom_expend +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Foreign Affairs</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_foreignaffairs_expend +]</span></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Military</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_military_expend +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Enlightenment</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_enlightenment_expend +]</span></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Internal Affairs</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_internal_expend +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Railways</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_railways_expend +]</span></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Trade</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_trade_expend +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Finance</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_finance_expend +]</span></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Justice</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_justice_expend +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Labor</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_labor_expend +]</span></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Agriculture</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_agriculture_expend +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Food Supply</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_foodsupply_expend +]</span></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Posts and Telegraphs</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_posts_expend +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Nationalities</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_nationalities_expend +]</span></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Welfare</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_welfare_expend +]</span></td></tr>
+[?if vesenkha_founded = 1 : <tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Supreme Council</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_vesenkha_expend +]</span></td></tr> ?]
+<tr><td style="text-align:left; padding:5px 5px 3px 6px; border-bottom:3px solid rgba(128,128,128,0.7);"><b>State Enterprises</b></td><td style="text-align:right; padding:5px 8px 3px 5px; border-bottom:3px solid rgba(128,128,128,0.7);"><b><span style="color: var(--level7-color);">-[+ fr_enterprises_outlay +]</span></b></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Enterprise Operations</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_enterprises_expenditure +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Industrial Subsidies</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_ind_subsidies +]</span></td></tr>
+<tr><td style="text-align:left; padding:5px 5px 3px 6px; border-bottom:3px solid rgba(128,128,128,0.7);"><b>Other Obligations</b></td><td style="text-align:right; padding:5px 8px 3px 5px; border-bottom:3px solid rgba(128,128,128,0.7);"><b><span style="color: var(--level7-color);">-[+ fr_obligations +]</span></b></td></tr>
+<tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Interest Payments</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_interest +]</span></td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Indemnities</td><td style="background:rgba(215,205,180,0.12);text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_indemnities +]</span></td></tr>
+[?if fr_deferred_payments > 0 : <tr><td style="text-align:left; padding:2px 5px 2px 22px; border-bottom:1px solid rgba(128,128,128,0.25);">Deferred Salaries</td><td style="text-align:right; padding:2px 8px 2px 5px; border-bottom:1px solid rgba(128,128,128,0.25);"><span style="color: var(--level7-color);">-[+ fr_deferred_payments +]</span></td></tr> ?]
+<tr><td style="text-align:left; padding:6px 5px 4px 6px; border-top:3px solid rgba(128,128,128,0.7); font-size:1.1em;"><b>Total Expenditure</b></td><td style="text-align:right; padding:6px 8px 4px 5px; border-top:3px solid rgba(128,128,128,0.7); font-size:1.1em;"><b><span style="color: var(--level7-color);">-[+ fr_expenditure +]</span></b></td></tr>
+</table>
 </div>
-<hr>
-<b>Total Expenditure</b> — <span style="color: var(--level7-color);">[+ expenditure +]</span>
-<hr>
-<b>Government Functions</b> — <span style="color: var(--level7-color);">[+ government_functions_display +]</span>
-<ul style="margin-top:6px; margin-bottom:0; padding-left:20px;">
-  <li style="margin-bottom:4px;">Sovnarkom: <span style="color: var(--level7-color);">[+ sovnarkom_expend +]</span></li>
-  <li style="margin-bottom:4px;">Foreign Affairs: <span style="color: var(--level7-color);">[+ foreignaffairs_expend +]</span></li>
-  <li style="margin-bottom:4px;">Military: <span style="color: var(--level7-color);">[+ military_expend +]</span></li>
-  <li style="margin-bottom:4px;">Enlightenment: <span style="color: var(--level7-color);">[+ enlightenment_expend +]</span></li>
-  <li style="margin-bottom:4px;">Internal Affairs: <span style="color: var(--level7-color);">[+ internal_expend +]</span></li>
-  <li style="margin-bottom:4px;">Railways: <span style="color: var(--level7-color);">[+ railways_expend +]</span></li>
-  <li style="margin-bottom:4px;">Trade: <span style="color: var(--level7-color);">[+ trade_expend +]</span></li>
-  <li style="margin-bottom:4px;">Finance: <span style="color: var(--level7-color);">[+ finance_expend +]</span></li>
-  <li style="margin-bottom:4px;">Justice: <span style="color: var(--level7-color);">[+ justice_expend +]</span></li>
-  <li style="margin-bottom:4px;">Labor: <span style="color: var(--level7-color);">[+ labor_expend +]</span></li>
-  <li style="margin-bottom:4px;">Agriculture: <span style="color: var(--level7-color);">[+ agriculture_expend +]</span></li>
-  <li style="margin-bottom:4px;">Food Supply: <span style="color: var(--level7-color);">[+ foodsupply_expend +]</span></li>
-  <li style="margin-bottom:4px;">Nationalities: <span style="color: var(--level7-color);">[+ nationalities_expend +]</span></li>
-  <li style="margin-bottom:0;">Welfare: <span style="color: var(--level7-color);">[+ welfare_expend +]</span></li>
-</ul>
-<hr>
-<b>Other Obligations</b> — <span style="color: var(--level7-color);">[+ (interest_display + indemnities_display) +]</span>
-<ul style="margin-top:6px; margin-bottom:0; padding-left:20px;">
-  <li style="margin-bottom:8px;">Interest Payments: <span style="color: var(--level7-color);">[+ interest_display +]</span></li>
-  <li style="margin-bottom:0;">Indemnities: <span style="color: var(--level7-color);">[+ indemnities_display +]</span></li>
-</ul>
-  </div>
-  <div style="flex-basis:100%; border:2px solid #666; border-radius:6px; padding:12px;">
-<div style="display:flex; justify-content:space-between; margin:8px 20px;">
+<div style="flex-basis:100%; border:2px solid #666; border-radius:6px; padding:10px 12px;">
+<div style="display:flex; justify-content:space-between; margin:6px 20px;">
   <b>Treasury</b>
-  [+ resources +]
+  [+ fr_resources +]
 </div>
-<div style="display:flex; justify-content:space-between; margin:8px 20px;">
+<div style="display:flex; justify-content:space-between; margin:6px 20px;">
   <b>Total Revenue</b>
-  <span style="color: var(--level1-color);">+ [+ income +]</span>
+  <span style="color: var(--level1-color);">+[+ fr_income +]</span>
 </div>
-<div style="display:flex; justify-content:space-between; margin:8px 20px;">
+<div style="display:flex; justify-content:space-between; margin:6px 20px;">
   <b>Total Expenditure</b>
-  <span style="color: var(--level7-color);">- [+ expenditure +]</span>
+  <span style="color: var(--level7-color);">-[+ fr_expenditure +]</span>
 </div>
 <hr>
-<div style="display:flex; justify-content:space-between; margin:8px 20px; font-size:1.1em;">
+<div style="display:flex; justify-content:space-between; margin:6px 20px; font-size:1.1em;">
   <b>Surplus / Deficit</b>
-  <span>[?if surplus_display > 0 : <span style="color: var(--level1-color);">+ [+ surplus_display +]</span>?][?if surplus_display < 0 : <span style="color: var(--level7-color);">- [+ surplus_display +]</span>?][?if surplus_display == 0 : [+ surplus_display +] ?]</span>
+  <span>[?if fr_balance > 0 : <span style="color: var(--level1-color);">+[+ fr_balance +]</span>?][?if fr_balance < 0 : <span style="color: var(--level7-color);">-[+ fr_balance_abs +]</span>?][?if fr_balance = 0 : 0?]</span>
 </div>
-  </div>
 </div>
-
-
+</div>
 
 - @budget_balancing
 - @report_accept
 
 @budget_balancing
 title: Balance the budget
-subtitle: We will have to make up the difference somehow. 
-view-if: expenditure > (income + resources)
+subtitle: We will have to make up the difference somehow.
+view-if: fr_balance < 0
 go-to: budget_balancing_menu
 
-
 @budget_balancing_menu
+new-page: true
+
+= Emergency Measures
+
+We are [+ fr_balance_abs +] short of covering this month's obligations.
 
 - #budget_balancing
+- @report_return
 
 
-@issue_currency
-title: Issue additional currency. 
-choose-if: banks_seized = 1
-unavailable-subtitle: We lack control over the banks. 
-subtitle: +5 resources
-tags: budget_balancing
-on-arrival: resources += 5; monthly_inflation += (1.2 * (instability/12.5)); instability += 1;
+@report_return
+title: Return to the report.
 go-to: finance_report
 
-@bank_advances
-title: Borrow from the State Bank.
+@em_currency
+title: Print money to cover the shortfall.
+subtitle: +[+ em_advance_yield +] resources – Rushed emissions will drive prices up even faster than usual.
 choose-if: banks_seized = 1
-unavailable-subtitle: We lack control over the banks. 
-subtitle: +5 resources
-tags: budget_balancing
-on-arrival: resources += 5; bank_advances += 5; monthly_inflation += (1.2 * (instability/25)); instability += 0.25;
-go-to: finance_report
-
-@emergency_bonds
-title: Issue emergency bonds
-subtitle: +[+ bond_sale +] resources – Existing debt lowers bond sales. 
+unavailable-subtitle: We lack control over the banks.
 tags: budget_balancing
 go-to: finance_report
 on-arrival: {!
-  Q.bonds += Q.bond_sale; Q.resources += Q.bond_sale;
-  Q.bond_sale = Math.max(1, Math.round(5 - (Q.bonds / 30))); 
-  Q.instability += 0.5; Q.monthly_inflation += (1.2 * (Q.instability/50));
-  if (Q.bonds > 90) Q.bond_rate += 1;
-  if ((Q.bonds < 90) && (Q.bonds > 60)) Q.bond_rate += 0.5;
-  if (Q.bonds < 60) Q.bond_rate += 0.25; 
+  Q.resources += Q.em_advance_yield;
+  Q.currency_issued = (Q.currency_issued || 0) + 5;
+  var pressure = 1.8 * (Q.instability / 12.5);
+  pressure *= 1 + ((Q.bank_advances + Q.currency_issued) / 50);
+  pressure *= Math.max(1, 65 / Q.gdp_index);
+  if (Q.repudiation == 1) pressure *= 1.25;
+  Q.monthly_inflation += pressure;
+  Q.food_sold *= 0.97;
+  Q.middle_wealth *= 0.97; Q.middle_unrest += 3;
+  Q.instability += 1.5;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.045));
 !}
 
-@emergency_loans
-title: Seek-out foreign loans
-go-to: emergency_loans_menu
+@em_bank_advances
+title: Take an emergency advance from the State Bank.
+subtitle: +[+ em_advance_yield +] resources – Borrowed in haste, and on worse terms.
+choose-if: banks_seized = 1
+unavailable-subtitle: We lack control over the banks.
 tags: budget_balancing
+go-to: finance_report
+on-arrival: {!
+  Q.resources += Q.em_advance_yield;
+  Q.bank_advances += 6;
+  var pressure = 1.8 * (Q.instability / 25);
+  pressure *= 1 + ((Q.bank_advances + (Q.currency_issued || 0)) / 50);
+  pressure *= Math.max(1, 65 / Q.gdp_index);
+  if (Q.repudiation == 1) pressure *= 1.25;
+  Q.monthly_inflation += pressure;
+  Q.food_sold *= 0.985;
+  Q.middle_wealth *= 0.985; Q.middle_unrest += 1.5;
+  Q.instability += 0.4;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.025));
+!}
+
+@em_bonds
+title: [? if repudiation = 0 : Issue emergency bonds. ?][? if repudiation = 1 : Impose an emergency compulsory loan. ?]
+subtitle: +[+ em_bond_sale +] resources – [? if repudiation = 0 : A rushed issue sells below par, and pushes up the rate on all our bonds. ?][? if repudiation = 1 : No one will lend to us willingly. ?]
+tags: budget_balancing
+go-to: finance_report
+on-arrival: {!
+  Q.bonds += Q.em_bond_sale / 0.8; Q.resources += Q.em_bond_sale;
+  Q.instability += 0.75;
+  Q.monthly_inflation += 1.65 * (Q.instability / 50);
+  if (Q.bonds > 90) Q.bond_rate += 1.5;
+  else if (Q.bonds > 60) Q.bond_rate += 0.75;
+  else Q.bond_rate += 0.4;
+  if (Q.repudiation == 1) {
+    Q.bond_rate += 1.5;
+    Q.elites_unrest += 4; Q.middle_unrest += 4; Q.kulaks_unrest += 1.5;
+  }
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - (Q.repudiation == 1 ? 0.045 : 0.01)));
+!}
+
+@em_loans
+title: Seek out foreign loans...
+subtitle: See which governments and banks are still willing to lend to us.
+tags: budget_balancing
+go-to: emergency_loans_menu
+
+@em_expropriation
+title: Conduct emergency expropriations from the propertied classes.
+subtitle: +[+ em_expropriation_yield +] resources – Hurried seizures, with much lost along the way.
+choose-if: report_expropriated = 0 and elites_wealth > 5
+unavailable-subtitle: [?if report_expropriated = 1 : We have already conducted expropriations this month. ?][?if report_expropriated = 0 : There is nothing left to expropriate. ?]
+tags: budget_balancing
+go-to: finance_report
+on-arrival: {!
+  Q.report_expropriated = 1;
+  Q.resources += Q.em_expropriation_yield;
+  Q.elites_wealth -= Q.em_expropriation_elites;
+  Q.middle_wealth -= Q.em_expropriation_middle;
+  Q.contributions_levied = (Q.contributions_levied || 0) + 1;
+  Q.contributions_timer = Math.max(Q.contributions_timer, 8);
+  Q.capital_flight_progress += 0.75; Q.instability += 2.5;
+  Q.elites_unrest += 6; Q.middle_unrest += 4; Q.workers_unrest -= 3; Q.peasants_unrest -= 3; Q.kulaks_unrest += 2; Q.intelligentsia_unrest += 3;
+  Q.democraticity -= 1;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.07));
+!}
+
+@em_gold
+title: Draw on the gold reserve.
+subtitle: +[+ em_gold +] resources – Sell gold abroad to cover the shortfall. Remaining stockpile: [+ gold_reserve +].
+view-if: gold_reserve > 0
+choose-if: report_gold = 0
+unavailable-subtitle: We have already drawn on the gold reserve this month.
+tags: budget_balancing
+go-to: finance_report
+on-arrival: {!
+  Q.report_gold = 1;
+  Q.resources += Q.em_gold;
+  Q.gold_reserve = Math.max(0, Q.gold_reserve - Q.em_gold);
+  Q.monthly_inflation += 0.2;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.02));
+!}
+
+@em_moratorium
+title: Suspend payments on our foreign debt for the month.
+subtitle: +[+ foreign_interest +] – Our creditors will not forget it.
+view-if: repudiation = 0
+choose-if: report_moratorium = 0 and foreign_interest > 0
+unavailable-subtitle: We have already suspended this month's payments.
+tags: budget_balancing
+go-to: finance_report
+on-arrival: {!
+  Q.report_moratorium = 1;
+  Q.uk_relation -= 4; Q.france_relation -= 6; Q.usa_relation -= 3; Q.japan_relation -= 2; Q.italy_relation -= 2;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.04));
+!}
+
+@em_deferral
+title: Delay the payment of state salaries.
+subtitle: +[+ em_deferral +] – The arrears will need to be paid next month, with a premium.
+choose-if: report_deferral = 0
+unavailable-subtitle: We have already delayed salaries this month.
+tags: budget_balancing
+go-to: finance_report
+on-arrival: {!
+  Q.report_deferral = Q.em_deferral;
+  Q.workers_unrest += 3; Q.intelligentsia_unrest += 4; Q.middle_unrest += 2;
+  Q.bourgeois_specialists_unrest += 4;
+  Q.efficacy_sovnarkom -= 0.03; Q.efficacy_finance -= 0.03; Q.efficacy_internal -= 0.03;
+  Q.instability += 0.5;
+!}
+
+@em_welfare_cut
+title: Cut funding for welfare programs.
+subtitle: +[+ em_welfare_cut +] – Halves the funding of every welfare program.
+choose-if: welfare_minister_party = "Bolshevik" and report_welfare_cut = 0 and em_welfare_cut > 0
+unavailable-subtitle: [?if welfare_minister_party != "Bolshevik" : We don't control welfare policy. ?][?if welfare_minister_party = "Bolshevik" and report_welfare_cut = 1 : We have already cut welfare this month. ?][?if welfare_minister_party = "Bolshevik" and report_welfare_cut = 0 : There is no welfare spending left to cut. ?]
+tags: budget_balancing
+go-to: finance_report
+on-arrival: {!
+  Q.report_welfare_cut = 1;
+  ['poor_relief', 'worker_insurance', 'unemployment', 'invalids', 'elderly', 'maternity', 'widows', 'nurseries'].forEach(function(p) {
+    Q[p + '_funding'] = Math.round(10 * (Q[p + '_funding'] || 0) / 2) / 10;
+  });
+  Q.welfare_expend = Math.max(Q.welfare_founded == 1 ? 0.1 : 0, Q.welfare_expend - Q.em_welfare_cut);
+  Q.workers_unrest += 4; Q.underclass_unrest += 8; Q.soldiers_unrest += 2;
+  Q.disillusionment += 2;
+  Q.monthly_inflation *= 0.97;
+!}
+
+@em_austerity
+title: Impose a program of full austerity.
+subtitle: +[+ em_austerity_saving +] – Cut the budgets of every commissariat.
+view-if: prime_minister_party = "Bolshevik" or finance_minister_party = "Bolshevik"
+choose-if: report_austerity = 0
+unavailable-subtitle: We have already imposed austerity this month.
+tags: budget_balancing
+go-to: finance_report
+on-arrival: {!
+  Q.report_austerity = 1;
+  ['sovnarkom', 'internal', 'foreignaffairs', 'enlightenment', 'railways', 'trade', 'finance', 'justice', 'labor',
+   'agriculture', 'foodsupply', 'posts', 'nationalities', 'vesenkha'].forEach(function(k) {
+    Q[k + '_expend'] = Math.max(0.1, Q[k + '_expend'] * 0.85);
+  });
+  Q.military_expend *= 0.95;
+  ['finance', 'foreign', 'enlightenment', 'internal', 'railways', 'trade', 'justice', 'labor', 'agriculture',
+   'foodsupply', 'posts', 'nationalities', 'vesenkha'].forEach(function(k) {
+    Q['efficacy_' + k] = Math.max(0, Q['efficacy_' + k] - 0.05);
+  });
+  Q.efficacy_military = Math.max(0, Q.efficacy_military - 0.03);
+  Q.workers_unrest += 3; Q.intelligentsia_unrest += 3; Q.bourgeois_specialists_unrest += 3;
+  Q.unemployed += 0.2;
+  Q.monthly_inflation *= 0.92;
+  Q.instability += 1;
+!}
 
 @emergency_loans_menu
+new-page: true
+
 on-arrival: {!
-  Q.uk_offer = Math.max(0, Math.round((Q.uk_relation / 10) - ((Q.loans_high + Q.loans_med + Q.loans_l0) / 10)));
-  Q.uk_rate = Math.max(3, Math.round(((Q.loans_high + Q.loans_med + Q.loans_l0) / 1.5) - (Q.uk_relation / 25) + (Q.instability /40)));
+  var r1 = function(x) { return Math.round(10 * (x || 0)) / 10; };
+  var brest = Q.brest_signed == 1 && Q.german_revolution != 1 && Q.brest_annulled != 1;
+  var debt = Q.bonds + Q.bank_advances;
+  for (var loan of Q.loans) debt += loan.principal;
+  var lenders = {
+    uk: { name: 'Britain', kind: 'entente', trust: Q.uk_relation, threshold: 35, capacity: 4, base: 0.06, open: true, coop: (Q.uk_military_aid || 0) + (Q.murmansk_garrison || 0) + (Q.baltic_fleet_aid || 0) },
+    france: { name: 'France', kind: 'entente', trust: Q.france_relation, threshold: 40, capacity: 3, base: 0.07, open: true, coop: (Q.france_military_aid || 0) + (Q.czech_legion_transit || 0) },
+    usa: { name: 'USA', kind: 'entente', trust: Q.usa_relation, threshold: 38, capacity: 5, base: 0.05, open: true, coop: (Q.usa_military_aid || 0) },
+    japan: { name: 'Japan', kind: 'entente', trust: Q.japan_relation, threshold: 45, capacity: 2, base: 0.08, open: true, coop: 0 },
+    italy: { name: 'Italy', kind: 'entente', trust: Q.italy_relation, threshold: 45, capacity: 1, base: 0.09, open: true, coop: 0 },
+    germany: { name: 'Germany', kind: 'central', trust: Q.germany_relation, threshold: 45, capacity: 2, base: 0.07, open: brest, coop: 0 },
+    domestic: { name: 'Russia', kind: 'domestic', trust: 100 * Q.investor_confidence, threshold: 35, capacity: 3, base: 0.08, open: Q.banks_seized != 1, coop: 0 }
+  };
+  for (var key in lenders) {
+    var l = lenders[key];
+    var owed = 0;
+    for (var loan of Q.loans) if (loan.lender == l.name && loan.emergency) owed += loan.principal;
+    var score = l.trust;
+    if (l.kind == 'entente') {
+      if (brest) score -= 15;
+      else if (Q.german_negotiations >= 1) score -= 5;
+    }
+    score -= Q.instability / 8;
+    score -= 0.1 * Math.max(0, debt - 60);
+    score -= 3 * owed;
+    score += 20 * (Q.investor_confidence - 0.45);
+    score += 5 * l.coop;
+    var willing = l.open && Q.repudiation != 1 && score > l.threshold;
+    var share = willing ? Math.min(1, (score - l.threshold) / 20) : 0;
+    var offer = Math.floor(2 * l.capacity * share) / 2;
+    var rate = l.base + 0.02 + 0.003 * Math.max(0, l.threshold + 20 - score);
+    Q['loan_offer_' + key] = offer;
+    Q['loan_rate_' + key] = Math.min(0.25, rate);
+    Q['loan_rate_' + key + '_display'] = r1(100 * Math.min(0.25, rate));
+  }
 !}
 
-- #emergency_loans
-- @cancel_loans
+= Foreign Loans
 
-@emergency_loan_uk
+Our envoys sound out the governments and banks that might still be willing to lend to us. The less they trust us, the harder their terms.
+
+- #emergency_loans
+- @budget_balancing_menu: Return to emergency measures.
+
+@loan_uk
 title: United Kingdom
-subtitle: +[+ uk_offer +] at [+ uk_rate +]% interest rate. 
-unavailable-subtitle: They are unwilling to loan to us right now. 
-choose-if: uk_relation > 50 and uk_offer > 0
+subtitle: +[+ loan_offer_uk +] at [+ loan_rate_uk_display +]% interest.
+unavailable-subtitle: They are unwilling to lend to us.
+choose-if: loan_offer_uk > 0
 tags: emergency_loans
 go-to: emergency_loans_menu
 on-arrival: {!
-  Q.uk_relation -= 5; 
-  Q.resources += uk_offer;
-  Q.debt.push({
-    principal: Q.uk_offer,
-    rate: Q.uk_rate,
-    lender: "Britain"
-  });
-!}
-
-
-
-@cancel_loans
-title: Cancel action
-go-to: budget_balancing_menu
-
-
-@organize_expropriations
-title: Conduct emergency expropriations from the elites. 
-choose-if: elites_wealth > 5
-unavailable-subtitle: There is nothing left to expropriate. 
-tags: budget_balancing
-go-to: finance_report
-on-arrival: {!
-  if (Q.elites_wealth >= 30) {
-    Q.elites_wealth -= 2;
-    Q.resources += 1;
+  var amount = Q.loan_offer_uk, rate = Q.loan_rate_uk;
+  Q.resources += amount;
+  var merged = false;
+  for (var loan of Q.loans) {
+    if (loan.lender == 'Britain' && loan.emergency) {
+      loan.rate = (loan.rate * loan.principal + rate * amount) / (loan.principal + amount);
+      loan.principal += amount;
+      merged = true;
+    }
   }
-  if (Q.elites_wealth >= 20) {
-    Q.elites_wealth -= 2;
-    Q.resources += 1;
-  }
-  if (Q.elites_wealth >= 10) {
-    Q.elites_wealth -= 1;
-    Q.resources += 1;
-  }
-  if (Q.middle_wealth >= 20) {
-    Q.middle_wealth -= 2;
-    Q.resources += 1;
-  }
-  Q.elites_wealth -= 1; Q.resources += 1;
-  Q.capital_flight_progress += 0.5; Q.monthly_inflation *= 0.95; Q.instability += 2;
-  Q.elites_unrest += 5; Q.middle_unrest += 2.5; Q.workers_unrest -= 5; Q.peasants_unrest -= 5; Q.kulaks_unrest -= 5; Q.intelligentsia_unrest += 2; 
+  if (!merged) Q.loans.push({ principal: amount, rate: rate, lender: 'Britain', emergency: true });
+  Q.uk_relation -= 2;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.01));
 !}
 
-@raise_taxes 
-title: Raise current taxation rates across the board. 
-choose-if: finance_minister_party = "Bolshevik"
-unavailable-subtitle: We don't control financial policy. 
-tags: budget_balancing
-go-to: finance_report
+@loan_france
+title: France
+subtitle: +[+ loan_offer_france +] at [+ loan_rate_france_display +]% interest.
+unavailable-subtitle: They are unwilling to lend to us.
+choose-if: loan_offer_france > 0
+tags: emergency_loans
+go-to: emergency_loans_menu
 on-arrival: {!
-  Q.wealth_tax_rate += 0.5; Q.business_tax_rate += 0.5; 
-  Q.income_tax_rate_1 += 0.5; Q.income_tax_rate_2 += 0.5; Q.income_tax_rate_3 += 0.5; Q.income_tax_rate_4 += 0.5; Q.income_tax_rate_5 += 0.5;
-  Q.capital_flight_progress += 0.5; Q.monthly_inflation *= 0.85;
-  if (Q.income_tax_rate_1 >= 2.5) Q.capital_flight_progress += 1;
-  Q.elites_unrest += 2.5; Q.middle_unrest += 2.5; Q.workers_unrest += 5; Q.peasants_unrest += 5; Q.kulaks_unrest += 5;
+  var amount = Q.loan_offer_france, rate = Q.loan_rate_france;
+  Q.resources += amount;
+  var merged = false;
+  for (var loan of Q.loans) {
+    if (loan.lender == 'France' && loan.emergency) {
+      loan.rate = (loan.rate * loan.principal + rate * amount) / (loan.principal + amount);
+      loan.principal += amount;
+      merged = true;
+    }
+  }
+  if (!merged) Q.loans.push({ principal: amount, rate: rate, lender: 'France', emergency: true });
+  Q.france_relation -= 2;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.01));
 !}
 
-@slash_welfare
-title: Cut funding for welfare programs.  
-choose-if: welfare_minister_party = "Bolshevik" and welfare_expend > 0.25
-unavailable-subtitle: [?if welfare_minister_party != "Bolshevik" : We don't control welfare policy. ?][?if welfare_expend <= 0.25 : Welfare is already negligable. ?]
-tags: budget_balancing
-go-to: finance_report
+@loan_usa
+title: United States
+subtitle: +[+ loan_offer_usa +] at [+ loan_rate_usa_display +]% interest.
+unavailable-subtitle: They are unwilling to lend to us.
+choose-if: loan_offer_usa > 0
+tags: emergency_loans
+go-to: emergency_loans_menu
 on-arrival: {!
-  Q.welfare_expend *= 0.5; 
-  Q.workers_unrest += 5; Q.underclass_unrest += 10;
-  Q.monthly_inflation *= 0.9;
+  var amount = Q.loan_offer_usa, rate = Q.loan_rate_usa;
+  Q.resources += amount;
+  var merged = false;
+  for (var loan of Q.loans) {
+    if (loan.lender == 'USA' && loan.emergency) {
+      loan.rate = (loan.rate * loan.principal + rate * amount) / (loan.principal + amount);
+      loan.principal += amount;
+      merged = true;
+    }
+  }
+  if (!merged) Q.loans.push({ principal: amount, rate: rate, lender: 'USA', emergency: true });
+  Q.usa_relation -= 2;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.01));
 !}
 
-@austerity
-title: Impose a program of full austerity.
-subtitle: Raise taxes, cut government spending.
-view-if: prime_minister_party = "Bolshevik" or finance_minister_party = "Bolshevik"
-tags: budget_balancing
-go-to: finance_report
+@loan_japan
+title: Japan
+subtitle: +[+ loan_offer_japan +] at [+ loan_rate_japan_display +]% interest.
+unavailable-subtitle: They are unwilling to lend to us.
+choose-if: loan_offer_japan > 0
+tags: emergency_loans
+go-to: emergency_loans_menu
 on-arrival: {!
-  Q.wealth_tax_rate += 0.25; Q.business_tax_rate += 0.25; 
-  Q.income_tax_rate_1 += 0.25; Q.income_tax_rate_2 += 0.25; Q.income_tax_rate_3 += 0.25; Q.income_tax_rate_4 += 0.25; Q.income_tax_rate_5 += 0.25;
-  Q.capital_flight_progress += 0.25; Q.train_capacity *= 0.999; 
-  Q.elites_unrest += 2.5; Q.middle_unrest += 2.5; Q.workers_unrest += 5; Q.peasants_unrest += 5; Q.kulaks_unrest += 5;
-  Q.efficacy_finance -= 0.1; Q.efficacy_foreign -= 0.1; Q.efficacy_military -= 0.1; Q.efficacy_enlightenment -= 0.1; Q.efficacy_internal -= 0.1; Q.efficacy_railways -= 0.1; Q.efficacy_trade -= 0.1; Q.efficacy_justice -= 0.1; Q.efficacy_agriculture -= 0.1; Q.efficacy_foodsupply -= 0.1; Q.efficacy_nationalities -= 0.1; Q.efficacy_welfare -= 0.1;
-  Q.foreignaffairs_expend -= 0.25; Q.military_expend -= 0.25; Q.enlightmenet_expend -= 0.25; Q.railways_expend -= 0.25; Q.trade_expend -= 0.25; Q.finance_expend -= 0.25; Q.justice_expend -= 0.25; Q.agriculture_expend -= 0.25; Q.foodsupply_expend -= 0.25; Q.nationalities_expend -= 0.25;
-  Q.welfare_expend *= 0.5;
-  Q.monthly_inflation *= 0.8; 
+  var amount = Q.loan_offer_japan, rate = Q.loan_rate_japan;
+  Q.resources += amount;
+  var merged = false;
+  for (var loan of Q.loans) {
+    if (loan.lender == 'Japan' && loan.emergency) {
+      loan.rate = (loan.rate * loan.principal + rate * amount) / (loan.principal + amount);
+      loan.principal += amount;
+      merged = true;
+    }
+  }
+  if (!merged) Q.loans.push({ principal: amount, rate: rate, lender: 'Japan', emergency: true });
+  Q.japan_relation -= 2;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.01));
 !}
 
+@loan_italy
+title: Italy
+subtitle: +[+ loan_offer_italy +] at [+ loan_rate_italy_display +]% interest.
+unavailable-subtitle: They are unwilling to lend to us.
+choose-if: loan_offer_italy > 0
+tags: emergency_loans
+go-to: emergency_loans_menu
+on-arrival: {!
+  var amount = Q.loan_offer_italy, rate = Q.loan_rate_italy;
+  Q.resources += amount;
+  var merged = false;
+  for (var loan of Q.loans) {
+    if (loan.lender == 'Italy' && loan.emergency) {
+      loan.rate = (loan.rate * loan.principal + rate * amount) / (loan.principal + amount);
+      loan.principal += amount;
+      merged = true;
+    }
+  }
+  if (!merged) Q.loans.push({ principal: amount, rate: rate, lender: 'Italy', emergency: true });
+  Q.italy_relation -= 2;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.01));
+!}
 
+@loan_germany
+title: Germany
+subtitle: +[+ loan_offer_germany +] at [+ loan_rate_germany_display +]% interest.
+unavailable-subtitle: They are unwilling to lend to us.
+view-if: brest_signed = 1 and german_revolution != 1 and brest_annulled != 1
+choose-if: loan_offer_germany > 0
+tags: emergency_loans
+go-to: emergency_loans_menu
+on-arrival: {!
+  var amount = Q.loan_offer_germany, rate = Q.loan_rate_germany;
+  Q.resources += amount;
+  var merged = false;
+  for (var loan of Q.loans) {
+    if (loan.lender == 'Germany' && loan.emergency) {
+      loan.rate = (loan.rate * loan.principal + rate * amount) / (loan.principal + amount);
+      loan.principal += amount;
+      merged = true;
+    }
+  }
+  if (!merged) Q.loans.push({ principal: amount, rate: rate, lender: 'Germany', emergency: true });
+  Q.germany_relation -= 2;
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.01));
+!}
 
+@loan_domestic
+title: Russian private banks
+subtitle: +[+ loan_offer_domestic +] at [+ loan_rate_domestic_display +]% interest.
+unavailable-subtitle: They are unwilling to lend to us.
+view-if: banks_seized != 1
+choose-if: loan_offer_domestic > 0
+tags: emergency_loans
+go-to: emergency_loans_menu
+on-arrival: {!
+  var amount = Q.loan_offer_domestic, rate = Q.loan_rate_domestic;
+  Q.resources += amount;
+  var merged = false;
+  for (var loan of Q.loans) {
+    if (loan.lender == 'Russia' && loan.emergency) {
+      loan.rate = (loan.rate * loan.principal + rate * amount) / (loan.principal + amount);
+      loan.principal += amount;
+      merged = true;
+    }
+  }
+  if (!merged) Q.loans.push({ principal: amount, rate: rate, lender: 'Russia', emergency: true });
+  Q.investor_confidence = Math.min(1, Math.max(0, Q.investor_confidence - 0.01));
+!}
 
-
-
-  
 
 @report_accept
-title: Accept the report. 
-choose-if: expenditure <= (income + resources)
-unavailable-subtitle: We haven't balanced the budget. 
+title: Accept the report.
+choose-if: fr_balance >= 0
+unavailable-subtitle: We haven't balanced the budget.
 on-arrival: {!
-    Q.resources += (Q.income - Q.expenditure);
+  Q.resources += Q.income - Q.expenditure;
+  Q.deferred_payments = Math.round(100 * Q.report_deferral * 1.15) / 100;
+  Q.report_deferral = 0; Q.report_moratorium = 0;
 !}
 go-to: root
-
-  
-
-
-
-  
