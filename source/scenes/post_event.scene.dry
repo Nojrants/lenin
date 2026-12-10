@@ -553,6 +553,13 @@ Q.resources = Math.round(Q.resources * 10) /10;
 // INDUSTRY SECTION
 if (newWeek) { window.industryWeek(Q); }
 
+// GOLD RESERVE
+if (Q.gold_kazan > 0 && window.mapController('kazan') != 'bolsheviks') {
+    Q.gold_whites += Q.gold_kazan;
+    Q.gold_kazan = 0;
+    Q.gold_kazan_lost = 1;
+}
+
 // GERMAN ARMY DECLINE
 if (newWeek && Q.german_revolution != 1) {
     var gerDiscipline = window.mapGetStat('germany', 'discipline');
