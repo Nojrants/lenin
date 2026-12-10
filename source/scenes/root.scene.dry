@@ -465,7 +465,13 @@ Q.bonds = 30;
 Q.bond_rate = 5; 
 Q.bank_advances = 0;
 Q.indemnities = 0;
-Q.gold_reserve = 20;
+// GOLD RESERVE
+Q.gold_reserve = 2;
+Q.gold_vault = 53.1;
+Q.gold_kazan = 0;
+Q.gold_whites = 0;
+Q.gold_evacuated = 0;
+Q.gold_kazan_lost = 0;
 Q.deferred_payments = 0;
 Q.report_expropriated = 0; Q.report_welfare_cut = 0; Q.report_austerity = 0;
 Q.report_deferral = 0; Q.report_moratorium = 0; Q.report_gold = 0;
