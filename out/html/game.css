@@ -340,12 +340,6 @@ blockquote + blockquote.attribution {
   line-height: 1.3em;
   padding: 0.3em 0.3em 0.2em 0.3em;
 }
-#qualities blockquote {
-  margin: 0.6em 1em;
-}
-#qualities blockquote blockquote {
-  margin: 1em 1em;
-}
 #qualities p {
   text-indent: 0;
 }
@@ -949,6 +943,8 @@ body.dark-mode .soviet-table tr:nth-child(even) {
 
 .sovnarkom-chair { margin-left: 1em; margin-bottom: 5px; }
 .sovnarkom-item { margin-left: 2em; margin-bottom: 5px; }
+.stat-line { margin-left: 1em; margin-bottom: 5px; }
+.stat-sub { margin-left: 2em; margin-bottom: 5px; }
 
 hr {
   width: 275px;
