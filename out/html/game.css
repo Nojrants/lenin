@@ -338,7 +338,7 @@ blockquote + blockquote.attribution {
 #qualities {
   text-indent: 0;
   line-height: 1.3em;
-  padding: 0.3em 0.3em 0.2em 0.3em;
+  padding: 0.1em 0.3em 0.2em 0.3em;
 }
 #qualities p {
   text-indent: 0;
@@ -945,6 +945,9 @@ body.dark-mode .soviet-table tr:nth-child(even) {
 .sovnarkom-item { margin-left: 2em; margin-bottom: 5px; }
 .stat-line { margin-left: 1em; margin-bottom: 5px; }
 .stat-sub { margin-left: 2em; margin-bottom: 5px; }
+.party-tag { font-size: 0.85em; }
+.vitals-box { border: 2px solid var(--gold); border-radius: 8px; padding: 8px 6px 4px 0; margin: 4px 2px 10px 2px; }
+#qualities > :first-child, #qualities > :first-child > :first-child { margin-top: 0.2em; }
 
 hr {
   width: 275px;
