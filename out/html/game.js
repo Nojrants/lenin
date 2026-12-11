@@ -4618,6 +4618,87 @@ window.taxCurve = function(rate) {
     return 1.5 * Math.pow(rate / 1.5, 0.6);
 };
 
+// TOOLTIPS
+(function() {
+    var box = null;
+    var current = null;
+
+    function tipBox() {
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'game-tooltip';
+            document.body.appendChild(box);
+        }
+        return box;
+    }
+
+    function tipFor(el) {
+        var node = el;
+        while (node && node !== document.body) {
+            if (node.nodeType === 1) {
+                if (node.hasAttribute('title') && node.getAttribute('title')) {
+                    node.setAttribute('data-tip', node.getAttribute('title'));
+                    node.removeAttribute('title');
+                }
+                if (node.hasAttribute('data-tip')) {
+                    return { target: node, html: node.getAttribute('data-tip').replace(/\n/g, '<br>') };
+                }
+                var inner = node.querySelector(':scope > .tip-content, :scope > span > .tip-content');
+                if (node.classList.contains('tooltip-text') && inner) {
+                    return { target: node, html: inner.innerHTML };
+                }
+                if (node.tagName === 'LI' && node.parentNode && node.parentNode.classList &&
+                        node.parentNode.classList.contains('choices')) {
+                    var optionTip = node.querySelector('.tip-content');
+                    return optionTip ? { target: node, html: optionTip.innerHTML } : null;
+                }
+            }
+            node = node.parentNode;
+        }
+        return null;
+    }
+
+    function place(e) {
+        var b = tipBox();
+        var x = e.clientX + 14;
+        var y = e.clientY - b.offsetHeight - 10;
+        if (x + b.offsetWidth > window.innerWidth - 8) x = window.innerWidth - b.offsetWidth - 8;
+        if (y < 8) y = e.clientY + 18;
+        b.style.left = x + 'px';
+        b.style.top = y + 'px';
+    }
+
+    document.addEventListener('mouseover', function(e) {
+        var tip = tipFor(e.target);
+        if (!tip) {
+            if (current) { tipBox().style.display = 'none'; current = null; }
+            return;
+        }
+        if (tip.target !== current) {
+            current = tip.target;
+            var b = tipBox();
+            b.innerHTML = tip.html;
+            b.style.display = 'block';
+        }
+        place(e);
+    });
+
+    document.addEventListener('mousemove', function(e) {
+        if (current) place(e);
+    });
+
+    document.addEventListener('mouseout', function(e) {
+        if (current && (!e.relatedTarget || !current.contains(e.relatedTarget))) {
+            tipBox().style.display = 'none';
+            current = null;
+        }
+    });
+
+    document.addEventListener('click', function() {
+        if (current) { tipBox().style.display = 'none'; current = null; }
+    });
+})();
+
 // INDUSTRY SECTION
 
 (function() {
