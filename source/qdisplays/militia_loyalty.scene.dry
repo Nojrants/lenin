@@ -1,0 +1,4 @@
+
+(..33) <span style="color: var(--level7-color);">Low</span>
+(33..66) <span style="color: var(--level4-color);">Medium</span>
+(66..) <span style="color: var(--level1-color);">High</span>
