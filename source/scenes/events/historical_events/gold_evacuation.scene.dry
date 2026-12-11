@@ -1,0 +1,40 @@
+title: The Gold Reserve
+subtitle: The treasury is too close to the front...
+new-page: true
+view-if: gold_evacuated = 0 and gold_reserve >= 10 and ((year > 1918 or (year = 1918 and month > 3)) or (german_negotiations >= 4 and brest_signed != 1 and year = 1918 and month >= 3) or germans_hold_estonia_pskov = 1 or brest_signed = 1 or (murmansk_garrison = 1 and year = 1918 and month >= 3))
+max-visits: 1
+tags: event
+on-arrival: {!
+  Q.gold_evacuated = 1;
+  Q.gold_kazan_share = Math.round(10 * Q.gold_reserve * 0.6) / 10;
+!}
+
+= The Gold Reserve
+
+<div style="display:flex; flex-wrap:wrap; gap:16px; align-items:stretch;">
+<div style="flex:1 1 300px; margin:0;">
+The majority of the country's gold reserve lies in the vaults of the State Bank in Moscow and Petrograd, within reach of a potential strike by the Germans, or other imperialist forces. Therefore, the People's Commissariat for Finance has proposed moving the bulk of the gold to secure facilities in Kazan, where it would be safe from foreign armies.
+</div>
+<div style="flex:0 1 38%; min-width:180px; position:relative; min-height:160px;">
+<img src="img/gold.jpg" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; box-sizing:border-box; border:3px solid #8b0000; box-shadow:0 0 0 2px #d4af37 inset;">
+</div>
+</div>
+
+- @gold_to_kazan
+- @gold_stays
+
+@gold_to_kazan
+title: Move the bulk of the reserve to Kazan.
+subtitle: [+ gold_kazan_share +] of our gold will be transferred.
+on-arrival: {!
+  Q.gold_reserve = Math.round(10 * (Q.gold_reserve - Q.gold_kazan_share)) / 10;
+  Q.gold_kazan = Q.gold_kazan_share;
+!}
+
+The gold is carefully loaded onto trains and barges, and sent to Kazan under close guard. This will make use of the gold less convenient, but ensure it's safe from German capture.
+
+@gold_stays
+title: Keep the reserve in Moscow.
+subtitle: The gold will remain at our disposal, but within reach of enemy attack.
+
+The gold remains in the State Bank, under the watchful eye of the Finance Commissariat.
