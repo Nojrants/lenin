@@ -3,7 +3,6 @@ new-page: true
 view-if: soviet_chair = "Vacant"
 tags: cec
 on-arrival: {!
-  Q.week_actions += 1;
   var brest = Q.brest_signed == 1 && Q.german_revolution != 1 && Q.brest_annulled != 1;
   var seats = Q.cec_seats || 1;
   var mc = Q.menshevik_coalition || 'Centre';
@@ -239,7 +238,7 @@ choose-if: coalition3 > 50
 tags: cec_chair_options
 on-arrival: {!
   Q.soviet_chair = "Spiridonova";
-  Q.soviet_chair_party = "Left SR";
+  Q.soviet_chair_party = "Left-SR";
   Q.lsr_relation += 10; Q.lsr_strength += 5;
   Q.leftcom_strength += 5; Q.leninist_strength -= 5;
   Q.leftcom_dissent -= 5; Q.leninist_dissent += 10; 
