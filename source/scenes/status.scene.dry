@@ -76,7 +76,8 @@ Q.party_long_name = {
 }[Q.party_short_name] || Q.party_short_name;
 
 var trend = function(now, last) {
-    if (last === undefined || now === undefined) return 0;
+    if (last === undefined || last === null) return 1;
+    if (now === undefined) return 0;
     if (now > last + 0.05) return 1;
     if (now < last - 0.05) return -1;
     return 0;
@@ -85,19 +86,53 @@ Q.trend_inflation = trend(Q.monthly_inflation, Q.last_monthly_inflation);
 Q.trend_unemployed = trend(Q.unemployed, Q.last_unemployed);
 Q.trend_hunger = trend(Q.hunger, Q.last_hunger);
 
+
+var factions = [
+    { key: "leninist", coalition: "coalition_leninist" },
+    { key: "moderate", coalition: "coalition_moderate" },
+    { key: "leftcom", coalition: "coalition_left" },
+    { key: "vperedist", coalition: "coalition_vpered" }
+];
+Q.ruling_count = 0; Q.opposition_count = 0;
+factions.forEach(function(f) {
+    var ruling = Q[f.coalition] >= 1;
+    Q[f.key + "_ruling"] = ruling ? 1 : 0;
+    Q[f.key + "_shown"] = (Q[f.key + "_strength"] || 0) > 0 ? 1 : 0;
+    if (Q[f.key + "_shown"]) { if (ruling) Q.ruling_count += 1; else Q.opposition_count += 1; }
+});
+
+Q.army_divisions = Q.map_mydiv_total || 0;
+Q.cheka_loyalty_pct = Math.round(100 * (Q.cheka_loyalty || 0));
+
+var r1 = function(x) { return Math.round(10 * (x || 0)) / 10; };
+Q.eco_output = r1(Q.industrial_output);
+Q.eco_extraction = r1(Q.extraction);
+Q.eco_utilization = Math.round(Q.factory_utilization || 0);
+Q.eco_confidence = Math.round(100 * (Q.investor_confidence || 0));
+Q.eco_gdp = r1(Q.gdp_index);
+Q.eco_gdp_growth = r1(Q.gdp_growth);
+Q.eco_unemployed = r1(Q.unemployed);
+Q.eco_inflation = r1(Q.monthly_inflation);
+Q.eco_black_market = Math.round(Q.black_market || 0);
+Q.eco_enterprises_net = Math.round(100 * (Q.enterprises_net || 0)) / 100;
+Q.eco_customs = Math.round(100 * (Q.customs || 0)) / 100;
+Q.eco_food = Math.round((Q.food_production || 0) / 1000);
+Q.eco_ag = r1(Q.ag_gdp);
+Q.eco_rail = Math.round(Q.civilian_transport || 0);
+Q.eco_urban_supply = Q.food_demand_urban ? Math.round(100 * Q.food_supply_urban / Q.food_demand_urban) : 0;
+Q.eco_stockpile = Math.round(Q.urban_stockpile || 0);
+['nationalized', 'syndicalized', 'coop', 'private'].forEach(function(k) {
+    Q['eco_share_' + k] = Math.round(Q['ind_share_' + k] || 0);
+});
 !}
 
->**Ruling group:** [+ position +]
->>**Stability:** [+ instability : instability +]
-
->>**Democraticity:** [+ democraticity : democraticity +]
-
->**Resources:** [+ resources +]
->>**Income:** [+ income +]
-
->>**Expenditure:** [+ expenditure +]
-
->>**Public debt:** [+ publicdebt +]
+<div class="stat-line">**Ruling group:** [+ position +]</div>
+<div class="stat-sub">**Stability:** [+ instability : instability +]</div>
+<div class="stat-sub">**Democraticity:** [+ democraticity : democraticity +]</div>
+<div class="stat-line">**Resources:** [+ resources +]</div>
+<div class="stat-sub">**Income:** [+ income +]</div>
+<div class="stat-sub">**Expenditure:** [+ expenditure +]</div>
+<div class="stat-sub">**Public debt:** [+ publicdebt +]</div>
 
 <hr>
 
@@ -125,111 +160,67 @@ Q.trend_hunger = trend(Q.hunger, Q.last_hunger);
 
 = Central Executive
 
->**Chair:** [+ soviet_chair +] [?if soviet_chair_party = "Bolshevik" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="[+ party_long_name +]" style="color: var(--bolshevik-color);">[+ party_short_name +]</span>)?][?if soviet_chair_party = "Menshevik" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Menshevik" style="color: var(--m-color);">RSDLP</span>)?][?if soviet_chair_party = "Menshevik-Internationalist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Menshevik-Internationalist" style="color: var(--left-m-color);">RSDLP (Int.)</span>)?][?if soviet_chair_party = "Menshevik-Defensist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Menshevik-Defensist" style="color: var(--right_m-color);">RSDLP (Def.)</span>)?][?if soviet_chair_party = "Edinstvo" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Edinstvo" style="color: var(--right_m-color);">Edinstvo</span>)?][?if soviet_chair_party = "SD-Int" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Social-Democratic Internationalist" style="color: var(--sdi-color);">SD-Int</span>)?][?if soviet_chair_party = "Left-SR" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Left Socialist Revolutionary" style="color: var(--lsr-color);">Left-SR</span>)?][?if soviet_chair_party = "Left SR" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Left Socialist Revolutionary" style="color: var(--lsr-color);">Left-SR</span>)?][?if soviet_chair_party = "SR" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Socialist Revolutionary" style="color: var(--sr-color);">SR</span>)?][?if soviet_chair_party = "Right-SR" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Right Socialist Revolutionary" style="color: var(--right-sr-color);">Right-SR</span>)?][?if soviet_chair_party = "NS" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Popular Socialist" style="color: var(--ns-color);">NS</span>)?][?if soviet_chair_party = "Popular Socialist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Popular Socialist" style="color: var(--ns-color);">NS</span>)?][?if soviet_chair_party = "Trudovik" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Trudovik" style="color: var(--ns-color);">Trudovik</span>)?][?if soviet_chair_party = "Anarchist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Anarchist" style="color: var(--anarchist);">Anarchist</span>)?][?if soviet_chair_party = "Maximalist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="SR-Maximalist" style="color: var(--maximalist);">Maximalist</span>)?][?if soviet_chair_party = "Kadet" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Constitutional Democrat" style="color: var(--k);">Kadet</span>)?][?if soviet_chair_party = "Independent" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Independent" style="color: var(--other);">Ind.</span>)?]
-
->> **<span style="color: var(--bolshevik-color);">Bolsheviks</span>:** [+ b_cec_display +]%
-
->> **<span style="color: var(--m-color);">Mensheviks</span>:** [+ m_cec_display +]%
-
->> **<span style="color: var(--lsr-color);">Left-SRs</span>:** [+ lsr_cec_display +]%
-
->> **<span style="color: var(--sr-color);">SRs</span>:** [+ sr_cec_display +]%
-
->> **<span style="color: var(--other);">Others</span>:** [+ other_cec_display +]%
+<div class="stat-line">**Chair:** [+ soviet_chair +] [?if soviet_chair_party = "Bolshevik" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="[+ party_long_name +]" style="color: var(--bolshevik-color);">[+ party_short_name +]</span>)?][?if soviet_chair_party = "Menshevik" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Menshevik" style="color: var(--m-color);">RSDLP</span>)?][?if soviet_chair_party = "Menshevik-Internationalist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Menshevik-Internationalist" style="color: var(--left-m-color);">RSDLP (Int.)</span>)?][?if soviet_chair_party = "Menshevik-Defensist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Menshevik-Defensist" style="color: var(--right_m-color);">RSDLP (Def.)</span>)?][?if soviet_chair_party = "Edinstvo" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Edinstvo" style="color: var(--right_m-color);">Edinstvo</span>)?][?if soviet_chair_party = "SD-Int" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Social-Democratic Internationalist" style="color: var(--sdi-color);">SD-Int</span>)?][?if soviet_chair_party = "Left-SR" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Left Socialist Revolutionary" style="color: var(--lsr-color);">Left-SR</span>)?][?if soviet_chair_party = "Left SR" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Left Socialist Revolutionary" style="color: var(--lsr-color);">Left-SR</span>)?][?if soviet_chair_party = "SR" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Socialist Revolutionary" style="color: var(--sr-color);">SR</span>)?][?if soviet_chair_party = "Right-SR" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Right Socialist Revolutionary" style="color: var(--right-sr-color);">Right-SR</span>)?][?if soviet_chair_party = "NS" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Popular Socialist" style="color: var(--ns-color);">NS</span>)?][?if soviet_chair_party = "Popular Socialist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Popular Socialist" style="color: var(--ns-color);">NS</span>)?][?if soviet_chair_party = "Trudovik" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Trudovik" style="color: var(--ns-color);">Trudovik</span>)?][?if soviet_chair_party = "Anarchist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Anarchist" style="color: var(--anarchist);">Anarchist</span>)?][?if soviet_chair_party = "Maximalist" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="SR-Maximalist" style="color: var(--maximalist);">Maximalist</span>)?][?if soviet_chair_party = "Kadet" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Constitutional Democrat" style="color: var(--k);">Kadet</span>)?][?if soviet_chair_party = "Independent" and soviet_chair != "None" and soviet_chair != "Vacant" : (<span class="tooltip-text" title="Independent" style="color: var(--other);">Ind.</span>)?]</div>
+<div class="stat-sub">**<span style="color: var(--bolshevik-color);">Bolsheviks</span>:** [+ b_cec_display +]%</div>
+<div class="stat-sub">**<span style="color: var(--m-color);">Mensheviks</span>:** [+ m_cec_display +]%</div>
+<div class="stat-sub">**<span style="color: var(--lsr-color);">Left-SRs</span>:** [+ lsr_cec_display +]%</div>
+<div class="stat-sub">**<span style="color: var(--sr-color);">SRs</span>:** [+ sr_cec_display +]%</div>
+<div class="stat-sub">**<span style="color: var(--other);">Others</span>:** [+ other_cec_display +]%</div>
 
 <hr>
 
 = Support
 
->**General unrest:** [+ general_unrest : war_weariness +]
-
->>**Urban:** [+ workers_unrest : war_weariness +]
-
->>**Rural:** [+ peasants_unrest : war_weariness +]
-
->**Party dissent:** [+ b_dissent_percent : dissent +]
-
->**War weariness:** [+ war_weariness : war_weariness +]
+<div class="stat-line">**General unrest:** [+ general_unrest : war_weariness +]</div>
+<div class="stat-sub">**Urban:** [+ workers_unrest : war_weariness +]</div>
+<div class="stat-sub">**Rural:** [+ peasants_unrest : war_weariness +]</div>
+<div class="stat-line">**Party dissent:** [+ b_dissent_percent : dissent +]</div>
+<div class="stat-line">**War weariness:** [+ war_weariness : war_weariness +]</div>
 
 = Statistics
 
->**Inflation:** [+ monthly_inflation_disp +]% ([+ inflation_disp +]% p.a.) [?if trend_inflation = 1 : <span style="color: var(--level7-color);">&#9650;</span>?][?if trend_inflation = -1 : <span style="color: var(--level1-color);">&#9660;</span>?]
-
->**Unemployment:** [+ unemployed_disp +]% [?if trend_unemployed = 1 : <span style="color: var(--level7-color);">&#9650;</span>?][?if trend_unemployed = -1 : <span style="color: var(--level1-color);">&#9660;</span>?]
-
->**Hunger:** [+ hunger : hunger +] [?if trend_hunger = 1 : <span style="color: var(--level7-color);">&#9650;</span>?][?if trend_hunger = -1 : <span style="color: var(--level1-color);">&#9660;</span>?]
+<div class="stat-line">**Inflation:** [+ monthly_inflation_disp +]% ([+ inflation_disp +]% p.a.) [?if trend_inflation = 1 : <span style="color: var(--level7-color);">&#9650;</span>?][?if trend_inflation = -1 : <span style="color: var(--level1-color);">&#9660;</span>?]</div>
+<div class="stat-line">**Unemployment:** [+ unemployed_disp +]% [?if trend_unemployed = 1 : <span style="color: var(--level7-color);">&#9650;</span>?][?if trend_unemployed = -1 : <span style="color: var(--level1-color);">&#9660;</span>?]</div>
+<div class="stat-line">**Hunger:** [+ hunger : hunger +] [?if trend_hunger = 1 : <span style="color: var(--level7-color);">&#9650;</span>?][?if trend_hunger = -1 : <span style="color: var(--level1-color);">&#9660;</span>?]</div>
 
 
 @politics
 title: Politics
-on-arrival: {!
-var factions = [
-    { key: "leninist", coalition: "coalition_leninist" },
-    { key: "moderate", coalition: "coalition_moderate" },
-    { key: "leftcom", coalition: "coalition_left" },
-    { key: "vperedist", coalition: "coalition_vpered" }
-];
-Q.ruling_count = 0; Q.opposition_count = 0;
-factions.forEach(function(f) {
-    var ruling = Q[f.coalition] >= 1;
-    Q[f.key + "_ruling"] = ruling ? 1 : 0;
-    Q[f.key + "_shown"] = (Q[f.key + "_strength"] || 0) > 0 ? 1 : 0;
-    if (Q[f.key + "_shown"]) { if (ruling) Q.ruling_count += 1; else Q.opposition_count += 1; }
-});
-!}
 
 = Inter-Party Relationships
 
->**<span style="color: var(--anarchist);">Anarchists</span>:** [+ anarchist_relation : relationships +] [?if anarchists_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]
-
->**<span style="color: var(--maximalist);">Maximalists</span>:** [+ maximalist_relation : relationships +]
-
->**<span style="color: var(--sdi-color);">SD-Internationalists</span>:** [+ sdi_relation : relationships +]
-
->**<span style="color: var(--m-color);">Mensheviks</span>:** [+ ((left_m_relation + centre_m_relation + right_m_relation)/3) : relationships +] [?if mensheviks_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]
->>**<span style="color: var(--left-m-color);">Internationalist</span>:** [+ left_m_relation : relationships +]
-
->>**<span style="color: var(--m-color);">Centre</span>:** [+ centre_m_relation : relationships +]
-
->>**<span style="color: var(--right_m-color);">Defencist</span>:** [+ right_m_relation : relationships +]
-
->**<span style="color: var(--lsr-color);">Left-SRs</span>:** [+ lsr_relation : relationships +] [?if lsr_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]
-
->**<span style="color: var(--sr-color);">Socialist-Revolutionaries</span>:** [+ ((centre_sr_relation + right_sr_relation)/2) : relationships +] [?if sr_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]
->>**<span style="color: var(--sr-color);">Centre</span>:** [+ centre_sr_relation : relationships +]
-
->>**<span style="color: var(--right-sr-color);">Right</span>:** [+ right_sr_relation : relationships +]
-
->**<span style="color: var(--ns-color);">Popular Socialists</span>:** [+ ns_relation : relationships +]
-
->**<span style="color: var(--k);">Kadets</span>:** [+ k_relation : relationships +] [?if kadets_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]
-
->**<span style="color: var(--rightist);">Rightists</span>:** [+ rightist_relation : relationships +]
+<div class="stat-line">**<span style="color: var(--anarchist);">Anarchists</span>:** [+ anarchist_relation : relationships +] [?if anarchists_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]</div>
+<div class="stat-line">**<span style="color: var(--maximalist);">Maximalists</span>:** [+ maximalist_relation : relationships +]</div>
+<div class="stat-line">**<span style="color: var(--sdi-color);">SD-Internationalists</span>:** [+ sdi_relation : relationships +]</div>
+<div class="stat-line">**<span style="color: var(--m-color);">Mensheviks</span>:** [+ ((left_m_relation + centre_m_relation + right_m_relation)/3) : relationships +] [?if mensheviks_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]</div>
+<div class="stat-sub">**<span style="color: var(--left-m-color);">Internationalist</span>:** [+ left_m_relation : relationships +]</div>
+<div class="stat-sub">**<span style="color: var(--m-color);">Centre</span>:** [+ centre_m_relation : relationships +]</div>
+<div class="stat-sub">**<span style="color: var(--right_m-color);">Defencist</span>:** [+ right_m_relation : relationships +]</div>
+<div class="stat-line">**<span style="color: var(--lsr-color);">Left-SRs</span>:** [+ lsr_relation : relationships +] [?if lsr_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]</div>
+<div class="stat-line">**<span style="color: var(--sr-color);">Socialist-Revolutionaries</span>:** [+ ((centre_sr_relation + right_sr_relation)/2) : relationships +] [?if sr_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]</div>
+<div class="stat-sub">**<span style="color: var(--sr-color);">Centre</span>:** [+ centre_sr_relation : relationships +]</div>
+<div class="stat-sub">**<span style="color: var(--right-sr-color);">Right</span>:** [+ right_sr_relation : relationships +]</div>
+<div class="stat-line">**<span style="color: var(--ns-color);">Popular Socialists</span>:** [+ ns_relation : relationships +]</div>
+<div class="stat-line">**<span style="color: var(--k);">Kadets</span>:** [+ k_relation : relationships +] [?if kadets_legal = 0 : <span style="color: var(--level7-color);">(Banned)</span>?]</div>
+<div class="stat-line">**<span style="color: var(--rightist);">Rightists</span>:** [+ rightist_relation : relationships +]</div>
 
 
 = Internal Factions
 
-<div style="display:flex; align-items:stretch; margin:6px 0; border:1px solid rgba(128,128,128,0.5); border-radius:4px; overflow:hidden;"><div style="flex:0 0 1.8em; background:rgba(0,0,0,0.12); display:flex; align-items:center; justify-content:center;"><span style="writing-mode:vertical-rl; transform:rotate(180deg); font-weight:bold; font-size:0.85em; letter-spacing:0.05em; white-space:nowrap; padding:6px 0;">Ruling Group</span></div><div style="flex:1; padding:2px 4px;"><table style="width:100%; border-collapse:collapse; font-size:0.9em;"><tr><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);text-align:left;">Faction</td><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);">Strength</td><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);">Dissent</td></tr>[?if leninist_shown = 1 and leninist_ruling = 1 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--leninist); font-weight:bold;">Leninists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ leninist_strength : faction_strength +]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ leninist_dissent : faction_dissent +]</td></tr>?][?if moderate_shown = 1 and moderate_ruling = 1 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--moderate); font-weight:bold;">Moderates</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ moderate_strength : faction_strength +]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ moderate_dissent : faction_dissent +]</td></tr>?][?if leftcom_shown = 1 and leftcom_ruling = 1 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--leftcom); font-weight:bold;">Left Communists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ leftcom_strength : faction_strength +]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ leftcom_dissent : faction_dissent +]</td></tr>?][?if vperedist_shown = 1 and vperedist_ruling = 1 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--other); font-weight:bold;">Vperedists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ vperedist_strength : faction_strength +]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ vperedist_dissent : faction_dissent +]</td></tr>?][?if ruling_count = 0 : <tr><td colspan="3" style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:center; font-style:italic;">None</td></tr>?]</table></div></div>
+<div style="display:flex; align-items:stretch; margin:6px 0; border:1px solid rgba(128,128,128,0.5); border-radius:4px; overflow:hidden;"><div style="flex:0 0 1.8em; background:rgba(0,0,0,0.12); display:flex; align-items:center; justify-content:center;"><span style="writing-mode:vertical-rl; transform:rotate(180deg); font-weight:bold; font-size:0.85em; letter-spacing:0.05em; white-space:nowrap; padding:6px 0;">Ruling Group</span></div><div style="flex:1; padding:2px 4px;"><table style="width:100%; border-collapse:collapse; font-size:0.9em;"><tr><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);text-align:left;">Faction</td><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);">Strength</td><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);">Dissent</td></tr>[?if leninist_shown = 1 and leninist_ruling = 1 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--leninist); font-weight:bold;">Leninists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if leninist_strength < 10 : <span style="color: var(--level7-color);">Very weak</span>?][?if leninist_strength >= 10 and leninist_strength < 25 : <span style="color: var(--level6-color);">Weak</span>?][?if leninist_strength >= 25 and leninist_strength < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if leninist_strength >= 45 and leninist_strength < 70 : <span style="color: var(--level2-color);">Strong</span>?][?if leninist_strength >= 70 : <span style="color: var(--level1-color);">Very strong</span>?]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if leninist_dissent < 10 : <span style="color: var(--level1-color);">Very low</span>?][?if leninist_dissent >= 10 and leninist_dissent < 25 : <span style="color: var(--level2-color);">Low</span>?][?if leninist_dissent >= 25 and leninist_dissent < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if leninist_dissent >= 45 and leninist_dissent < 70 : <span style="color: var(--level6-color);">High</span>?][?if leninist_dissent >= 70 : <span style="color: var(--level7-color);">Very high</span>?]</td></tr>?][?if moderate_shown = 1 and moderate_ruling = 1 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--moderate); font-weight:bold;">Moderates</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if moderate_strength < 10 : <span style="color: var(--level7-color);">Very weak</span>?][?if moderate_strength >= 10 and moderate_strength < 25 : <span style="color: var(--level6-color);">Weak</span>?][?if moderate_strength >= 25 and moderate_strength < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if moderate_strength >= 45 and moderate_strength < 70 : <span style="color: var(--level2-color);">Strong</span>?][?if moderate_strength >= 70 : <span style="color: var(--level1-color);">Very strong</span>?]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if moderate_dissent < 10 : <span style="color: var(--level1-color);">Very low</span>?][?if moderate_dissent >= 10 and moderate_dissent < 25 : <span style="color: var(--level2-color);">Low</span>?][?if moderate_dissent >= 25 and moderate_dissent < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if moderate_dissent >= 45 and moderate_dissent < 70 : <span style="color: var(--level6-color);">High</span>?][?if moderate_dissent >= 70 : <span style="color: var(--level7-color);">Very high</span>?]</td></tr>?][?if leftcom_shown = 1 and leftcom_ruling = 1 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--leftcom); font-weight:bold;">Left Communists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if leftcom_strength < 10 : <span style="color: var(--level7-color);">Very weak</span>?][?if leftcom_strength >= 10 and leftcom_strength < 25 : <span style="color: var(--level6-color);">Weak</span>?][?if leftcom_strength >= 25 and leftcom_strength < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if leftcom_strength >= 45 and leftcom_strength < 70 : <span style="color: var(--level2-color);">Strong</span>?][?if leftcom_strength >= 70 : <span style="color: var(--level1-color);">Very strong</span>?]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if leftcom_dissent < 10 : <span style="color: var(--level1-color);">Very low</span>?][?if leftcom_dissent >= 10 and leftcom_dissent < 25 : <span style="color: var(--level2-color);">Low</span>?][?if leftcom_dissent >= 25 and leftcom_dissent < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if leftcom_dissent >= 45 and leftcom_dissent < 70 : <span style="color: var(--level6-color);">High</span>?][?if leftcom_dissent >= 70 : <span style="color: var(--level7-color);">Very high</span>?]</td></tr>?][?if vperedist_shown = 1 and vperedist_ruling = 1 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--other); font-weight:bold;">Vperedists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if vperedist_strength < 10 : <span style="color: var(--level7-color);">Very weak</span>?][?if vperedist_strength >= 10 and vperedist_strength < 25 : <span style="color: var(--level6-color);">Weak</span>?][?if vperedist_strength >= 25 and vperedist_strength < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if vperedist_strength >= 45 and vperedist_strength < 70 : <span style="color: var(--level2-color);">Strong</span>?][?if vperedist_strength >= 70 : <span style="color: var(--level1-color);">Very strong</span>?]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if vperedist_dissent < 10 : <span style="color: var(--level1-color);">Very low</span>?][?if vperedist_dissent >= 10 and vperedist_dissent < 25 : <span style="color: var(--level2-color);">Low</span>?][?if vperedist_dissent >= 25 and vperedist_dissent < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if vperedist_dissent >= 45 and vperedist_dissent < 70 : <span style="color: var(--level6-color);">High</span>?][?if vperedist_dissent >= 70 : <span style="color: var(--level7-color);">Very high</span>?]</td></tr>?][?if ruling_count = 0 : <tr><td colspan="3" style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:center; font-style:italic;">None</td></tr>?]</table></div></div>
 
-<div style="display:flex; align-items:stretch; margin:6px 0; border:1px solid rgba(128,128,128,0.5); border-radius:4px; overflow:hidden;"><div style="flex:0 0 1.8em; background:rgba(0,0,0,0.12); display:flex; align-items:center; justify-content:center;"><span style="writing-mode:vertical-rl; transform:rotate(180deg); font-weight:bold; font-size:0.85em; letter-spacing:0.05em; white-space:nowrap; padding:6px 0;">In Opposition</span></div><div style="flex:1; padding:2px 4px;"><table style="width:100%; border-collapse:collapse; font-size:0.9em;"><tr><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);text-align:left;">Faction</td><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);">Strength</td><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);">Dissent</td></tr>[?if leninist_shown = 1 and leninist_ruling = 0 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--leninist); font-weight:bold;">Leninists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ leninist_strength : faction_strength +]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ leninist_dissent : faction_dissent +]</td></tr>?][?if moderate_shown = 1 and moderate_ruling = 0 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--moderate); font-weight:bold;">Moderates</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ moderate_strength : faction_strength +]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ moderate_dissent : faction_dissent +]</td></tr>?][?if leftcom_shown = 1 and leftcom_ruling = 0 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--leftcom); font-weight:bold;">Left Communists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ leftcom_strength : faction_strength +]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ leftcom_dissent : faction_dissent +]</td></tr>?][?if vperedist_shown = 1 and vperedist_ruling = 0 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--other); font-weight:bold;">Vperedists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ vperedist_strength : faction_strength +]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ vperedist_dissent : faction_dissent +]</td></tr>?][?if opposition_count = 0 : <tr><td colspan="3" style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:center; font-style:italic;">None</td></tr>?]</table></div></div>
+<div style="display:flex; align-items:stretch; margin:6px 0; border:1px solid rgba(128,128,128,0.5); border-radius:4px; overflow:hidden;"><div style="flex:0 0 1.8em; background:rgba(0,0,0,0.12); display:flex; align-items:center; justify-content:center;"><span style="writing-mode:vertical-rl; transform:rotate(180deg); font-weight:bold; font-size:0.85em; letter-spacing:0.05em; white-space:nowrap; padding:6px 0;">In Opposition</span></div><div style="flex:1; padding:2px 4px;"><table style="width:100%; border-collapse:collapse; font-size:0.9em;"><tr><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);text-align:left;">Faction</td><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);">Strength</td><td style="padding:3px 6px; text-align:right; font-weight:bold; border-bottom:2px solid rgba(128,128,128,0.6);">Dissent</td></tr>[?if leninist_shown = 1 and leninist_ruling = 0 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--leninist); font-weight:bold;">Leninists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if leninist_strength < 10 : <span style="color: var(--level7-color);">Very weak</span>?][?if leninist_strength >= 10 and leninist_strength < 25 : <span style="color: var(--level6-color);">Weak</span>?][?if leninist_strength >= 25 and leninist_strength < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if leninist_strength >= 45 and leninist_strength < 70 : <span style="color: var(--level2-color);">Strong</span>?][?if leninist_strength >= 70 : <span style="color: var(--level1-color);">Very strong</span>?]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if leninist_dissent < 10 : <span style="color: var(--level1-color);">Very low</span>?][?if leninist_dissent >= 10 and leninist_dissent < 25 : <span style="color: var(--level2-color);">Low</span>?][?if leninist_dissent >= 25 and leninist_dissent < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if leninist_dissent >= 45 and leninist_dissent < 70 : <span style="color: var(--level6-color);">High</span>?][?if leninist_dissent >= 70 : <span style="color: var(--level7-color);">Very high</span>?]</td></tr>?][?if moderate_shown = 1 and moderate_ruling = 0 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--moderate); font-weight:bold;">Moderates</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if moderate_strength < 10 : <span style="color: var(--level7-color);">Very weak</span>?][?if moderate_strength >= 10 and moderate_strength < 25 : <span style="color: var(--level6-color);">Weak</span>?][?if moderate_strength >= 25 and moderate_strength < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if moderate_strength >= 45 and moderate_strength < 70 : <span style="color: var(--level2-color);">Strong</span>?][?if moderate_strength >= 70 : <span style="color: var(--level1-color);">Very strong</span>?]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if moderate_dissent < 10 : <span style="color: var(--level1-color);">Very low</span>?][?if moderate_dissent >= 10 and moderate_dissent < 25 : <span style="color: var(--level2-color);">Low</span>?][?if moderate_dissent >= 25 and moderate_dissent < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if moderate_dissent >= 45 and moderate_dissent < 70 : <span style="color: var(--level6-color);">High</span>?][?if moderate_dissent >= 70 : <span style="color: var(--level7-color);">Very high</span>?]</td></tr>?][?if leftcom_shown = 1 and leftcom_ruling = 0 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--leftcom); font-weight:bold;">Left Communists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if leftcom_strength < 10 : <span style="color: var(--level7-color);">Very weak</span>?][?if leftcom_strength >= 10 and leftcom_strength < 25 : <span style="color: var(--level6-color);">Weak</span>?][?if leftcom_strength >= 25 and leftcom_strength < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if leftcom_strength >= 45 and leftcom_strength < 70 : <span style="color: var(--level2-color);">Strong</span>?][?if leftcom_strength >= 70 : <span style="color: var(--level1-color);">Very strong</span>?]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if leftcom_dissent < 10 : <span style="color: var(--level1-color);">Very low</span>?][?if leftcom_dissent >= 10 and leftcom_dissent < 25 : <span style="color: var(--level2-color);">Low</span>?][?if leftcom_dissent >= 25 and leftcom_dissent < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if leftcom_dissent >= 45 and leftcom_dissent < 70 : <span style="color: var(--level6-color);">High</span>?][?if leftcom_dissent >= 70 : <span style="color: var(--level7-color);">Very high</span>?]</td></tr>?][?if vperedist_shown = 1 and vperedist_ruling = 0 : <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;"><span style="color: var(--other); font-weight:bold;">Vperedists</span></td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if vperedist_strength < 10 : <span style="color: var(--level7-color);">Very weak</span>?][?if vperedist_strength >= 10 and vperedist_strength < 25 : <span style="color: var(--level6-color);">Weak</span>?][?if vperedist_strength >= 25 and vperedist_strength < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if vperedist_strength >= 45 and vperedist_strength < 70 : <span style="color: var(--level2-color);">Strong</span>?][?if vperedist_strength >= 70 : <span style="color: var(--level1-color);">Very strong</span>?]</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[?if vperedist_dissent < 10 : <span style="color: var(--level1-color);">Very low</span>?][?if vperedist_dissent >= 10 and vperedist_dissent < 25 : <span style="color: var(--level2-color);">Low</span>?][?if vperedist_dissent >= 25 and vperedist_dissent < 45 : <span style="color: var(--level4-color);">Moderate</span>?][?if vperedist_dissent >= 45 and vperedist_dissent < 70 : <span style="color: var(--level6-color);">High</span>?][?if vperedist_dissent >= 70 : <span style="color: var(--level7-color);">Very high</span>?]</td></tr>?][?if opposition_count = 0 : <tr><td colspan="3" style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:center; font-style:italic;">None</td></tr>?]</table></div></div>
 
 
 @defense
 title: Defense
-on-arrival: {!
-Q.army_divisions = Q.map_mydiv_total || 0;
-Q.cheka_loyalty_pct = Math.round(100 * (Q.cheka_loyalty || 0));
-!}
 
 = Armies
 
->**Red Army:** [+ army_divisions +] divisions
-
->**Morale:** [+ morale : efficacy +]
-
->**Discipline:** [+ discipline : efficacy +]
-
->**Supply quality:** [+ supply_quality : efficacy +]
+<div class="stat-line">**Red Army:** [+ army_divisions +] divisions</div>
+<div class="stat-line">**Morale:** [+ morale : efficacy +]</div>
+<div class="stat-line">**Discipline:** [+ discipline : efficacy +]</div>
+<div class="stat-line">**Supply quality:** [+ supply_quality : efficacy +]</div>
 
 [? if is_armistice and not is_peace : An armistice with the Central Powers has been signed, but it is not yet a permanent peace treaty. ?]
 
@@ -237,95 +228,62 @@ Q.cheka_loyalty_pct = Math.round(100 * (Q.cheka_loyalty || 0));
 
 = Internal Security
 
->**Workers' militias:** [+ workers_militia_strength +] thousand
->>**Strength:** [+ workers_militia_strength : militia_size +]
+<div class="stat-line">**Workers' militias:** [+ workers_militia_strength +] thousand</div>
+<div class="stat-sub">**Strength:** [?if workers_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if workers_militia_strength >= 10 and workers_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if workers_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</div>
+<div class="stat-sub">**Loyalty:** [?if workers_militia_b_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if workers_militia_b_loyalty >= 33 and workers_militia_b_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if workers_militia_b_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</div>
+<div class="stat-sub">**Militancy:** [?if workers_militia_militancy < 0.4 : Low?][?if workers_militia_militancy >= 0.4 and workers_militia_militancy < 1 : Medium?][?if workers_militia_militancy >= 1 : High?]</div>
+<div class="stat-line">**City militias:** [+ city_militia_strength +] thousand</div>
+<div class="stat-sub">**Strength:** [?if city_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if city_militia_strength >= 10 and city_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if city_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</div>
+<div class="stat-sub">**Loyalty:** [?if city_militia_b_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if city_militia_b_loyalty >= 33 and city_militia_b_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if city_militia_b_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</div>
+<div class="stat-sub">**Militancy:** [?if city_militia_militancy < 0.4 : Low?][?if city_militia_militancy >= 0.4 and city_militia_militancy < 1 : Medium?][?if city_militia_militancy >= 1 : High?]</div>
+<div class="stat-line">**Petrograd garrison:** [+ garrison_strength +] thousand</div>
+<div class="stat-sub">**Strength:** [?if garrison_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if garrison_strength >= 10 and garrison_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if garrison_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</div>
+<div class="stat-sub">**Loyalty:** [?if garrison_b_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if garrison_b_loyalty >= 33 and garrison_b_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if garrison_b_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</div>
+<div class="stat-sub">**Militancy:** [?if garrison_militancy < 0.4 : Low?][?if garrison_militancy >= 0.4 and garrison_militancy < 1 : Medium?][?if garrison_militancy >= 1 : High?]</div>
 
->>**Loyalty:** [+ workers_militia_b_loyalty : militia_loyalty +]
-
->>**Militancy:** [+ workers_militia_militancy : militia_militancy +]
-
->**City militias:** [+ city_militia_strength +] thousand
->>**Strength:** [+ city_militia_strength : militia_size +]
-
->>**Loyalty:** [+ city_militia_b_loyalty : militia_loyalty +]
-
->>**Militancy:** [+ city_militia_militancy : militia_militancy +]
-
->**Petrograd garrison:** [+ garrison_strength +] thousand
->>**Strength:** [+ garrison_strength : militia_size +]
-
->>**Loyalty:** [+ garrison_b_loyalty : militia_loyalty +]
-
->>**Militancy:** [+ garrison_militancy : militia_militancy +]
-
-[?if cheka_founded = 1 : <blockquote><p><b>Cheka:</b> [+ cheka_strength +] thousand</p><blockquote><p><b>Strength:</b> [+ cheka_strength : militia_size +]</p><p><b>Loyalty:</b> [+ cheka_loyalty_pct : militia_loyalty +]</p><p><b>Militancy:</b> [+ cheka_militancy : militia_militancy +]</p></blockquote></blockquote> ?]
+[?if cheka_founded = 1 : <div class="stat-line"><b>Cheka:</b> [+ cheka_strength +] thousand</div><div class="stat-sub"><b>Strength:</b> [?if cheka_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if cheka_strength >= 10 and cheka_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if cheka_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</div><div class="stat-sub"><b>Loyalty:</b> [?if cheka_loyalty_pct < 33 : <span style="color: var(--level7-color);">Low</span>?][?if cheka_loyalty_pct >= 33 and cheka_loyalty_pct < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if cheka_loyalty_pct >= 66 : <span style="color: var(--level1-color);">High</span>?]</div><div class="stat-sub"><b>Militancy:</b> [?if cheka_militancy < 0.4 : Low?][?if cheka_militancy >= 0.4 and cheka_militancy < 1 : Medium?][?if cheka_militancy >= 1 : High?]</div> ?]
 
 = Foreign Relations
 
 **Entente**
 
->**United Kingdom:** [+ uk_relation : relationships +]
-
->**France:** [+ france_relation : relationships +]
-
->**United States:** [+ usa_relation : relationships +]
-
->**Italy:** [+ italy_relation : relationships +]
-
->**Japan:** [+ japan_relation : relationships +]
+<div class="stat-line">**United Kingdom:** [+ uk_relation : relationships +]</div>
+<div class="stat-line">**France:** [+ france_relation : relationships +]</div>
+<div class="stat-line">**United States:** [+ usa_relation : relationships +]</div>
+<div class="stat-line">**Italy:** [+ italy_relation : relationships +]</div>
+<div class="stat-line">**Japan:** [+ japan_relation : relationships +]</div>
 
 **Central Powers**
 
->**Germany:** [+ germany_relation : relationships +]
-
->**Austria-Hungary:** [+ austria_relation : relationships +]
-
->**Ottoman Empire:** [+ ottoman_relation : relationships +]
+<div class="stat-line">**Germany:** [+ germany_relation : relationships +]</div>
+<div class="stat-line">**Austria-Hungary:** [+ austria_relation : relationships +]</div>
+<div class="stat-line">**Ottoman Empire:** [+ ottoman_relation : relationships +]</div>
 
 **Neutral**
 
->**Iran:** [+ iran_relation : relationships +]
+<div class="stat-line">**Iran:** [+ iran_relation : relationships +]</div>
 
 [?if finland_independence = 1 or upr_independence = 1 or moldavia_independence = 1 or transcaucasia_independence = 1 or georgia_independence = 1 or azerbaijan_independence = 1 or armenia_independence = 1 or don_independence = 1 : **Breakaway States** ?]
 
-[?if finland_independence = 1 : <blockquote><p><b>Finland:</b> [+ finland_relation : relationships +]</p></blockquote> ?]
+[?if finland_independence = 1 : <div class="stat-line"><b>Finland:</b> [+ finland_relation : relationships +]</div> ?]
 
-[?if upr_independence = 1 : <blockquote><p><b>Ukrainian People's Republic:</b> [+ upr_relation : relationships +]</p></blockquote> ?]
+[?if upr_independence = 1 : <div class="stat-line"><b>Ukrainian People's Republic:</b> [+ upr_relation : relationships +]</div> ?]
 
-[?if moldavia_independence = 1 : <blockquote><p><b>Moldavia:</b> [+ moldavia_relation : relationships +]</p></blockquote> ?]
+[?if moldavia_independence = 1 : <div class="stat-line"><b>Moldavia:</b> [+ moldavia_relation : relationships +]</div> ?]
 
-[?if transcaucasia_independence = 1 : <blockquote><p><b>Transcaucasia:</b> [+ transcaucasia_relation : relationships +]</p></blockquote> ?]
+[?if transcaucasia_independence = 1 : <div class="stat-line"><b>Transcaucasia:</b> [+ transcaucasia_relation : relationships +]</div> ?]
 
-[?if georgia_independence = 1 : <blockquote><p><b>Georgia:</b> [+ georgia_relation : relationships +]</p></blockquote> ?]
+[?if georgia_independence = 1 : <div class="stat-line"><b>Georgia:</b> [+ georgia_relation : relationships +]</div> ?]
 
-[?if azerbaijan_independence = 1 : <blockquote><p><b>Azerbaijan:</b> [+ azerbaijan_relation : relationships +]</p></blockquote> ?]
+[?if azerbaijan_independence = 1 : <div class="stat-line"><b>Azerbaijan:</b> [+ azerbaijan_relation : relationships +]</div> ?]
 
-[?if armenia_independence = 1 : <blockquote><p><b>Armenia:</b> [+ armenia_relation : relationships +]</p></blockquote> ?]
+[?if armenia_independence = 1 : <div class="stat-line"><b>Armenia:</b> [+ armenia_relation : relationships +]</div> ?]
 
-[?if don_independence = 1 : <blockquote><p><b>Don Cossack Host:</b> [+ don_relation : relationships +]</p></blockquote> ?]
+[?if don_independence = 1 : <div class="stat-line"><b>Don Cossack Host:</b> [+ don_relation : relationships +]</div> ?]
 
 
 @economy
 title: Economy
-on-arrival: {!
-var r1 = function(x) { return Math.round(10 * (x || 0)) / 10; };
-Q.eco_output = r1(Q.industrial_output);
-Q.eco_extraction = r1(Q.extraction);
-Q.eco_utilization = Math.round(Q.factory_utilization || 0);
-Q.eco_confidence = Math.round(100 * (Q.investor_confidence || 0));
-Q.eco_gdp = r1(Q.gdp_index);
-Q.eco_gdp_growth = r1(Q.gdp_growth);
-Q.eco_unemployed = r1(Q.unemployed);
-Q.eco_inflation = r1(Q.monthly_inflation);
-Q.eco_black_market = Math.round(Q.black_market || 0);
-Q.eco_enterprises_net = Math.round(100 * (Q.enterprises_net || 0)) / 100;
-Q.eco_customs = Math.round(100 * (Q.customs || 0)) / 100;
-Q.eco_food = Math.round((Q.food_production || 0) / 1000);
-Q.eco_stockpile = Math.round(Q.urban_stockpile || 0);
-['nationalized', 'syndicalized', 'coop', 'private'].forEach(function(k) {
-    Q['eco_share_' + k] = Math.round(Q['ind_share_' + k] || 0);
-});
-!}
 
 = Production
 
@@ -333,12 +291,12 @@ Q.eco_stockpile = Math.round(Q.urban_stockpile || 0);
 <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">GDP (1913 = 100)</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_gdp +]</td></tr>
 <tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">GDP growth</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_gdp_growth +]%</td></tr>
 <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Industrial output</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_output +]</td></tr>
-<tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Raw material extraction</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_extraction +]</td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Agricultural output</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_ag +]</td></tr>
 <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Factory utilization</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_utilization +]%</td></tr>
-<tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Unemployment</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_unemployed +]%</td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Civilian rail capacity</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_rail +]%</td></tr>
 </table>
 
-= Ownership of Industry
+= Industry
 
 <table style="width:100%; border-collapse:collapse; font-size:0.9em; line-height:1.4;">
 <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Nationalized</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_share_nationalized +]%</td></tr>
@@ -346,24 +304,17 @@ Q.eco_stockpile = Math.round(Q.urban_stockpile || 0);
 <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Cooperative</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_share_coop +]%</td></tr>
 <tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Private</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_share_private +]%</td></tr>
 <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Investor confidence</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_confidence +]%</td></tr>
-</table>
-
-= Finance and Trade
-
-<table style="width:100%; border-collapse:collapse; font-size:0.9em; line-height:1.4;">
-<tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Monthly inflation</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_inflation +]%</td></tr>
 <tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Black market</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_black_market +]</td></tr>
-<tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">State enterprises (net)</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_enterprises_net +]</td></tr>
-<tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Customs revenue</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_customs +]</td></tr>
-<tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Public debt</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ publicdebt +]</td></tr>
 </table>
 
 = Food Supply
 
 <table style="width:100%; border-collapse:collapse; font-size:0.9em; line-height:1.4;">
-<tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Food production</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_food +] million poods</td></tr>
-<tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Urban hunger</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ hunger : hunger +]</td></tr>
+<tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Food production</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_food +] million tons</td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Urban supply</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_urban_supply +]% of demand</td></tr>
 <tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Urban stockpile</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ eco_stockpile +]</td></tr>
+<tr><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Rural hunger</td><td style="background:rgba(215,205,180,0.12);padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ rural_hunger : hunger +]</td></tr>
+<tr><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:left;">Army hunger</td><td style="padding:3px 6px; border-bottom:1px solid rgba(128,128,128,0.25);text-align:right;">[+ soldier_hunger : hunger +]</td></tr>
 </table>
 
 @debug
