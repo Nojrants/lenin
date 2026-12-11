@@ -3965,13 +3965,13 @@ golden_age_of_the_peoples_commissars: {
 vikzhel_averted: {
     name: "Vikzhel Negotiator",
     description: "Avert the Vikzhel Strike by negotiating a coalition agreement.",
-    image: "img/train.jpg"
+    image: "img/vikzhel_negotiator.png"
 },
 
 lsr_coalition: {
     name: "Children of October",
     description: "Form a coalition government between the Bolsheviks and Left-SRs.",
-    image: "img/train.jpg"
+    image: "img/children_of_october.png"
 },
 
 harbringers_progress: {
@@ -4005,7 +4005,7 @@ party_favorite: {
 },
 
 peoples_tribune: {
-    name: "The People's Tribune",
+    name: "The City Tribune",
     description: "Power is in the hands of Grigory Zinoviev.",
     image: "img/portraits/b/zinoviev.jpg"
 },
@@ -4151,17 +4151,17 @@ Object.keys(
     var table =
         '<table style="border-collapse: collapse; width: 100%;">' +
         '<tr>' +
-        '<td style="width: 60px; height: 60px; vertical-align: middle; text-align: center; border: 2px solid #c00000; background-color: rgba(192, 0, 0, 0.1);">' +
+        '<td style="position: relative; width: 60px; min-width: 60px; height: 60px; padding: 0; border: 2px solid #c00000; background-color: rgba(192, 0, 0, 0.1);">' +
         '<img src="' +
         achievement.image +
-        '" alt="Achievement Icon" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
+        '" alt="Achievement Icon" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block;">' +
         '</td>' +
-        '<td style="border: 2px solid #c00000; background-color: rgba(91, 154, 141, 0.1);">' +
-        '<div style="padding-left: 0.5em;">' +
+        '<td style="border: 2px solid #c00000; background-color: rgba(192, 0, 0, 0.05);">' +
+        '<div style="padding: 0.2em 0.4em 0.2em 0.5em;">' +
         '<div style="font-weight: bold;">' +
         achievement.name +
         '</div>' +
-        '<div style="font-size: 90%; color: #444;">- ' +
+        '<div style="font-size: 90%; color: #444; padding-left: 0.9em; text-indent: -0.9em;">- ' +
         achievement.description +
         '</div>' +
         '</div>' +
