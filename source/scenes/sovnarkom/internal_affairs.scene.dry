@@ -775,13 +775,44 @@ on-arrival: {!
 
 
 @internal_election
-title: ELECTION MONITORING
+title: SOVIETS & ELECTIONS
 go-to: internal_election_menu
 
 @internal_election_menu
 
 - #internal_election
 - @internal_cancel
+
+
+@abolish_zemstvos
+title: Decree the abolition of local dumas and zemstvos, with their replacement by soviets.
+subtitle: This will eliminate local institutions hindering our seizure of power.
+tags: internal_election
+view-if: zemstvos_abolished = 0
+on-arrival: {!
+    Q.zemstvos_abolished = 1;
+    var held = Object.keys(window.mapProvinces).filter(function(id) { return window.mapController(id) == 'bolsheviks'; });
+    var pop = 0, sov = 0;
+    held.forEach(function(id) {
+        var w = (window.mapDemographics[id] && window.mapDemographics[id].pop) || 1;
+        pop += w; sov += w * (Q['map_sovpower_' + id] || 0);
+    });
+    var months = (Q.year - 1917) * 12 + Q.month - 11;
+    var readiness = 0.6 * (pop > 0 ? sov / pop : 0) / 100 + 0.4 * Math.max(0, Math.min(1, months / 8));
+    var m = 1 - 0.5 * Math.max(0, Math.min(1, readiness));
+    Q.instability += 8 * m; Q.democraticity -= 5 * m;
+    Q.peasants_unrest += 10 * m; Q.kulaks_unrest += 6 * m; Q.middle_unrest += 8 * m;
+    Q.intelligentsia_unrest += 8 * m; Q.elites_unrest += 5 * m;
+    Q.food_sold = Math.max(0.02, Q.food_sold * (1 - 0.25 * m));
+    Q.urban_stockpile = Math.max(0, Q.urban_stockpile - 300 * m);
+    Q.k_relation -= 5; Q.right_sr_relation -= 8; Q.centre_sr_relation -= 6; Q.right_m_relation -= 5; Q.centre_m_relation -= 4;
+    held.forEach(function(id) {
+        window.mapAddSovietPower(id, 20);
+        window.mapAddElectionControl(id, 10);
+    });
+!}
+
+The town dumas and zemstvo boards are dissolved, and their offices, funds and staff handed over to the executive committees of the local soviets. In many districts, the zemstvo food committees that had been collecting grain for the state monopoly simply cease to function.
 
 @recruit_election_officials
 title: Recruit election monitoring officers.
