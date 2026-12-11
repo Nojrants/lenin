@@ -253,10 +253,6 @@ title: Defense
 <div class="stat-sub">**Discipline:** [+ discipline : efficacy +]</div>
 <div class="stat-sub">**Supply quality:** [+ supply_quality : efficacy +]</div>
 
-[? if is_armistice and not is_peace : An armistice with the Central Powers has been signed, but it is not yet a permanent peace treaty. ?]
-
-[? if is_peace : A peace treaty with the Central Powers has been signed. ?]
-
 = Internal Security
 
 <div class="stat-line">**Workers' militias:** [+ workers_militia_strength +] thousand</div>
