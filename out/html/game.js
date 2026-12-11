@@ -4181,17 +4181,17 @@ Object.keys(
     var table =
         '<table style="border-collapse: collapse; width: 100%;">' +
         '<tr>' +
-        '<td style="width: 76px; min-width: 76px; height: 76px; padding: 0; vertical-align: middle; border: 2px solid #c00000; background-color: rgba(192, 0, 0, 0.1);">' +
+        '<td style="width: 84px; min-width: 84px; height: 84px; padding: 0; vertical-align: middle; border: 2px solid #c00000; background-color: rgba(192, 0, 0, 0.1);">' +
         '<img src="' +
         achievement.image +
-        '" alt="Achievement Icon" style="width: 76px; height: 76px; object-fit: cover; display: block;">' +
+        '" alt="Achievement Icon" style="width: 84px; height: 84px; object-fit: cover; display: block;">' +
         '</td>' +
         '<td style="border: 2px solid #c00000; background-color: rgba(192, 0, 0, 0.05);">' +
         '<div style="padding: 0.2em 0.4em 0.2em 0.5em;">' +
         '<div style="font-weight: bold;">' +
         achievement.name +
         '</div>' +
-        '<div style="font-size: 90%; line-height: 1.15; color: #444; padding-left: 0.9em; text-indent: -0.9em;">- ' +
+        '<div style="font-size: 90%; line-height: 1.25; color: #444; padding-left: 0.9em; text-indent: -0.9em;">- ' +
         achievement.description +
         '</div>' +
         '</div>' +
