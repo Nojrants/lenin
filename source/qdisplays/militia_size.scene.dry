@@ -1,0 +1,4 @@
+
+(..10) <span style="color: var(--level6-color);">Low</span>
+(10..40) <span style="color: var(--level4-color);">Medium</span>
+(40..) <span style="color: var(--level2-color);">High</span>
