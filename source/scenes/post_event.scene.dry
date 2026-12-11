@@ -2,6 +2,7 @@ title: Post Event
 new-page: true
 on-arrival: {!
 var newWeek = (Q.week_actions >= 1 && Q.current_player >= Q.n_players);
+if (newWeek) { Q.last_monthly_inflation = Q.monthly_inflation; Q.last_unemployed = Q.unemployed; Q.last_hunger = Q.hunger; }
 Q.last_advisor_action = 0;
 Q.last_cabinet_action = 0;
 // make sure no stat is below 0.
@@ -554,6 +555,7 @@ Q.resources = Math.round(Q.resources * 10) /10;
 if (newWeek) { window.industryWeek(Q); }
 
 // GOLD RESERVE
+Q.germans_hold_estonia_pskov = (window.mapController('estonia') == 'germany' && window.mapController('pskov') == 'germany') ? 1 : 0;
 if (Q.gold_kazan > 0 && window.mapController('kazan') != 'bolsheviks') {
     Q.gold_whites += Q.gold_kazan;
     Q.gold_kazan = 0;
