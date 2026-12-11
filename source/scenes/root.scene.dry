@@ -1050,6 +1050,15 @@ Q.cheka = 0;
 Q.cheka_strength = 0;
 Q.cheka_militancy = 0;
 Q.cheka_loyalty = 0;
+Q.prisoners = 0.05;
+Q.prison_capacity = 0.1;
+Q.detention_conditions = 0.3;
+Q.detention_improved = 0;
+Q.revolutionary_tribunals = 0; Q.death_penalty = 0; Q.on_sight = 0; Q.concentration_camps = 0; Q.orphanages = 0;
+Q.hostages = 0; Q.bourgeois_labor = 0; Q.press_closed = 0; Q.church_property_seized = 0;
+Q.militia_paid = 0; Q.red_guards_incorporated = 0; Q.workers_militias_dissolved = 0; Q.workers_militias_crushed = 0;
+Q.firearms_registered = 0; Q.firearms_confiscated = 0; Q.anarchists_disarmed = 0; Q.maximalists_disarmed = 0;
+Q.disqualified_candidates = 0; Q.reruns = 0; Q.rigged = 0;
 
 
 
