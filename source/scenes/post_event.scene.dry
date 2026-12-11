@@ -574,6 +574,41 @@ if (Q.gold_kazan > 0 && window.mapController('kazan') != 'bolsheviks') {
     Q.gold_kazan_lost = 1;
 }
 
+// REPRESSION
+if (newWeek) {
+    var chekaReach = 0.25;
+    if (Q.cheka_founded == 1) {
+        chekaReach = 0.25 + 0.75 * Math.min(1, (Q.cheka || 0) / 10) * Math.min(1, (Q.cheka_strength || 0) / 20) *
+            (0.5 + 0.5 * Math.max(0, Math.min(1, Q.cheka_loyalty || 0)));
+    }
+    var measures = [
+        { on: Q.revolutionary_tribunals, crime: 0.3, unrest: 0.1, k: 0.05, rightist: 0.05, instability: 0.03, democraticity: 0.03 },
+        { on: Q.death_penalty, crime: 0.3, unrest: 0.05, k: 0.05, rightist: 0.1, instability: 0.04, democraticity: 0.05 },
+        { on: Q.on_sight, crime: 0.5, unrest: 0.1, k: 0.1, rightist: 0.15, instability: 0.08, democraticity: 0.08 },
+        { on: Q.concentration_camps, crime: 0.8, unrest: 0.2, k: 0.2, rightist: 0.25, instability: 0.12, democraticity: 0.12 },
+        { on: Q.hostages, crime: 0.1, unrest: 0, k: 0.1, rightist: 0.2, instability: 0.06, democraticity: 0.08 }
+    ];
+    measures.forEach(function(m) {
+        if (m.on != 1) return;
+        Q.crime = Math.max(0, Q.crime - m.crime * chekaReach);
+        Q.workers_unrest -= m.unrest * chekaReach; Q.peasants_unrest -= m.unrest * chekaReach; Q.underclass_unrest -= m.unrest * chekaReach;
+        Q.k_strength = Math.max(0, Q.k_strength - m.k * chekaReach);
+        Q.rightist_strength = Math.max(0, Q.rightist_strength - m.rightist * chekaReach);
+        Q.instability += m.instability * chekaReach;
+        Q.democraticity -= m.democraticity * chekaReach;
+    });
+    if (Q.concentration_camps == 1) Q.prisoners += 0.005 * chekaReach;
+
+    // PRISONS
+    Q.prisoners = Math.max(0, (Q.prisoners || 0) * 0.985);
+    var overcrowding = Q.prison_capacity > 0 ? Math.max(0, Q.prisoners / Q.prison_capacity - 1) : 0;
+    if (overcrowding > 0) {
+        Q.crime += 0.3 * Math.min(2, overcrowding);
+        Q.democraticity -= 0.1 * Math.min(2, overcrowding);
+        Q.detention_conditions = Math.max(0, (Q.detention_conditions || 0) - 0.01 * Math.min(2, overcrowding));
+    }
+}
+
 // GERMAN ARMY DECLINE
 if (newWeek && Q.german_revolution != 1) {
     var gerDiscipline = window.mapGetStat('germany', 'discipline');
