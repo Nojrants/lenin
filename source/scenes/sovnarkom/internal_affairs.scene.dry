@@ -13,9 +13,6 @@ on-arrival: {!
     Q.ia_cheka_loyalty = Math.round(100 * (Q.cheka_loyalty || 0));
     Q.ia_prisoners = Math.round(pop * (Q.prisoners || 0) / 100);
     Q.ia_prison_capacity = Math.round(pop * (Q.prison_capacity || 0) / 100);
-    Q.ia_repression = (Q.revolutionary_tribunals == 1 ? 1 : 0) + (Q.death_penalty == 1 ? 1 : 0) + (Q.on_sight == 1 ? 1 : 0) +
-        (Q.concentration_camps == 1 ? 1 : 0) + (Q.hostages == 1 ? 1 : 0) + (Q.bourgeois_labor == 1 ? 1 : 0);
-    Q.ia_repression = ["None", "Limited", "Moderate", "Severe", "Severe", "Terror", "Terror"][Q.ia_repression];
 !}
 
 = Internal Affairs
@@ -31,6 +28,7 @@ on-arrival: {!
     <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Strength</b><span style="float:right;">[?if city_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if city_militia_strength >= 10 and city_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if city_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</span></div>
     <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Loyalty</b><span style="float:right;">[?if city_militia_b_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if city_militia_b_loyalty >= 33 and city_militia_b_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if city_militia_b_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</span></div>
     <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Militancy</b><span style="float:right;">[+ city_militia_militancy : militancy +]</span></div>
+    <div style="border-top:3px solid #666; margin:4px 0 3px 0;"></div>
     <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Workers' Militias</b><span style="float:right;">[+ ia_workers_militia +] thousand</span></div>
     <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Strength</b><span style="float:right;">[?if workers_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if workers_militia_strength >= 10 and workers_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if workers_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</span></div>
     <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Loyalty</b><span style="float:right;">[?if workers_militia_b_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if workers_militia_b_loyalty >= 33 and workers_militia_b_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if workers_militia_b_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</span></div>
@@ -41,16 +39,20 @@ on-arrival: {!
 <td style="width:50%; vertical-align:top; padding:0 5px 5px 5px;">
   <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
     <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
-      Security
+      Secret Police
     </div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Cheka</b><span style="float:right;">[?if cheka_founded = 1 : [+ ia_cheka +] thousand?][?if cheka_founded != 1 : Not founded?]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Strength</b><span style="float:right;">[?if cheka_founded = 1 : [?if cheka_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if cheka_strength >= 10 and cheka_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if cheka_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]?][?if cheka_founded != 1 : –?]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Loyalty</b><span style="float:right;">[?if cheka_founded = 1 : [?if ia_cheka_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if ia_cheka_loyalty >= 33 and ia_cheka_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if ia_cheka_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]?][?if cheka_founded != 1 : –?]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Crime</b><span style="float:right;">[+ crime : war_weariness +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Prisoners</b><span style="float:right;">[+ ia_prisoners +] thousand</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Prison Capacity</b><span style="float:right;">[+ ia_prison_capacity +] thousand</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Detention Conditions</b><span style="float:right;">[?if detention_conditions < 0.33 : <span style="color: var(--level7-color);">Poor</span>?][?if detention_conditions >= 0.33 and detention_conditions < 0.66 : <span style="color: var(--level4-color);">Adequate</span>?][?if detention_conditions >= 0.66 : <span style="color: var(--level1-color);">Good</span>?]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Repression</b><span style="float:right;">[+ ia_repression +]</span></div>
+[?if cheka_founded != 1 : <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Status</b><span style="float:right;">Not founded</span></div>?]
+[?if cheka_founded = 1 : <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Cheka</b><span style="float:right;">[+ ia_cheka +] thousand</span></div><div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Strength</b><span style="float:right;">[?if cheka_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if cheka_strength >= 10 and cheka_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if cheka_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</span></div><div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Loyalty</b><span style="float:right;">[?if ia_cheka_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if ia_cheka_loyalty >= 33 and ia_cheka_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if ia_cheka_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</span></div><div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Militancy</b><span style="float:right;">[+ cheka_militancy : militancy +]</span></div>?]
+    <div style="height:4px;"></div>
+  </div>
+  <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
+    <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
+      Prison System
+    </div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Crime</b><span style="float:right;">[+ crime : war_weariness +]</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Prisoners</b><span style="float:right;">[+ ia_prisoners +] thousand</span></div>
+    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Capacity</b><span style="float:right;">[+ ia_prison_capacity +] thousand</span></div>
+    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Detention Conditions</b><span style="float:right;">[?if detention_conditions < 0.33 : <span style="color: var(--level7-color);">Poor</span>?][?if detention_conditions >= 0.33 and detention_conditions < 0.66 : <span style="color: var(--level4-color);">Adequate</span>?][?if detention_conditions >= 0.66 : <span style="color: var(--level1-color);">Good</span>?]</span></div>
     <div style="height:4px;"></div>
   </div>
 </td>
@@ -74,7 +76,7 @@ title: Cancel action
 go-to: internal_affairs
 
 @internal_null
-title: ------------------------------------------------------------------------
+title: -------------------------------------------------------------------------------------------------
 go-to: internal_affairs
 
 @administration
@@ -302,7 +304,7 @@ on-arrival: {!
 
 @militia_pay
 title: Implement a regular wage and standard uniform for the city militias. 
-subtitle: -1 resources, +0.25 expenditure – A professional force answerable to the state.
+subtitle: -1 resources – A professional force answerable to the state.
 tags: militia_policy
 view-if: militia_paid = 0
 choose-if: resources >= 1
@@ -335,7 +337,7 @@ We have deployed the city militias to combat crime in the capital and other majo
 
 @incorporate_red_guards
 title: Incorporate the Red Guards into the state militia.
-subtitle: This will grant us greater control over security forces, though not all will appreciate this. 
+subtitle: This will grant us greater control over security forces, though not all will appreciate the consolidation of power. 
 tags: militia_policy
 view-if: red_guards_incorporated = 0 and workers_militia_strength >= 5
 on-arrival: {!
@@ -355,9 +357,7 @@ The factory Red Guard detachments are invited to enroll formally in the militias
 title: Order the dissolution of the independent workers' militias.
 subtitle: Their arms will be handed over to the state militia.
 tags: militia_policy
-view-if: workers_militias_dissolved = 0 and workers_militia_strength >= 5
-choose-if: red_guards_incorporated = 1
-unavailable-subtitle: We should first offer the Red Guards a place in the state militia.
+view-if: workers_militias_dissolved = 0 and workers_militia_strength >= 5 and red_guards_incorporated = 1
 on-arrival: {!
     Q.workers_militias_dissolved = 1;
     var lost = Q.workers_militia_strength * 0.6;
@@ -411,9 +411,9 @@ All citizens are ordered to register their weapons with the local soviet within 
 title: Confiscate unregistered weapons from the population.
 subtitle: Conduct searches for deserters' rifles and other firearms. 
 tags: militia_policy
-view-if: firearms_confiscated = 0
-choose-if: firearms_registered = 1 and city_militia_strength >= 10
-unavailable-subtitle: [?if firearms_registered = 0 : We must first require that firearms be registered. ?][?if firearms_registered = 1 : We lack the manpower to implement this. ?]
+view-if: firearms_confiscated = 0 and firearms_registered = 1
+choose-if: city_militia_strength >= 10
+unavailable-subtitle: We lack the manpower to implement this.
 on-arrival: {!
     Q.firearms_confiscated = 1;
     Q.crime -= 6 * Q.efficacy_internal;
@@ -489,7 +489,7 @@ subtitle: Abolished by the Second Congress of Soviets – but the enemies of the
 tags: anti_counterrevolution
 view-if: death_penalty = 0
 choose-if: revolutionary_tribunals = 1 and instability >= 50
-unavailable-subtitle: [?if revolutionary_tribunals = 0 : There are no courts empowered to pass such sentences. ?][?if revolutionary_tribunals = 1 and instability < 50 : The circumstances aren't deemed to be dire enough. ?]
+unavailable-subtitle: [?if revolutionary_tribunals = 0 : We lack tribunals to implement such sentences. ?][?if revolutionary_tribunals = 1 and instability < 50 : The circumstances aren't deemed to be dire enough. ?]
 on-arrival: {!
     Q.death_penalty = 1;
     Q.crime -= 3; Q.democraticity -= 2; Q.instability += 1;
@@ -502,9 +502,9 @@ The revolutionary tribunals are empowered to pass death sentences.
 @on_sight
 title: Declare execution without trial for the worst acts of counterrevolution.
 tags: anti_counterrevolution
-view-if: on_sight = 0
-choose-if: cheka >= 1 and death_penalty = 1 and instability >= 60
-unavailable-subtitle: [?if cheka < 1 : We lack the manpower to implement this. ?][?if cheka >= 1 and death_penalty = 0 : The death penalty must first be reinstated. ?][?if instability < 60 : The circumstances aren't deemed to be dire enough. ?]
+view-if: on_sight = 0 and death_penalty = 1
+choose-if: cheka >= 1 and instability >= 60
+unavailable-subtitle: [?if cheka < 1 : We lack the manpower to implement this. ?][?if instability < 60 : The circumstances aren't deemed to be dire enough. ?]
 on-arrival: {!
     Q.on_sight = 1;
     Q.crime -= 5; Q.democraticity -= 3; Q.instability += 3;
@@ -602,8 +602,9 @@ The Orthodox Church is stripped of its legal status and property, prompting the 
 @arrest_clergy
 title: Arrest clergy who preach against soviet power. 
 tags: anti_counterrevolution
-choose-if: church_property_seized = 1 and (cheka >= 3 or city_militia_strength >= 15)
-unavailable-subtitle: [?if church_property_seized = 0 : The Church still enjoys its legal privileges. ?][?if church_property_seized = 1 : We lack the manpower to implement this. ?]
+view-if: church_property_seized = 1
+choose-if: cheka >= 3 or city_militia_strength >= 15
+unavailable-subtitle: We lack the manpower to implement this.
 on-arrival: {!
     Q.clergy_strength -= 5; Q.clergy_unrest += 15;
     Q.clergy -= 0.02; Q.prisoners += 0.02;
@@ -615,9 +616,7 @@ on-arrival: {!
 title: Introduce compulsory labour service for the bourgeoisie.
 subtitle: Those who do not work, neither shall they eat.
 tags: anti_counterrevolution
-view-if: bourgeois_labor = 0
-choose-if: revolutionary_tribunals = 1
-unavailable-subtitle: There are no courts to enforce this.
+view-if: bourgeois_labor = 0 and revolutionary_tribunals = 1
 on-arrival: {!
     Q.bourgeois_labor = 1;
     Q.elites_unrest += 10; Q.middle_unrest += 8; Q.elites_strength -= 5;
