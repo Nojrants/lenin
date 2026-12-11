@@ -3,16 +3,17 @@ new-page: true
 max-visits: 1
 on-arrival: {!
   Q.german_negotiations = 2;
+  Q.leftcoms_named = 1;
   Q.seat_total = 63; 
-  if (month = 11) { 
+  if (Q.month == 11) { 
     Q.leftcom_strength += 35;
     Q.leninist_strength -= 15;
   }
-  if (month = 12) {
+  if (Q.month == 12) {
     Q.leftcom_strength += 25;
     Q.leninist_strength -= 10; 
   }
-  if (month = 1) {
+  if (Q.month == 1) {
     Q.leftcom_strength += 15;
     Q.leninist_strength -= 5; 
   }
@@ -126,6 +127,7 @@ on-arrival: {!
   Q.leftcom_strength += 20; Q.leninist_strength -= 10; Q.moderate_strength -= 10;
   Q.leftcom_dissent -= 20; Q.leninist_dissent += 15; Q.moderate_dissent += 15;
   Q.peace_position = 1; Q.german_waiting_timer = 7; 
+  Q.leftcom_status = "ruling";
 !}
 
 The Leftcoms assures us this is the right course of action, though Lenin and others are bitterly annoyed. Our contingent heads to Brest-Litovsk with these instructions in mind. 
@@ -139,6 +141,7 @@ on-arrival: {!
   Q.leftcom_strength += 5; 
   Q.leftcom_dissent -= 5; Q.leninist_dissent += 5; Q.moderate_dissent += 5;
   Q.peace_position = 2; Q.german_waiting_timer = 7; 
+  Q.leftcom_status = "opposition"; Q.moderate_status = "ruling";
 !}
 
 Though still bitterly opposed to anything less than peace, Lenin begrudgedly accepts Trotsky's compromise strategy. Our contingent heads to Brest-Litovsk with these instructions in mind. 
@@ -153,6 +156,7 @@ on-arrival: {!
   Q.leftcom_strength -= 5; Q.leninist_strength += 5; Q.moderate_strength += 5;
   Q.leftcom_dissent += 25; Q.leninist_dissent -= 5; Q.moderate_dissent -= 5;
   Q.peace_position = 3; Q.german_waiting_timer = 7; 
+  Q.leftcom_status = "opposition"; Q.moderate_status = "ruling";
 !}
 
-Lenin assures the Central Committee that peace is the only available option, though the Leftcoms are enraged by the decision. Our contingent heads to Brest-Litovsk with these instructions in mind. 
+Lenin assures the Central Committee that peace is the only available option, though the Leftcoms are enraged by the decision. Our contingent heads to Brest-Litovsk with these instructions in mind.
