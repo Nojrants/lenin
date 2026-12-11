@@ -340,6 +340,12 @@ blockquote + blockquote.attribution {
   line-height: 1.3em;
   padding: 0.3em 0.3em 0.2em 0.3em;
 }
+#qualities blockquote {
+  margin: 0.6em 1em;
+}
+#qualities blockquote blockquote {
+  margin: 1em 1em;
+}
 #qualities p {
   text-indent: 0;
 }
