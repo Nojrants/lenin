@@ -1,0 +1,6 @@
+
+(..10) <span style="color: var(--level7-color);">Very weak</span>
+(10..25) <span style="color: var(--level6-color);">Weak</span>
+(25..45) <span style="color: var(--level4-color);">Moderate</span>
+(45..70) <span style="color: var(--level2-color);">Strong</span>
+(70..) <span style="color: var(--level1-color);">Very strong</span>
