@@ -471,7 +471,7 @@ go-to: counterrevolutionary_measures_menu
 title: Establish revolutionary tribunals.
 tags: anti_counterrevolution
 view-if: revolutionary_tribunals = 0
-choose-if: and city_militias >= 1 and instability >= 40
+choose-if: city_militias >= 1 and instability >= 40
 unavailable-subtitle: [?if city_militias < 1 : We lack the manpower to implement this. ?][?if instability < 40 : The circumstances aren't deemed to be dire enough. ?]
 on-arrival: {!
     Q.revolutionary_tribunals = 1;
