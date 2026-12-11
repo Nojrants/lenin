@@ -2,7 +2,10 @@ title: Post Event
 new-page: true
 on-arrival: {!
 var newWeek = (Q.week_actions >= 1 && Q.current_player >= Q.n_players);
-if (newWeek) { Q.last_monthly_inflation = Q.monthly_inflation; Q.last_unemployed = Q.unemployed; Q.last_hunger = Q.hunger; }
+if (newWeek) {
+    Q.urban_supply_ratio = Q.food_demand_urban ? Q.food_supply_urban / Q.food_demand_urban : 0;
+    ["monthly_inflation", "unemployed", "hunger", "gdp_index", "industry_gdp", "ag_gdp", "trade_gdp", "government_gdp", "factory_utilization", "civilian_transport", "investor_confidence", "black_market", "food_production", "urban_supply_ratio", "urban_stockpile", "rural_hunger", "soldier_hunger"].forEach(function(k) { Q['last_' + k] = Q[k]; });
+}
 Q.last_advisor_action = 0;
 Q.last_cabinet_action = 0;
 // make sure no stat is below 0.
