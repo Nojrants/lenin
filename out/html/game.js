@@ -4667,8 +4667,12 @@ window.taxCurve = function(rate) {
         while (node && node !== document.body) {
             if (node.nodeType === 1) {
                 if (node.hasAttribute('title') && node.getAttribute('title')) {
-                    node.setAttribute('data-tip', node.getAttribute('title'));
-                    node.removeAttribute('title');
+                    if (node.classList.contains('tooltip-text')) {
+                        node.setAttribute('data-tip', node.getAttribute('title'));
+                    }
+                    if (node.classList.contains('tooltip-text') || node.classList.contains('card')) {
+                        node.removeAttribute('title');
+                    }
                 }
                 if (node.hasAttribute('data-tip')) {
                     return { target: node, html: node.getAttribute('data-tip').replace(/\n/g, '<br>') };
