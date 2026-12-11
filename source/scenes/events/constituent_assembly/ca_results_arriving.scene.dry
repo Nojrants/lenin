@@ -145,6 +145,12 @@ data = data.concat([
   "seats": Q.muslim_socialists_r
 },
 {
+  "id": "muslim_national",
+  "legend": "Muslim National",
+  "name": "Muslim National",
+  "seats": Q.muslim_national_r
+},
+{
   "id": "dashnak",
   "legend": "Dashnak",
   "name": "Dashnak",
@@ -157,22 +163,16 @@ data = data.concat([
   "seats": Q.jewish_national_r
 },
 {
-  "id": "muslim_national",
-  "legend": "Muslim National",
-  "name": "Muslim National",
-  "seats": Q.muslim_national_r
-},
-{
   "id": "k",
   "legend": "Kadet",
   "name": "Kadet",
   "seats": Q.k_r
 },
 {
-  "id": "other",
-  "legend": "Others",
-  "name": "Others",
-  "seats": Q.other_r
+  "id": "cossack",
+  "legend": "Cossack",
+  "name": "Cossack",
+  "seats": Q.cossacks_r
 },
 {
   "id": "rightist",
@@ -181,10 +181,10 @@ data = data.concat([
   "seats": Q.rightist_r
 },
 {
-  "id": "cossack",
-  "legend": "Cossack",
-  "name": "Cossack",
-  "seats": Q.cossacks_r
+  "id": "other",
+  "legend": "Others",
+  "name": "Others",
+  "seats": Q.other_r
 },
 ]);
 if (window && d3) {
@@ -231,11 +231,11 @@ data.forEach(d => {
 
 {!<tr><td><div class="party-box box muslim_socialist"></div>Muslim Socialists</td><td>!}[+ muslim_socialists_r_dec +]%{!</td></tr>!}
 
+{!<tr><td><div class="party-box box muslim_national"></div>Muslim national parties</td><td>!}[+ muslim_national_r_dec +]%{!</td></tr>!}
+
 {!<tr><td><div class="party-box box dashnak"></div>Dashnaks</td><td>!}[+ dashnak_r_dec +]%{!</td></tr>!}
 
 {!<tr><td><div class="party-box box jewish_national"></div>Jewish National List</td><td>!}[+ jewish_national_r_dec +]%{!</td></tr>!}
-
-{!<tr><td><div class="party-box box muslim_national"></div>Muslim national parties</td><td>!}[+ muslim_national_r_dec +]%{!</td></tr>!}
 
 {!<tr><td><div class="party-box box k"></div>Kadets</td><td>!}[+ k_r_dec +]%{!</td></tr>!}
 
