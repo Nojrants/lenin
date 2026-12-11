@@ -65,11 +65,11 @@ Q.leaders.Avilov = { auctoritas: 2.5, administration: 3.5, idealogism: 2.5, mili
 Q.leaders.Bazarov = { auctoritas: 2.5, administration: 3.5, idealogism: 3, military: 1.5, economic: 4, partyorg: 2.5, diplomacy: 2.5, culture: 2.5, legalism: 2.5, nationalities: 1.5, sex: "male", ethnicity: "Russian", special: "no" };
 
 // SRs
-Q.leaders.Natanson = { auctoritas: 3.5, administration: 4, idealogism: 3, military: 1.5, economic: 3, partyorg: 4, diplomacy: 3, culture: 1.5, legalism: 2, nationalities: 1.5, sex: "male", ethnicity: "Jewish", special: "no" };
 Q.leaders.Malitsky = { auctoritas: 3, administration: 3, idealogism: 2, military: 2.5, economic: 3.5, partyorg: 2, diplomacy: 3, culture: 1.5, legalism: 2, nationalities: 1.5, sex: "male", ethnicity: "Russian", special: "no" };
 Q.leaders.Maslov = { auctoritas: 2, administration: 3, idealogism: 1.5, military: 2, economic: 4, partyorg: 2, diplomacy: 2, culture: 2.5, legalism: 4, nationalities: 2.5, sex: "male", ethnicity: "Russian", special: "no" };
 
 // Left-SRs
+Q.leaders.Natanson = { auctoritas: 3.5, administration: 4, idealogism: 3, military: 1.5, economic: 3, partyorg: 4, diplomacy: 3, culture: 1.5, legalism: 2, nationalities: 1.5, sex: "male", ethnicity: "Jewish", special: "no" };
 Q.leaders.Spiridonova = { auctoritas: 4, administration: 3, idealogism: 4, military: 2.5, economic: 2.5, partyorg: 4, diplomacy: 3, culture: 2, legalism: 3, nationalities: 1.5, sex: "female", ethnicity: "Russian", special: "no" };
 Q.leaders.Kamkov = { auctoritas: 3.5, administration: 3, idealogism: 3, military: 1.5, economic: 2, partyorg: 3.5, diplomacy: 2.5, culture: 1.5, legalism: 3, nationalities: 1.5, sex: "male", ethnicity: "Russian", special: "no" };
 Q.leaders.Malkin = { auctoritas: 2, administration: 2.5, idealogism: 3, military: 2, economic: 2.5, partyorg: 3, diplomacy: 2, culture: 1.5, legalism: 2, nationalities: 1.5, sex: "male", ethnicity: "Russian", special: "no" };
@@ -404,6 +404,15 @@ if (
     window.unlockAchievement('elders_zion');
 }
 
+// SWORD AND SHIELD
+if (!Q.game_achievement_sword_and_shield &&
+    Q.cheka >= 10 && Q.cheka_strength >= 20 && Q.cheka_militancy >= 1 && Q.cheka_loyalty >= 0.75 &&
+    Q.imperial_police == 1 && Q.revolutionary_tribunals == 1 && Q.on_sight == 1 && Q.death_penalty == 1 &&
+    Q.concentration_camps == 1 && Q.orphanages == 1) {
+    this.achieve('sword_and_shield');
+    window.unlockAchievement('sword_and_shield');
+}
+
 
 
 // FACTION POSITIONS
@@ -556,15 +565,6 @@ Q.resources = Math.round(Q.resources * 10) /10;
 // industrial production ////////////////////////////////////////
 // INDUSTRY SECTION
 if (newWeek) { window.industryWeek(Q); }
-
-// SWORD AND SHIELD
-if (!Q.game_achievement_sword_and_shield &&
-    Q.cheka >= 10 && Q.cheka_strength >= 20 && Q.cheka_militancy >= 1 && Q.cheka_loyalty >= 0.75 &&
-    Q.imperial_police == 1 && Q.revolutionary_tribunals == 1 && Q.on_sight == 1 && Q.death_penalty == 1 &&
-    Q.concentration_camps == 1 && Q.orphanages == 1) {
-    this.achieve('sword_and_shield');
-    window.unlockAchievement('sword_and_shield');
-}
 
 // GOLD RESERVE
 Q.germans_hold_estonia_pskov = (window.mapController('estonia') == 'germany' && window.mapController('pskov') == 'germany') ? 1 : 0;
