@@ -4191,7 +4191,7 @@ Object.keys(
         '<div style="font-weight: bold;">' +
         achievement.name +
         '</div>' +
-        '<div style="font-size: 90%; color: #444; padding-left: 0.9em; text-indent: -0.9em;">- ' +
+        '<div style="font-size: 90%; line-height: 1.15; color: #444; padding-left: 0.9em; text-indent: -0.9em;">- ' +
         achievement.description +
         '</div>' +
         '</div>' +
