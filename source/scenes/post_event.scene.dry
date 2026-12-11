@@ -557,6 +557,15 @@ Q.resources = Math.round(Q.resources * 10) /10;
 // INDUSTRY SECTION
 if (newWeek) { window.industryWeek(Q); }
 
+// SWORD AND SHIELD
+if (!Q.game_achievement_sword_and_shield &&
+    Q.cheka >= 10 && Q.cheka_strength >= 20 && Q.cheka_militancy >= 1 && Q.cheka_loyalty >= 0.75 &&
+    Q.imperial_police == 1 && Q.revolutionary_tribunals == 1 && Q.on_sight == 1 && Q.death_penalty == 1 &&
+    Q.concentration_camps == 1 && Q.orphanages == 1) {
+    this.achieve('sword_and_shield');
+    window.unlockAchievement('sword_and_shield');
+}
+
 // GOLD RESERVE
 Q.germans_hold_estonia_pskov = (window.mapController('estonia') == 'germany' && window.mapController('pskov') == 'germany') ? 1 : 0;
 if (Q.gold_kazan > 0 && window.mapController('kazan') != 'bolsheviks') {
