@@ -6,99 +6,76 @@ card-image: img/cheka1.PNG
 tags: sovnarkom, government
 on-arrival: {!
     Q.internal_security_timer = 2; Q.week_actions = Math.max(1, Q.week_actions);
-    Q.police_size = (Q.state_militia_active == 1 ? Q.state_militia_size : 0) + (Q.city_militia_active == 1 ? Q.city_militia_size : 0);
-    Q.police_strength = (Q.state_militia_active == 1 ? Q.state_militia_strength : 0) + (Q.city_militia_active == 1 ? Q.city_militia_strength : 0);
+    Q.police_size = (Q.state_militia_active == 1 ? Q.state_militia : 0) + (Q.city_militia_active == 1 ? Q.city_militia : 0);
+    Q.police_power = window.militiaPower(Q, 'state_militia') + window.militiaPower(Q, 'city_militia');
+    Q.ia_can_crush = Q.police_power + 2 * window.militiaPower(Q, 'cheka') >= window.militiaPower(Q, 'workers_militia') ? 1 : 0;
     var shade = 0;
     window.militiaUnits.forEach(function(u) {
-        var size = Q[u + '_militia_size'] || 0;
-        var f = Q[u + '_militia_funding'] || 0;
-        Q['ia_' + u + '_size'] = Math.round(size * 1000).toLocaleString('en-US');
+        var f = Q[u + '_funding'] || 0;
+        Q['ia_' + u + '_size'] = Math.round((Q[u] || 0) * 1000).toLocaleString('en-US');
         Q['ia_' + u + '_fmin'] = f <= window.militiaMinFunding(Q, u) + 0.001 ? 1 : 0;
         Q['ia_' + u + '_fmax'] = f >= window.militiaMaxFunding(Q, u) - 0.001 ? 1 : 0;
-        if (Q[u + '_militia_active'] == 1) {
+        if (window.militiaActive(Q, u)) {
             Q['ia_' + u + '_bg'] = shade % 2 ? 'rgba(215,205,180,0.12)' : 'transparent';
             shade += 1;
         }
     });
-    Q.ia_cheka = Math.round(Q.cheka || 0);
     Q.ia_cheka_loyalty = Math.round(100 * (Q.cheka_loyalty || 0));
-    var fmt = function(v) { return v <= 0 ? "–" : (v < 1 ? "<1" : String(Math.round(v))); };
+    var fmt = function(v) { return v < 0.05 ? "–" : (v < 10 ? v.toFixed(1) : String(Math.round(v))); };
     var alloc = window.prisonAllocate(Q);
-    var cap = 0;
+    var colTotal = {}, capTotal = 0;
+    window.prisonCategories.forEach(function(c) { colTotal[c] = 0; });
     Object.keys(alloc.cap).forEach(function(k) {
-        cap += alloc.cap[k];
-        Q['ia_fac_' + k] = alloc.cap[k] <= 0 && alloc.occ[k].total <= 0 ? "–" : fmt(alloc.occ[k].total) + " / " + fmt(alloc.cap[k]);
+        capTotal += alloc.cap[k];
+        Q['ia_cap_' + k] = fmt(alloc.cap[k]);
+        window.prisonCategories.forEach(function(c) {
+            Q['ia_' + k + '_' + c] = fmt(alloc.occ[k][c]);
+            colTotal[c] += alloc.occ[k][c];
+        });
     });
-    Q.prison_capacity = cap;
     Q.prisoners = 0;
-    window.prisonCategories.forEach(function(c) {
-        Q.prisoners += Q['prisoners_' + c] || 0;
-        Q['ia_pr_' + c] = fmt(Q['prisoners_' + c] || 0);
-    });
-    Q.ia_prisoners = fmt(Q.prisoners);
-    Q.ia_prison_capacity = fmt(cap);
-    Q.ia_occupancy = cap > 0 ? Math.round(100 * Q.prisoners / cap) : 0;
-    Q.ia_arrests = (Q.weekly_arrests || 0) < 0.1 ? "<0.1" : (Math.round(10 * Q.weekly_arrests) / 10).toFixed(1);
+    window.prisonCategories.forEach(function(c) { Q['ia_total_' + c] = fmt(colTotal[c]); Q.prisoners += colTotal[c]; });
+    Q.prison_capacity = capTotal;
+    Q.ia_cap_total = fmt(capTotal);
 !}
 
 = Internal Affairs
 
-  <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
-    <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
-      Militias &amp; Armed Groups
-    </div>
-    <table style="width:100%; border-collapse:collapse;">
-    <tr style="border-bottom:1px solid #ccc;"><th style="padding:3px 8px; text-align:left;">Unit</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Size</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Strength</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Loyalty</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Militancy</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Supply</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Funding</th></tr>
-[?if state_militia_active = 1 : <tr style="background:[+ ia_state_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>State Militia</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_state_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if state_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if state_militia_strength >= 10 and state_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if state_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if state_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if state_militia_loyalty >= 33 and state_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if state_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ state_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if state_militia_supply < 33 : <span style="color: var(--level7-color);">Poor</span>?][?if state_militia_supply >= 33 and state_militia_supply < 66 : <span style="color: var(--level4-color);">Adequate</span>?][?if state_militia_supply >= 66 : <span style="color: var(--level1-color);">Good</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_state_fmin = 1 : disabled ?] onclick="window.militiaFundStep('state', -0.1);">&minus;</button> <span class="rate_value">[+ state_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_state_fmax = 1 : disabled ?] onclick="window.militiaFundStep('state', 0.1);">+</button></td></tr>?]
-[?if city_militia_active = 1 : <tr style="background:[+ ia_city_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>City Militia</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_city_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if city_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if city_militia_strength >= 10 and city_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if city_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if city_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if city_militia_loyalty >= 33 and city_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if city_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ city_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if city_militia_supply < 33 : <span style="color: var(--level7-color);">Poor</span>?][?if city_militia_supply >= 33 and city_militia_supply < 66 : <span style="color: var(--level4-color);">Adequate</span>?][?if city_militia_supply >= 66 : <span style="color: var(--level1-color);">Good</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_city_fmin = 1 : disabled ?] onclick="window.militiaFundStep('city', -0.1);">&minus;</button> <span class="rate_value">[+ city_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_city_fmax = 1 : disabled ?] onclick="window.militiaFundStep('city', 0.1);">+</button></td></tr>?]
-[?if workers_militia_active = 1 : <tr style="background:[+ ia_workers_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Workers' Militias</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workers_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if workers_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if workers_militia_strength >= 10 and workers_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if workers_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if workers_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if workers_militia_loyalty >= 33 and workers_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if workers_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ workers_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if workers_militia_supply < 33 : <span style="color: var(--level7-color);">Poor</span>?][?if workers_militia_supply >= 33 and workers_militia_supply < 66 : <span style="color: var(--level4-color);">Adequate</span>?][?if workers_militia_supply >= 66 : <span style="color: var(--level1-color);">Good</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_workers_fmin = 1 : disabled ?] onclick="window.militiaFundStep('workers', -0.1);">&minus;</button> <span class="rate_value">[+ workers_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_workers_fmax = 1 : disabled ?] onclick="window.militiaFundStep('workers', 0.1);">+</button></td></tr>?]
-[?if railway_militia_active = 1 : <tr style="background:[+ ia_railway_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Railway Guard</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_railway_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if railway_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if railway_militia_strength >= 10 and railway_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if railway_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if railway_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if railway_militia_loyalty >= 33 and railway_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if railway_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ railway_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if railway_militia_supply < 33 : <span style="color: var(--level7-color);">Poor</span>?][?if railway_militia_supply >= 33 and railway_militia_supply < 66 : <span style="color: var(--level4-color);">Adequate</span>?][?if railway_militia_supply >= 66 : <span style="color: var(--level1-color);">Good</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_railway_fmin = 1 : disabled ?] onclick="window.militiaFundStep('railway', -0.1);">&minus;</button> <span class="rate_value">[+ railway_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_railway_fmax = 1 : disabled ?] onclick="window.militiaFundStep('railway', 0.1);">+</button></td></tr>?]
-[?if barrier_militia_active = 1 : <tr style="background:[+ ia_barrier_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Barrier Detachments</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_barrier_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if barrier_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if barrier_militia_strength >= 10 and barrier_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if barrier_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if barrier_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if barrier_militia_loyalty >= 33 and barrier_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if barrier_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ barrier_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if barrier_militia_supply < 33 : <span style="color: var(--level7-color);">Poor</span>?][?if barrier_militia_supply >= 33 and barrier_militia_supply < 66 : <span style="color: var(--level4-color);">Adequate</span>?][?if barrier_militia_supply >= 66 : <span style="color: var(--level1-color);">Good</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_barrier_fmin = 1 : disabled ?] onclick="window.militiaFundStep('barrier', -0.1);">&minus;</button> <span class="rate_value">[+ barrier_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_barrier_fmax = 1 : disabled ?] onclick="window.militiaFundStep('barrier', 0.1);">+</button></td></tr>?]
-[?if kronstadt_militia_active = 1 : <tr style="background:[+ ia_kronstadt_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Kronstadt Sailors</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_kronstadt_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if kronstadt_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if kronstadt_militia_strength >= 10 and kronstadt_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if kronstadt_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if kronstadt_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if kronstadt_militia_loyalty >= 33 and kronstadt_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if kronstadt_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ kronstadt_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if kronstadt_militia_supply < 33 : <span style="color: var(--level7-color);">Poor</span>?][?if kronstadt_militia_supply >= 33 and kronstadt_militia_supply < 66 : <span style="color: var(--level4-color);">Adequate</span>?][?if kronstadt_militia_supply >= 66 : <span style="color: var(--level1-color);">Good</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_kronstadt_fmin = 1 : disabled ?] onclick="window.militiaFundStep('kronstadt', -0.1);">&minus;</button> <span class="rate_value">[+ kronstadt_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_kronstadt_fmax = 1 : disabled ?] onclick="window.militiaFundStep('kronstadt', 0.1);">+</button></td></tr>?]
-[?if latvian_militia_active = 1 : <tr style="background:[+ ia_latvian_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Latvian Riflemen</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_latvian_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if latvian_militia_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if latvian_militia_strength >= 10 and latvian_militia_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if latvian_militia_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if latvian_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if latvian_militia_loyalty >= 33 and latvian_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if latvian_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ latvian_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if latvian_militia_supply < 33 : <span style="color: var(--level7-color);">Poor</span>?][?if latvian_militia_supply >= 33 and latvian_militia_supply < 66 : <span style="color: var(--level4-color);">Adequate</span>?][?if latvian_militia_supply >= 66 : <span style="color: var(--level1-color);">Good</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_latvian_fmin = 1 : disabled ?] onclick="window.militiaFundStep('latvian', -0.1);">&minus;</button> <span class="rate_value">[+ latvian_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_latvian_fmax = 1 : disabled ?] onclick="window.militiaFundStep('latvian', 0.1);">+</button></td></tr>?]
-    </table>
-    <div style="height:4px;"></div>
+<div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
+  <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
+    Militias &amp; Armed Groups
   </div>
+  <table style="width:100%; border-collapse:collapse;">
+  <tr style="border-bottom:1px solid #ccc;"><th style="padding:3px 8px; text-align:left; white-space:nowrap;">Unit</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Size</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Strength</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Loyalty</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Militancy</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Funding</th></tr>
+[?if cheka_founded = 1 : <tr style="background:[+ ia_cheka_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Chekists</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cheka_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if cheka_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if cheka_strength >= 10 and cheka_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if cheka_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if ia_cheka_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if ia_cheka_loyalty >= 33 and ia_cheka_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if ia_cheka_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ cheka_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_cheka_fmin = 1 : disabled ?] onclick="window.militiaFundStep('cheka', -0.1);">&minus;</button> <span class="rate_value">[+ cheka_funding +]</span> <button class="rate_button" title="Raise" [? if ia_cheka_fmax = 1 : disabled ?] onclick="window.militiaFundStep('cheka', 0.1);">+</button></td></tr>?]
+[?if state_militia_active = 1 : <tr style="background:[+ ia_state_militia_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>State Militia</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_state_militia_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if state_militia_strength < 33 : <span style="color: var(--level6-color);">Low</span>?][?if state_militia_strength >= 33 and state_militia_strength < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if state_militia_strength >= 66 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if state_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if state_militia_loyalty >= 33 and state_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if state_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ state_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_state_militia_fmin = 1 : disabled ?] onclick="window.militiaFundStep('state_militia', -0.1);">&minus;</button> <span class="rate_value">[+ state_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_state_militia_fmax = 1 : disabled ?] onclick="window.militiaFundStep('state_militia', 0.1);">+</button></td></tr>?]
+[?if city_militia_active = 1 : <tr style="background:[+ ia_city_militia_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>City Militia</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_city_militia_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if city_militia_strength < 33 : <span style="color: var(--level6-color);">Low</span>?][?if city_militia_strength >= 33 and city_militia_strength < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if city_militia_strength >= 66 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if city_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if city_militia_loyalty >= 33 and city_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if city_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ city_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_city_militia_fmin = 1 : disabled ?] onclick="window.militiaFundStep('city_militia', -0.1);">&minus;</button> <span class="rate_value">[+ city_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_city_militia_fmax = 1 : disabled ?] onclick="window.militiaFundStep('city_militia', 0.1);">+</button></td></tr>?]
+[?if workers_militia_active = 1 : <tr style="background:[+ ia_workers_militia_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Workers' Militias</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workers_militia_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if workers_militia_strength < 33 : <span style="color: var(--level6-color);">Low</span>?][?if workers_militia_strength >= 33 and workers_militia_strength < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if workers_militia_strength >= 66 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if workers_militia_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if workers_militia_loyalty >= 33 and workers_militia_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if workers_militia_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ workers_militia_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_workers_militia_fmin = 1 : disabled ?] onclick="window.militiaFundStep('workers_militia', -0.1);">&minus;</button> <span class="rate_value">[+ workers_militia_funding +]</span> <button class="rate_button" title="Raise" [? if ia_workers_militia_fmax = 1 : disabled ?] onclick="window.militiaFundStep('workers_militia', 0.1);">+</button></td></tr>?]
+[?if railway_guard_active = 1 : <tr style="background:[+ ia_railway_guard_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Railway Guard</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_railway_guard_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if railway_guard_strength < 33 : <span style="color: var(--level6-color);">Low</span>?][?if railway_guard_strength >= 33 and railway_guard_strength < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if railway_guard_strength >= 66 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if railway_guard_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if railway_guard_loyalty >= 33 and railway_guard_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if railway_guard_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ railway_guard_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_railway_guard_fmin = 1 : disabled ?] onclick="window.militiaFundStep('railway_guard', -0.1);">&minus;</button> <span class="rate_value">[+ railway_guard_funding +]</span> <button class="rate_button" title="Raise" [? if ia_railway_guard_fmax = 1 : disabled ?] onclick="window.militiaFundStep('railway_guard', 0.1);">+</button></td></tr>?]
+[?if barrier_detachments_active = 1 : <tr style="background:[+ ia_barrier_detachments_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Barrier Detachments</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_barrier_detachments_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if barrier_detachments_strength < 33 : <span style="color: var(--level6-color);">Low</span>?][?if barrier_detachments_strength >= 33 and barrier_detachments_strength < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if barrier_detachments_strength >= 66 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if barrier_detachments_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if barrier_detachments_loyalty >= 33 and barrier_detachments_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if barrier_detachments_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ barrier_detachments_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_barrier_detachments_fmin = 1 : disabled ?] onclick="window.militiaFundStep('barrier_detachments', -0.1);">&minus;</button> <span class="rate_value">[+ barrier_detachments_funding +]</span> <button class="rate_button" title="Raise" [? if ia_barrier_detachments_fmax = 1 : disabled ?] onclick="window.militiaFundStep('barrier_detachments', 0.1);">+</button></td></tr>?]
+[?if kronstadt_sailors_active = 1 : <tr style="background:[+ ia_kronstadt_sailors_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Kronstadt Sailors</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_kronstadt_sailors_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if kronstadt_sailors_strength < 33 : <span style="color: var(--level6-color);">Low</span>?][?if kronstadt_sailors_strength >= 33 and kronstadt_sailors_strength < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if kronstadt_sailors_strength >= 66 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if kronstadt_sailors_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if kronstadt_sailors_loyalty >= 33 and kronstadt_sailors_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if kronstadt_sailors_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ kronstadt_sailors_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_kronstadt_sailors_fmin = 1 : disabled ?] onclick="window.militiaFundStep('kronstadt_sailors', -0.1);">&minus;</button> <span class="rate_value">[+ kronstadt_sailors_funding +]</span> <button class="rate_button" title="Raise" [? if ia_kronstadt_sailors_fmax = 1 : disabled ?] onclick="window.militiaFundStep('kronstadt_sailors', 0.1);">+</button></td></tr>?]
+[?if latvian_riflemen_active = 1 : <tr style="background:[+ ia_latvian_riflemen_bg +];"><td style="padding:3px 8px; white-space:nowrap;"><b>Latvian Riflemen</b></td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_latvian_riflemen_size +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if latvian_riflemen_strength < 33 : <span style="color: var(--level6-color);">Low</span>?][?if latvian_riflemen_strength >= 33 and latvian_riflemen_strength < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if latvian_riflemen_strength >= 66 : <span style="color: var(--level2-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[?if latvian_riflemen_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if latvian_riflemen_loyalty >= 33 and latvian_riflemen_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if latvian_riflemen_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ latvian_riflemen_militancy : militancy +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;"><button class="rate_button" title="Lower" [? if ia_latvian_riflemen_fmin = 1 : disabled ?] onclick="window.militiaFundStep('latvian_riflemen', -0.1);">&minus;</button> <span class="rate_value">[+ latvian_riflemen_funding +]</span> <button class="rate_button" title="Raise" [? if ia_latvian_riflemen_fmax = 1 : disabled ?] onclick="window.militiaFundStep('latvian_riflemen', 0.1);">+</button></td></tr>?]
+  </table>
+  <div style="height:4px;"></div>
+</div>
 
-<table style="width:100%; table-layout:fixed; border-collapse:collapse;">
-<tr>
-<td style="width:50%; vertical-align:top; padding:0 5px 5px 0;">
-  <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
-    <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
-      Prison System
-    </div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Crime level</b><span style="float:right;">[+ crime : war_weariness +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Arrests per week</b><span style="float:right;">[+ ia_arrests +] thousand</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Detention capacity</b><span style="float:right;">[+ ia_prison_capacity +] thousand</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>Prisoners</b><span style="float:right;">[+ ia_prisoners +] thousand ([+ ia_occupancy +]%)</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Conventional</b><span style="float:right;">[+ ia_pr_criminal +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Economic</b><span style="float:right;">[+ ia_pr_economic +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Political</b><span style="float:right;">[+ ia_pr_political +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Socialists</b><span style="float:right;">[+ ia_pr_socialist +]</span></div>
-[?if prisoners_hostages >= 0.5 : <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Hostages</b><span style="float:right;">[+ ia_pr_hostages +]</span></div>?]
-    <div style="border-top:1px solid #999; margin:4px 0 3px 0;"></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>By facility</b><span style="float:right; font-size:0.9em;">held / places</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Prisons</b><span style="float:right;">[+ ia_fac_prisons +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Workhouses</b><span style="float:right;">[+ ia_fac_workhouses +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Labor colonies</b><span style="float:right;">[+ ia_fac_colonies +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Concentration camps</b><span style="float:right;">[+ ia_fac_conc +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Forced-labor camps</b><span style="float:right;">[+ ia_fac_labor +]</span></div>
-    <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Special-purpose camps</b><span style="float:right;">[+ ia_fac_special +]</span></div>
-    <div style="height:4px;"></div>
+<div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
+  <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
+    Prison System
   </div>
-</td>
-<td style="width:50%; vertical-align:top; padding:0 0 5px 5px;">
-  <div style="border:3px solid #666; border-radius:6px; padding:0; margin-bottom:10px; font-size:0.85em; overflow:hidden;">
-    <div style="background:#e8e8e8; border-bottom:1px solid #ccc; padding:5px 6px; margin-bottom:6px; font-size:1.2em; line-height:1.2; font-weight:bold; text-align:center; white-space:nowrap;">
-      Secret Police
-    </div>
-[?if cheka_founded != 1 : <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Status</b><span style="float:right;">Not founded</span></div>?]
-[?if cheka_founded = 1 : <div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>Cheka</b><span style="float:right;">[+ ia_cheka +] thousand</span></div><div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Strength</b><span style="float:right;">[?if cheka_strength < 10 : <span style="color: var(--level6-color);">Low</span>?][?if cheka_strength >= 10 and cheka_strength < 40 : <span style="color: var(--level4-color);">Medium</span>?][?if cheka_strength >= 40 : <span style="color: var(--level2-color);">High</span>?]</span></div><div style="padding:3px 8px; line-height:1.2; white-space:nowrap;"><b>&nbsp;&nbsp;Loyalty</b><span style="float:right;">[?if ia_cheka_loyalty < 33 : <span style="color: var(--level7-color);">Low</span>?][?if ia_cheka_loyalty >= 33 and ia_cheka_loyalty < 66 : <span style="color: var(--level4-color);">Medium</span>?][?if ia_cheka_loyalty >= 66 : <span style="color: var(--level1-color);">High</span>?]</span></div><div style="padding:3px 8px; line-height:1.2; background:rgba(215,205,180,0.12); white-space:nowrap;"><b>&nbsp;&nbsp;Militancy</b><span style="float:right;">[+ cheka_militancy : militancy +]</span></div>?]
-    <div style="height:4px;"></div>
-  </div>
-</td>
-</tr>
-</table>
+  <table style="width:100%; border-collapse:collapse;">
+  <tr><th style="padding:3px 8px; text-align:left; white-space:nowrap;"></th><th colspan="[?if hostages = 1 : 5?][?if hostages != 1 : 4?]" style="padding:3px 6px; text-align:center; white-space:nowrap; border-bottom:1px solid #ccc;">Prisoners (in thousands)</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;"></th></tr>
+  <tr style="border-bottom:1px solid #ccc;"><th style="padding:3px 8px; text-align:left; white-space:nowrap;">Facilities</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Conventional</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Economic</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Political</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Socialist</th>[?if hostages = 1 : <th style="padding:3px 6px; text-align:center; white-space:nowrap;">Hostages</th>?]<th style="padding:3px 6px; text-align:center; white-space:nowrap;">Capacity</th></tr>
+  <tr style=""><td style="padding:3px 8px 3px 20px; white-space:nowrap;">Prisons</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_prisons +]</td></tr>
+  <tr style="background:rgba(215,205,180,0.12);"><td style="padding:3px 8px 3px 20px; white-space:nowrap;">Workhouses</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_workhouses +]</td></tr>
+  <tr style=""><td style="padding:3px 8px 3px 20px; white-space:nowrap;">Labor colonies</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_colonies +]</td></tr>
+  <tr style="background:rgba(215,205,180,0.12);"><td style="padding:3px 8px 3px 20px; white-space:nowrap;">Concentration camps</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_conc_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_conc_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_conc_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_conc_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_conc_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_conc +]</td></tr>
+  <tr style=""><td style="padding:3px 8px 3px 20px; white-space:nowrap;">Forced-labor camps</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_labor_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_labor_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_labor_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_labor_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_labor_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_labor +]</td></tr>
+  <tr style="background:rgba(215,205,180,0.12);"><td style="padding:3px 8px 3px 20px; white-space:nowrap;">Special-purpose camps</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_special_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_special_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_special_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_special_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_special_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_special +]</td></tr>
+  <tr style="border-top:1px solid #999; font-weight:bold;"><td style="padding:3px 8px; white-space:nowrap;">Total</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_total_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_total_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_total_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_total_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_total_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_total +]</td></tr>
+  </table>
+  <div style="height:4px;"></div>
+</div>
 
 - @administration
 - @internal_recruitment
@@ -197,12 +174,14 @@ tags: internal_general
 view-if: imperial_police = 0
 on-arrival: {!
     Q.imperial_police = 1;
-    Q.city_militia_strength -= 5;
+    Q.city_militia -= 10;
+    Q.city_militia_strength -= 8;
     Q.city_militia_militancy += 0.05;
     Q.workers_unrest -= 5;
     Q.elites_strength -= 2;
     Q.internal_expend = Math.max(0.1, Q.internal_expend - 0.25);
-    Q.city_militia_k_loyalty *= 0.25; Q.city_militia_sr_loyalty *= 0.75; Q.city_militia_m_loyalty *= 0.75; Q.city_militia_loyalty = Math.min(100, Q.city_militia_loyalty + 15);
+    Q.city_militia_loyalty = Math.min(100, Q.city_militia_loyalty + 15);
+    Q.city_militia_loyalty_none += 0.75 * Q.city_militia_loyalty_k; Q.city_militia_loyalty_k *= 0.25;
     Q.internal_corruption = Math.max(0, Q.internal_corruption - 0.15);
 !}
 
@@ -213,14 +192,15 @@ title: Create an extraordinary commission to combat counterrevolutionary activit
 subtitle: -1 resources
 tags: internal_general
 view-if: cheka_founded = 0
-choose-if: resources >= 1 and imperial_police = 1 and police_strength >= 15 and police_size >= 10 and instability >= 60
-unavailable-subtitle: -1 resources – [?if resources < 1 : We lack the resources. ?][?if imperial_police = 0 or police_strength < 15 or police_size < 10 : We lack the necessary administrative capacity and strength. ?][?if instability < 60 : The circumstances aren't deemed to be dire enough. ?]
+choose-if: resources >= 1 and imperial_police = 1 and police_power >= 15 and police_size >= 10 and instability >= 60
+unavailable-subtitle: -1 resources – [?if resources < 1 : We lack the resources. ?][?if imperial_police = 0 or police_power < 15 or police_size < 10 : We lack the necessary administrative capacity and strength. ?][?if instability < 60 : The circumstances aren't deemed to be dire enough. ?]
 on-arrival: {!
     Q.resources -= 1;
     Q.cheka_founded = 1; Q.instability += 1;
     Q.cheka = 5; Q.cheka_strength = 5; Q.cheka_militancy += 0.2; Q.cheka_loyalty = 0.5;
-    Q.internal_expend += 0.25;
-    Q[Q.state_militia_active == 1 ? 'state_militia_strength' : 'city_militia_strength'] -= 5; Q.crime -= 5;
+    Q.cheka_funding = 0.25; Q.internal_expend += 0.25;
+    var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
+    Q[t] = Math.max(0, Q[t] - 2); Q.crime -= 5;
     Q.moderate_dissent += 5; Q.leftcom_dissent -= 10; Q.leninist_dissent -= 5;
     Q.leftcom_strength += 5; Q.leninist_strength += 2;
     Q.intelligentsia_unrest += 5; Q.elites_unrest += 5;
@@ -267,7 +247,7 @@ on-arrival: {!
     Q.cheka += 2;
     Q.cheka_strength += 2 * Q.efficacy_internal;
     Q.cheka_militancy += 0.02 * Q.efficacy_internal;
-    Q.internal_expend += 0.1;
+    window.militiaSetMinFunding(Q, 'cheka');
     Q.cheka_loyalty = Math.max(0, Q.cheka_loyalty - 0.05);
     Q.internal_corruption += Math.max(0.01, 0.05 * (1 - Q.efficacy_internal));
 !}
@@ -281,7 +261,7 @@ on-arrival: {!
     Q.cheka += 6;
     Q.cheka_strength += 2 * Q.efficacy_internal;
     Q.cheka_militancy += 0.02 * Q.efficacy_internal;
-    Q.internal_expend += 0.1;
+    window.militiaSetMinFunding(Q, 'cheka');
     Q.cheka_loyalty = Math.max(0, Q.cheka_loyalty - 0.25);
     Q.lsr_relation += 4;
     Q.internal_corruption += Math.max(0.02, 0.05 * (1.5 - Q.efficacy_internal));
@@ -289,13 +269,13 @@ on-arrival: {!
 
 @strengthen_cheka
 title: Build up the secret police apparatus.
-subtitle: -0.5 resources
+subtitle: -0.25 resources
 tags: internal_recruitment
 view-if: cheka_founded = 1
-choose-if: resources >= 0.5
-unavailable-subtitle: -0.5 resources – We lack the resources.
+choose-if: resources >= 0.25
+unavailable-subtitle: -0.25 resources – We lack the resources.
 on-arrival: {!
-    Q.resources -= 0.5;
+    Q.resources -= 0.25;
     Q.cheka_strength += 8 * Q.efficacy_internal;
     Q.cheka_militancy += 0.05 * Q.efficacy_internal;
     Q.internal_expend += 0.05;
@@ -310,11 +290,8 @@ choose-if: resources >= 0.25
 unavailable-subtitle: -0.25 resources – We lack the resources.
 on-arrival: {!
     Q.resources -= 0.25;
-    var t = Q.state_militia_active == 1 ? 'state' : 'city';
-    Q[t + '_militia_size'] += 4;
-    Q[t + '_militia_strength'] += 2 * Q.efficacy_internal;
-    Q[t + '_militia_militancy'] += 0.02 * Q.efficacy_internal;
-    window.militiaSetMinFunding(Q, t);
+    var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
+    window.militiaRecruit(Q, t, 4, 25 + 20 * Q.efficacy_internal, t == 'state_militia' ? 70 : 50);
     Q.internal_corruption += Math.max(0.01, 0.05 * (1 - Q.efficacy_internal));
 !}
 
@@ -329,9 +306,7 @@ choose-if: resources >= 0.25
 unavailable-subtitle: -0.25 resources – We lack the resources.
 on-arrival: {!
     Q.resources -= 0.25;
-    Q.workers_militia_size += 8;
-    Q.workers_militia_strength += 1;
-    Q.workers_militia_loyalty = Math.min(100, Q.workers_militia_loyalty + 2);
+    window.militiaRecruit(Q, 'workers_militia', 8, 25, 90, { b: 80, lsr: 10, anarchist: 5, maximalist: 5 });
 !}
 
 New detachments are formed in the factories, mostly from young workers loyal to our party.
@@ -340,14 +315,12 @@ New detachments are formed in the factories, mostly from young workers loyal to 
 title: Run a recruitment drive for the railway guard.
 subtitle: -0.25 resources
 tags: internal_recruitment
-view-if: railway_militia_active = 1
+view-if: railway_guard_active = 1
 choose-if: resources >= 0.25
 unavailable-subtitle: -0.25 resources – We lack the resources.
 on-arrival: {!
     Q.resources -= 0.25;
-    Q.railway_militia_size += 5;
-    Q.railway_militia_strength += 2 * Q.efficacy_internal;
-    window.militiaSetMinFunding(Q, 'railway');
+    window.militiaRecruit(Q, 'railway_guard', 5, 25 + 20 * Q.efficacy_internal, 50);
     Q.internal_corruption += Math.max(0.01, 0.04 * (1 - Q.efficacy_internal));
 !}
 
@@ -357,14 +330,12 @@ Railwaymen and discharged soldiers are taken on to guard stations, depots and tr
 title: Run a recruitment drive for the barrier detachments.
 subtitle: -0.25 resources
 tags: internal_recruitment
-view-if: barrier_militia_active = 1
+view-if: barrier_detachments_active = 1
 choose-if: resources >= 0.25
 unavailable-subtitle: -0.25 resources – We lack the resources.
 on-arrival: {!
     Q.resources -= 0.25;
-    Q.barrier_militia_size += 3;
-    Q.barrier_militia_strength += 1.5 * Q.efficacy_internal;
-    window.militiaSetMinFunding(Q, 'barrier');
+    window.militiaRecruit(Q, 'barrier_detachments', 3, 25 + 20 * Q.efficacy_internal, 65);
     Q.internal_corruption += Math.max(0.01, 0.04 * (1 - Q.efficacy_internal));
 !}
 
@@ -372,39 +343,35 @@ Volunteers from the factories are enlisted into the barrier detachments.
 
 @recruit_soldiers_militia
 title: Enlist demobilized soldiers into the militia.
-subtitle: -0.5 resources – Men returning from the front already know how to handle a rifle.
-tags: internal_recruitment, militia_policy
-choose-if: resources >= 0.5
-unavailable-subtitle: -0.5 resources – We lack the resources.
+subtitle: -0.25 resources
+tags: internal_recruitment
+choose-if: resources >= 0.25
+unavailable-subtitle: -0.25 resources – We lack the resources.
 on-arrival: {!
-    var t = Q.state_militia_active == 1 ? 'state' : 'city';
-    Q.resources -= 0.5;
-    Q[t + '_militia_size'] += 8;
-    Q[t + '_militia_strength'] += 3 * Q.efficacy_internal;
-    Q[t + '_militia_militancy'] += 0.03;
-    Q[t + '_militia_loyalty'] = Math.max(0, Q[t + '_militia_loyalty'] - 2);
+    Q.resources -= 0.25;
+    var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
+    var cohort = window.classSympathies(Q, 'soldiers');
+    window.militiaRecruit(Q, t, 8, 50, cohort.b, cohort);
+    Q[t + '_militancy'] += 0.03;
     Q.soldiers_unrest -= 2;
     Q.internal_corruption += Math.max(0.01, 0.05 * (1 - Q.efficacy_internal));
-    window.militiaSetMinFunding(Q, t);
 !}
 
 Former soldiers are taken on as militiamen. They are armed and experienced, though not always disciplined, and not always sober.
 
 @militia_duty
 title: Introduce compulsory militia service for all citizens aged 18 to 50.
-subtitle: Every able-bodied citizen will take turns guarding the streets.
-tags: internal_recruitment, militia_policy
+subtitle: Every able-bodied citizen will have a turn guarding the streets.
+tags: internal_recruitment
 view-if: militia_duty = 0
 on-arrival: {!
-    var t = Q.state_militia_active == 1 ? 'state' : 'city';
+    var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
     Q.militia_duty = 1;
-    Q[t + '_militia_size'] += 25;
-    Q[t + '_militia_strength'] += 2;
-    Q[t + '_militia_militancy'] = Math.max(0, Q[t + '_militia_militancy'] - 0.05);
+    window.militiaRecruit(Q, t, 25, 15, 45);
+    Q[t + '_militancy'] = Math.max(0, Q[t + '_militancy'] - 0.05);
     Q.crime -= 2;
     Q.workers_unrest += 3; Q.middle_unrest += 5; Q.intelligentsia_unrest += 3;
     Q.democraticity -= 0.5;
-    window.militiaSetMinFunding(Q, t);
 !}
 
 Following the example of Kronstadt, local soviets register all able-bodied citizens for duty on a rota. Each of them must stand watch a few times a year, freed from work for the day.
@@ -412,18 +379,15 @@ Following the example of Kronstadt, local soviets register all able-bodied citiz
 @recruit_women_militia
 title: Recruit women into the militia.
 subtitle: -0.25 resources – Fill the vacancies left by men called up to the front.
-tags: internal_recruitment, militia_policy
+tags: internal_recruitment
 view-if: women_militia = 0
 choose-if: resources >= 0.25
 unavailable-subtitle: -0.25 resources – We lack the resources.
 on-arrival: {!
-    var t = Q.state_militia_active == 1 ? 'state' : 'city';
     Q.resources -= 0.25;
+    var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
     Q.women_militia = 1;
-    Q[t + '_militia_size'] += 3;
-    Q[t + '_militia_strength'] += 1;
-    Q[t + '_militia_loyalty'] = Math.min(100, Q[t + '_militia_loyalty'] + 3);
-    window.militiaSetMinFunding(Q, t);
+    window.militiaRecruit(Q, t, 3, 30, 75);
 !}
 
 Women are admitted to the militia, mostly for posts in offices, at railway stations and at markets.
@@ -435,10 +399,10 @@ tags: internal_recruitment, militia_policy
 view-if: detectives_rehired = 0 and investigation_departments = 1
 on-arrival: {!
     Q.detectives_rehired = 1;
-    var t = Q.state_militia_active == 1 ? 'state' : 'city';
-    Q[t + '_militia_strength'] += 4;
+    var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
+    Q[t + '_strength'] = Math.min(100, Q[t + '_strength'] + 4);
     Q.crime -= 6 * Q.efficacy_internal;
-    Q[t + '_militia_loyalty'] = Math.max(0, Q[t + '_militia_loyalty'] - 4);
+    Q[t + '_loyalty'] = Math.max(0, Q[t + '_loyalty'] - 4);
     Q.leftcom_dissent += 3;
     Q.internal_corruption += 0.03;
 !}
@@ -447,12 +411,12 @@ Former detectives who are vouched for by a trade union or a soviet are taken bac
 
 @recruit_prison_guards
 title: Hire guards and warders for the places of detention.
-subtitle: -0.5 resources – Prisoners walk out of our prisons almost at will.
+subtitle: -0.25 resources – Prisoners walk out of our prisons almost at will.
 tags: internal_recruitment, prison_policy
-choose-if: resources >= 0.5
-unavailable-subtitle: -0.5 resources – We lack the resources.
+choose-if: resources >= 0.25
+unavailable-subtitle: -0.25 resources – We lack the resources.
 on-arrival: {!
-    Q.resources -= 0.5;
+    Q.resources -= 0.25;
     Q.prison_guards += 2;
     Q.internal_expend += 0.1;
     Q.internal_corruption += Math.max(0.01, 0.04 * (1 - Q.efficacy_internal));
@@ -474,9 +438,9 @@ tags: militia_policy
 view-if: state_militia_active = 0
 on-arrival: {!
     Q.state_militia_active = 1;
-    Q.state_militia_size = 5; Q.state_militia_strength = 3;
-    Q.state_militia_loyalty = 70; Q.state_militia_militancy = 0.6; Q.state_militia_supply = 30;
-    window.militiaSetMinFunding(Q, 'state');
+    Q.state_militia = 5; Q.state_militia_strength = 30; Q.state_militia_loyalty = 70; Q.state_militia_militancy = 0.6;
+    Q.state_militia_loyalty_b = 70; Q.state_militia_loyalty_lsr = 20; Q.state_militia_loyalty_m = 0; Q.state_militia_loyalty_sr = 0; Q.state_militia_loyalty_k = 0; Q.state_militia_loyalty_anarchist = 5; Q.state_militia_loyalty_maximalist = 0; Q.state_militia_loyalty_none = 5;
+    window.militiaSetMinFunding(Q, 'state_militia');
     Q.workers_unrest -= 1; Q.k_relation -= 2;
 !}
 
@@ -492,11 +456,10 @@ unavailable-subtitle: -0.5 resources – We lack the resources.
 on-arrival: {!
     Q.resources -= 0.5;
     var kept = 0.4 + 0.3 * Q.city_militia_loyalty / 100;
-    Q.state_militia_size += Q.city_militia_size * kept;
-    Q.state_militia_strength += Q.city_militia_strength * kept * 0.8;
+    Q.city_militia_loyalty_none += Q.city_militia_loyalty_k; Q.city_militia_loyalty_k = 0;
+    window.militiaTransfer(Q, 'city_militia', 'state_militia', Q.city_militia * kept, 0.9);
     Q.internal_expend = Math.round(100 * (Q.internal_expend - Q.city_militia_funding)) / 100;
-    Q.city_militia_active = 0; Q.city_militia_size = 0; Q.city_militia_strength = 0; Q.city_militia_funding = 0;
-    window.militiaSetMinFunding(Q, 'state');
+    Q.city_militia_active = 0; Q.city_militia = 0; Q.city_militia_funding = 0;
     Q.crime += 3; Q.middle_unrest += 3;
     Q.k_relation -= 3; Q.right_sr_relation -= 2;
 !}
@@ -507,12 +470,12 @@ The militia inherited from the Provisional Government is formally dissolved, and
 title: Organize an armed guard for the railways.
 subtitle: Stations, depots and freight trains are plundered daily.
 tags: militia_policy
-view-if: railway_militia_active = 0
+view-if: railway_guard_active = 0
 on-arrival: {!
-    Q.railway_militia_active = 1;
-    Q.railway_militia_size = 8; Q.railway_militia_strength = 4;
-    Q.railway_militia_loyalty = 50; Q.railway_militia_militancy = 0.4; Q.railway_militia_supply = 30;
-    window.militiaSetMinFunding(Q, 'railway');
+    Q.railway_guard_active = 1;
+    Q.railway_guard = 8; Q.railway_guard_strength = 35; Q.railway_guard_loyalty = 50; Q.railway_guard_militancy = 0.4;
+    Q.railway_guard_loyalty_b = 30; Q.railway_guard_loyalty_lsr = 15; Q.railway_guard_loyalty_m = 20; Q.railway_guard_loyalty_sr = 25; Q.railway_guard_loyalty_k = 0; Q.railway_guard_loyalty_anarchist = 0; Q.railway_guard_loyalty_maximalist = 0; Q.railway_guard_loyalty_none = 10;
+    window.militiaSetMinFunding(Q, 'railway_guard');
     Q.crime -= 1;
 !}
 
@@ -522,12 +485,12 @@ A railway guard is formed to protect stations, bridges and rolling stock, and to
 title: Form barrier detachments to intercept grain smuggling.
 subtitle: Bagmen are carrying off the grain we need to feed the cities.
 tags: militia_policy
-view-if: barrier_militia_active = 0
+view-if: barrier_detachments_active = 0
 on-arrival: {!
-    Q.barrier_militia_active = 1;
-    Q.barrier_militia_size = 4; Q.barrier_militia_strength = 3;
-    Q.barrier_militia_loyalty = 65; Q.barrier_militia_militancy = 0.6; Q.barrier_militia_supply = 30;
-    window.militiaSetMinFunding(Q, 'barrier');
+    Q.barrier_detachments_active = 1;
+    Q.barrier_detachments = 4; Q.barrier_detachments_strength = 40; Q.barrier_detachments_loyalty = 65; Q.barrier_detachments_militancy = 0.6;
+    Q.barrier_detachments_loyalty_b = 70; Q.barrier_detachments_loyalty_lsr = 20; Q.barrier_detachments_loyalty_m = 0; Q.barrier_detachments_loyalty_sr = 0; Q.barrier_detachments_loyalty_k = 0; Q.barrier_detachments_loyalty_anarchist = 5; Q.barrier_detachments_loyalty_maximalist = 0; Q.barrier_detachments_loyalty_none = 5;
+    window.militiaSetMinFunding(Q, 'barrier_detachments');
     Q.peasants_unrest += 2;
 !}
 
@@ -539,11 +502,11 @@ tags: militia_policy
 choose-if: police_size >= 20
 unavailable-subtitle: The militias are too under-staffed.
 on-arrival: {!
-    ['state', 'city'].forEach(function(u) {
-        if (Q[u + '_militia_active'] != 1) return;
-        Q[u + '_militia_strength'] += 4 * Q.efficacy_internal;
-        Q[u + '_militia_militancy'] += 0.04 * Q.efficacy_internal;
-        Q[u + '_militia_loyalty'] = Math.min(100, Q[u + '_militia_loyalty'] + 6 * Q.efficacy_internal);
+    ['state_militia', 'city_militia'].forEach(function(u) {
+        if (Q[u + '_active'] != 1) return;
+        Q[u + '_strength'] = Math.min(100, Q[u + '_strength'] + 6 * Q.efficacy_internal);
+        Q[u + '_militancy'] += 0.04 * Q.efficacy_internal;
+        Q[u + '_loyalty'] = Math.min(100, Q[u + '_loyalty'] + 6 * Q.efficacy_internal);
     });
     Q.internal_corruption = Math.max(0, Q.internal_corruption - Math.max(0.05, Q.efficacy_internal / 10));
 !}
@@ -558,16 +521,15 @@ unavailable-subtitle: -1 resources – We lack the resources.
 on-arrival: {!
     Q.resources -= 1;
     Q.militia_paid = 1;
-    ['state', 'city'].forEach(function(u) {
-        if (Q[u + '_militia_active'] != 1) return;
-        var standard = Math.ceil(Math.round(10000 * Q[u + '_militia_size'] / 75) / 1000) / 10;
-        if (Q[u + '_militia_funding'] < standard) {
-            Q.internal_expend = Math.round(100 * (Q.internal_expend + standard - Q[u + '_militia_funding'])) / 100;
-            Q[u + '_militia_funding'] = standard;
+    ['state_militia', 'city_militia'].forEach(function(u) {
+        if (Q[u + '_active'] != 1) return;
+        var standard = Math.ceil(Math.round(10000 * Q[u] / 75) / 1000) / 10;
+        if (Q[u + '_funding'] < standard) {
+            Q.internal_expend = Math.round(100 * (Q.internal_expend + standard - Q[u + '_funding'])) / 100;
+            Q[u + '_funding'] = standard;
         }
-        Q[u + '_militia_strength'] += 3;
-        Q[u + '_militia_loyalty'] = Math.min(100, Q[u + '_militia_loyalty'] + 10);
-        Q[u + '_militia_supply'] = Math.min(100, Q[u + '_militia_supply'] + 10);
+        Q[u + '_strength'] = Math.min(100, Q[u + '_strength'] + 8);
+        Q[u + '_loyalty'] = Math.min(100, Q[u + '_loyalty'] + 10);
     });
     Q.city_militia_independent = Math.max(0, Q.city_militia_independent - 10);
     Q.crime -= 3;
@@ -582,13 +544,12 @@ tags: militia_policy
 view-if: militia_purged = 0 and (state_militia_active = 1 or city_militia_active = 1)
 on-arrival: {!
     Q.militia_purged = 1;
-    ['state', 'city'].forEach(function(u) {
-        if (Q[u + '_militia_active'] != 1) return;
-        Q[u + '_militia_size'] *= 0.88;
-        Q[u + '_militia_strength'] *= 0.92;
-        Q[u + '_militia_loyalty'] = Math.min(100, Q[u + '_militia_loyalty'] + 15);
-        Q[u + '_militia_loyalty_none'] += Q[u + '_militia_loyalty_k'];
-        Q[u + '_militia_loyalty_k'] = 0;
+    ['state_militia', 'city_militia'].forEach(function(u) {
+        if (Q[u + '_active'] != 1) return;
+        Q[u] *= 0.88;
+        Q[u + '_loyalty'] = Math.min(100, Q[u + '_loyalty'] + 15);
+        Q[u + '_loyalty_none'] += Q[u + '_loyalty_k'];
+        Q[u + '_loyalty_k'] = 0;
     });
     Q.internal_corruption = Math.max(0, Q.internal_corruption - 0.1);
     Q.crime += 1;
@@ -606,10 +567,8 @@ unavailable-subtitle: -1 resources – We lack the resources.
 on-arrival: {!
     Q.resources -= 1;
     Q.militia_armed = 1;
-    ['state', 'city'].forEach(function(u) {
-        if (Q[u + '_militia_active'] != 1) return;
-        Q[u + '_militia_supply'] = Math.min(100, Q[u + '_militia_supply'] + 20);
-        Q[u + '_militia_strength'] *= 1.1;
+    ['state_militia', 'city_militia'].forEach(function(u) {
+        if (Q[u + '_active'] == 1) Q[u + '_strength'] = Math.min(100, Q[u + '_strength'] + 15);
     });
 !}
 
@@ -627,8 +586,8 @@ on-arrival: {!
     Q.investigation_departments = 1;
     Q.internal_expend += 0.1;
     Q.crime -= 3;
-    var t = Q.state_militia_active == 1 ? 'state' : 'city';
-    Q[t + '_militia_strength'] += 2;
+    var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
+    Q[t + '_strength'] = Math.min(100, Q[t + '_strength'] + 4);
 !}
 
 Criminal investigation departments are set up within the militia, with their own detectives, records and procedures for questioning suspects and handling evidence.
@@ -642,7 +601,7 @@ unavailable-subtitle: [?if militia_paid = 0 : The militias must first receive a 
 on-arrival: {!
     Q.militia_militarized = 1;
     Q.state_militia_militancy += 0.2;
-    Q.state_militia_strength *= 1.2;
+    Q.state_militia_strength = Math.min(100, Q.state_militia_strength + 10);
     Q.state_militia_loyalty = Math.min(100, Q.state_militia_loyalty + 10);
     Q.democraticity -= 1; Q.workers_unrest += 2;
 !}
@@ -653,19 +612,14 @@ The militia is reorganized on military lines, with ranks, military discipline an
 title: Reform Bolshevik-controlled militias in the capital into a "Revolutionary Guard", as a formal outfit on state payroll.
 subtitle: The most reliable Red Guard units will become a permanent part of the state militia.
 tags: militia_policy
-view-if: revolutionary_guard = 0 and state_militia_active = 1 and workers_militia_size >= 10
+view-if: revolutionary_guard = 0 and state_militia_active = 1 and workers_militia >= 10
 on-arrival: {!
     Q.revolutionary_guard = 1;
-    var moved = Math.min(25, Q.workers_militia_size * 0.15);
-    var share = moved / Q.workers_militia_size;
-    Q.state_militia_strength += Q.workers_militia_strength * share * 1.1;
-    Q.workers_militia_strength -= Q.workers_militia_strength * share;
-    Q.workers_militia_size -= moved;
-    Q.state_militia_size += moved;
-    Q.state_militia_loyalty = Math.min(100, Q.state_militia_loyalty + 10);
-    Q.state_militia_supply = Math.min(100, Q.state_militia_supply + 15);
+    var moved = Math.min(25, Q.workers_militia * 0.15);
+    window.militiaRecruit(Q, 'state_militia', moved, Math.min(100, Q.workers_militia_strength + 15), Math.min(100, Q.workers_militia_loyalty + 10),
+        { b: 85, lsr: 10, anarchist: 5 });
+    Q.workers_militia -= moved;
     Q.state_militia_militancy += 0.05;
-    window.militiaSetMinFunding(Q, 'state');
     Q.workers_militia_loyalty = Math.max(0, Q.workers_militia_loyalty - 2);
     Q.anarchist_relation -= 2;
 !}
@@ -676,19 +630,14 @@ The Red Guard detachments guarding the capital's districts are taken onto the st
 title: Incorporate the Red Guards into the state militia.
 subtitle: This will grant us greater control over security forces, though not all will appreciate the consolidation of power. 
 tags: militia_policy, internal_recruitment
-view-if: red_guards_incorporated = 0 and revolutionary_guard = 1 and workers_militia_size >= 5
+view-if: red_guards_incorporated = 0 and revolutionary_guard = 1 and workers_militia >= 5
 on-arrival: {!
     Q.red_guards_incorporated = 1;
     var share = 0.3 + 0.4 * Q.workers_militia_loyalty / 100;
-    var joining = Q.workers_militia_strength * share;
-    Q.workers_militia_strength -= joining;
-    Q.state_militia_strength += joining * 0.8;
-    var joiningSize = Q.workers_militia_size * share;
-    Q.workers_militia_size -= joiningSize;
-    Q.state_militia_size += joiningSize * 0.8;
-    Q.state_militia_loyalty = Math.min(100, Q.state_militia_loyalty + joining / 2);
+    var joining = Q.workers_militia * share;
+    window.militiaTransfer(Q, 'workers_militia', 'state_militia', joining * 0.8, 1);
+    Q.workers_militia -= joining * 0.2;
     Q.state_militia_militancy += 0.05;
-    window.militiaSetMinFunding(Q, 'state');
     Q.workers_militia_independent = Math.min(100, Q.workers_militia_independent + 10);
     Q.workers_unrest += 3; Q.anarchist_relation -= 5; Q.leftcom_dissent += 3;
 !}
@@ -699,15 +648,11 @@ The factory Red Guard detachments are invited to enroll formally in the militias
 title: Order the dissolution of the independent workers' militias.
 subtitle: Their arms will be handed over to the state militia.
 tags: militia_policy
-view-if: workers_militias_dissolved = 0 and workers_militia_strength >= 5 and red_guards_incorporated = 1
+view-if: workers_militias_dissolved = 0 and workers_militia >= 5 and red_guards_incorporated = 1
 on-arrival: {!
     Q.workers_militias_dissolved = 1;
-    var lost = Q.workers_militia_strength * 0.6;
-    Q.workers_militia_strength -= lost;
-    Q.state_militia_strength += lost * 0.25;
-    Q.state_militia_size += Q.workers_militia_size * 0.6 * 0.25;
-    Q.workers_militia_size *= 0.4;
-    window.militiaSetMinFunding(Q, 'state');
+    window.militiaTransfer(Q, 'workers_militia', 'state_militia', Q.workers_militia * 0.15, 0.8);
+    Q.workers_militia *= 0.5;
     Q.workers_militia_loyalty = Math.max(0, Q.workers_militia_loyalty - 15);
     Q.workers_militia_militancy += 0.1;
     Q.workers_unrest += 8; 
@@ -722,12 +667,12 @@ The decree is posted in every factory. While some units agree to our terms, othe
 title: Disarm the militias that refuse to disband by force.
 tags: militia_policy
 view-if: workers_militias_dissolved = 1 and workers_militias_crushed = 0
-choose-if: state_militia_strength + 2 * cheka_strength >= workers_militia_strength
+choose-if: ia_can_crush = 1
 unavailable-subtitle: We lack the strength to force them.
 on-arrival: {!
     Q.workers_militias_crushed = 1;
-    Q.workers_militia_strength *= 0.25;
-    Q.workers_militia_size *= 0.25;
+    Q.workers_militia *= 0.25;
+    Q.workers_militia_strength *= 0.6;
     Q.workers_militia_militancy = Math.max(0, Q.workers_militia_militancy - 0.2);
     Q.workers_unrest += 12; Q.workers_b -= 3; 
     Q.anarchist_relation -= 15; Q.maximalist_relation -= 10; Q.lsr_relation -= 10; 
@@ -758,7 +703,7 @@ title: Confiscate unregistered weapons from the population.
 subtitle: Conduct searches for deserters' rifles and other firearms. 
 tags: militia_policy
 view-if: firearms_confiscated = 0 and firearms_registered = 1
-choose-if: police_strength >= 10
+choose-if: police_power >= 10
 unavailable-subtitle: We lack the manpower to implement this.
 on-arrival: {!
     Q.firearms_confiscated = 1;
@@ -775,12 +720,13 @@ title: Disarm the anarchist Black Guards.
 subtitle: The anarchist clubs have become a haven for banditry and anti-government action. 
 tags: militia_policy
 view-if: anarchists_disarmed = 0
-choose-if: cheka_strength >= 10 or police_strength >= 25
+choose-if: cheka_strength >= 10 or police_power >= 25
 unavailable-subtitle: We lack the manpower to implement this.
 on-arrival: {!
     Q.anarchists_disarmed = 1;
-    Q.workers_militia_strength = Math.max(0, Q.workers_militia_strength - 3);
-    Q.workers_militia_size = Math.max(0, Q.workers_militia_size - 2);
+    Q.workers_militia = Math.max(0, Q.workers_militia - 2);
+    Q.workers_militia_loyalty_anarchist *= 0.5;
+    Q.kronstadt_sailors_loyalty = Math.max(0, Q.kronstadt_sailors_loyalty - 10);
     Q.anarchist_strength = Math.max(0, Q.anarchist_strength * 0.5);
     Q.anarchist_relation -= 25; Q.maximalist_relation -= 10;
     Q.crime -= 8; Q.instability += 2;
@@ -795,7 +741,7 @@ Cheka detachments and Latvian riflemen storm the anarchist strongholds in the ca
 title: Disarm the SR-Maximalists and other ultra-left detachments.
 tags: militia_policy
 view-if: maximalists_disarmed = 0 and anarchists_disarmed = 1
-choose-if: cheka_strength >= 10 or police_strength >= 25
+choose-if: cheka_strength >= 10 or police_power >= 25
 unavailable-subtitle: We lack the manpower to implement this.
 on-arrival: {!
     Q.maximalists_disarmed = 1;
@@ -915,7 +861,7 @@ Bandits, speculators, and counterrevolutionaries are ordered to be shot on the s
 @target_reactionaries
 title: Arrest known reactionaries, counterrevolutionaries, and dissidents.
 tags: anti_counterrevolution
-choose-if: (police_size >= 30 and police_strength >= 10) or cheka >= 10
+choose-if: (police_size >= 30 and police_power >= 10) or cheka >= 10
 unavailable-subtitle: Our secret police forces are not effective enough.
 on-arrival: {!
     Q.instability += 1;
@@ -959,7 +905,7 @@ The Orthodox Church is stripped of its legal status and property, prompting the 
 title: Arrest clergy who preach against soviet power. 
 tags: anti_counterrevolution
 view-if: church_property_seized = 1
-choose-if: cheka >= 3 or police_strength >= 15
+choose-if: cheka >= 3 or police_power >= 15
 unavailable-subtitle: We lack the manpower to implement this.
 on-arrival: {!
     Q.clergy_strength -= 5; Q.clergy_unrest += 15;
@@ -1394,12 +1340,12 @@ The town dumas and zemstvo boards are dissolved, and their offices, funds and st
 
 @recruit_election_officials
 title: Recruit election monitoring officers.
-subtitle: -1 resources
+subtitle: -0.25 resources
 tags: internal_election, internal_recruitment
-choose-if: resources >= 1
-unavailable-subtitle: -1 resources – We lack the resources.
+choose-if: resources >= 0.25
+unavailable-subtitle: -0.25 resources – We lack the resources.
 on-arrival: {!
-    Q.resources -= 1;
+    Q.resources -= 0.25;
     Q.election_officials += 1; Q.election_power += 5;
     Q.internal_expend += 0.05;
     Object.keys(window.mapProvinces).forEach(function(id) { if (window.mapController(id) == 'bolsheviks') window.mapAddElectionControl(id, 2); });
@@ -1459,7 +1405,7 @@ on-arrival: {!
 @rig_elections
 title: Stuff the ballot boxes.
 tags: internal_election
-choose-if: election_officials >= 3 and (cheka >= 5 or police_strength >= 20)
+choose-if: election_officials >= 3 and (cheka >= 5 or police_power >= 20)
 unavailable-subtitle: We lack the apparatus to do this unnoticed.
 on-arrival: {!
     Q.rigged = (Q.rigged || 0) + 1;
