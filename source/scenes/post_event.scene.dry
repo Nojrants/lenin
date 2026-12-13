@@ -603,8 +603,8 @@ if (newWeek) {
     var threat = 1 + (Math.max(0, Q.k_strength) + Math.max(0, Q.rightist_strength)) / 100;
     var arrests = { criminal: 0, economic: 0, political: 0, socialist: 0, hostages: 0 };
     arrests.criminal = 0.015 * Math.max(0, Q.crime) * pf * (Q.investigation_departments == 1 ? 1.25 : 1);
-    arrests.economic = 0.01 * Math.max(0, Q.black_market) * (0.3 + ((Q.barrier_militia_active == 1 ? Q.barrier_militia_strength : 0) +
-        0.5 * (Q.cheka_strength || 0) + 0.2 * (Q.state_militia_active == 1 ? Q.state_militia_strength : 0)) / 20);
+    arrests.economic = 0.01 * Math.max(0, Q.black_market) * (0.3 + (2 * window.militiaPower(Q, 'barrier_detachments') +
+        0.5 * (Q.cheka_strength || 0) + 0.2 * window.militiaPower(Q, 'state_militia')) / 20);
     arrests.political = 0.001 * (Math.max(0, Q.k_strength) + Math.max(0, Q.rightist_strength)) * pf;
     if (Q.cheka_founded == 1) {
         var chekaArrests = 0.02 * (Q.cheka || 0) * (0.5 + (Q.cheka_militancy || 0)) * threat;
@@ -2355,62 +2355,66 @@ window.economicRecords = Q.economic_records;
     }
 
     // MILITIAS
-    var milCap = { state: 150, city: 60, workers: 250, railway: 70, barrier: 40, kronstadt: 15, latvian: 35 };
-    var milSupplyBase = { state: 20, city: 20, workers: 25, railway: 20, barrier: 20, kronstadt: 55, latvian: 50 };
+    var milCap = { cheka: 300, state_militia: 150, city_militia: 60, workers_militia: 250, railway_guard: 70, barrier_detachments: 40, kronstadt_sailors: 15, latvian_riflemen: 35 };
+    var milBase = { state_militia: 45, city_militia: 40, workers_militia: 35, railway_guard: 40, barrier_detachments: 45, kronstadt_sailors: 80, latvian_riflemen: 85 };
     var milPay = {};
     window.militiaUnits.forEach(function(u) {
-        if (Q[u + '_militia_active'] != 1 || Q[u + '_militia_size'] <= 0) return;
+        if (!window.militiaActive(Q, u) || !(Q[u] > 0)) return;
         var paid = window.militiaPaid.indexOf(u) >= 0;
         window.militiaSetMinFunding(Q, u);
-        var size = Q[u + '_militia_size'];
-        var pay = (Q[u + '_militia_funding'] || 0) / (size / 75);
+        var size = Q[u];
+        var pay = (Q[u + '_funding'] || 0) / (size / 75);
         var r = paid ? pay : 0.75 + pay;
         milPay[u] = r;
-        var supplyTarget = milSupplyBase[u] + 45 * Math.min(1.6, pay) + (Q.militia_armed == 1 && (u == 'state' || u == 'city') ? 15 : 0);
-        Q[u + '_militia_supply'] += 0.1 * (Math.min(100, supplyTarget) - Q[u + '_militia_supply']);
-        var g = u == 'workers' ? -0.003 + 0.02 * (r - 0.75) : (paid ? 0.03 * (r - 0.8) : 0.02 * (r - 0.75));
+        var g = u == 'workers_militia' ? -0.003 + 0.02 * (r - 0.75) : (paid ? 0.03 * (r - 0.8) : 0.02 * (r - 0.75));
         g = Math.max(-0.02, Math.min(0.02, g));
         if (g > 0) g *= Math.max(0, 1 - size / milCap[u]);
-        var q = (paid ? 0.004 : 0.002) * (r - 0.75) + 0.002 * (Q[u + '_militia_supply'] - 50) / 50;
-        q = Math.max(-0.01, Math.min(0.01, q));
-        Q[u + '_militia_size'] = size * (1 + g);
-        Q[u + '_militia_strength'] = Math.max(0, Q[u + '_militia_strength'] * (1 + g) * (1 + q));
+        Q[u] = size * (1 + g);
+        if (u == 'cheka') {
+            Q.cheka_strength = Math.max(0, Q.cheka_strength + 0.5 * (Math.min(1.6, r) - 0.75));
+            return;
+        }
+        var eq = milBase[u] + 75 * (Math.min(1.6, r) - 0.75);
+        if (Q.militia_armed == 1 && (u == 'state_militia' || u == 'city_militia')) eq += 10;
+        if (Q.militia_militarized == 1 && u == 'state_militia') eq += 10;
+        Q[u + '_strength'] += 1.5 * (r - 0.75) - 0.02 * (Q[u + '_strength'] - eq);
+        Q[u + '_strength'] = Math.max(0, Math.min(100, Q[u + '_strength']));
     });
     var effInt = Q.efficacy_internal || 0;
     var payOf = function(u) { return milPay[u] === undefined ? 0.75 : milPay[u]; };
     var milTargets = {
-        state: 55 + 20 * (payOf('state') - 0.75) + 10 * effInt + 10 * (Q.militia_paid == 1) + 10 * (Q.militia_purged == 1) + 10 * (Q.militia_militarized == 1),
-        city: 45 + 20 * (payOf('city') - 0.75) + 10 * effInt + 10 * (Q.militia_paid == 1) + 10 * (Q.imperial_police == 1) + 10 * (Q.militia_purged == 1),
-        workers: 20 + 1.4 * Q.workers_b_normalized - 0.4 * (Q.workers_unrest - 40) + 10 * (payOf('workers') - 0.75),
-        railway: 45 + 20 * (payOf('railway') - 0.75) - 0.2 * (Q.workers_unrest - 40),
-        barrier: 60 + 20 * (payOf('barrier') - 0.75) + 10 * effInt,
-        kronstadt: 65 + 15 * (payOf('kronstadt') - 0.75) - 0.3 * Math.max(0, Q.workers_unrest - 40) - 15 * (Q.anarchists_disarmed == 1),
-        latvian: 75 + 15 * (payOf('latvian') - 0.75)
+        state_militia: 55 + 20 * (payOf('state_militia') - 0.75) + 10 * effInt + 10 * (Q.militia_paid == 1) + 10 * (Q.militia_purged == 1) + 10 * (Q.militia_militarized == 1),
+        city_militia: 45 + 20 * (payOf('city_militia') - 0.75) + 10 * effInt + 10 * (Q.militia_paid == 1) + 10 * (Q.imperial_police == 1) + 10 * (Q.militia_purged == 1),
+        workers_militia: 20 + 1.4 * Q.workers_b_normalized - 0.4 * (Q.workers_unrest - 40) + 10 * (payOf('workers_militia') - 0.75),
+        railway_guard: 45 + 20 * (payOf('railway_guard') - 0.75) - 0.2 * (Q.workers_unrest - 40),
+        barrier_detachments: 60 + 20 * (payOf('barrier_detachments') - 0.75) + 10 * effInt,
+        kronstadt_sailors: 90 + 15 * (payOf('kronstadt_sailors') - 0.75) - 0.3 * Math.max(0, Q.workers_unrest - 40) - 20 * (Q.anarchists_disarmed == 1),
+        latvian_riflemen: 92 + 15 * (payOf('latvian_riflemen') - 0.75)
     };
-    var milSpeed = { state: [0.1, 0.02], city: [0.1, 0.02], workers: [0.25, 0.25], railway: [0.1, 0.05], barrier: [0.1, 0.05], kronstadt: [0.15, 0.15], latvian: [0.05, 0.05] };
-    window.militiaUnits.forEach(function(u) {
-        if (Q[u + '_militia_active'] != 1) return;
-        var gap = Math.max(0, Math.min(100, milTargets[u])) - Q[u + '_militia_loyalty'];
-        Q[u + '_militia_loyalty'] += gap * (gap > 0 ? milSpeed[u][0] : milSpeed[u][1]);
+    var milSpeed = { state_militia: [0.1, 0.02], city_militia: [0.1, 0.02], workers_militia: [0.25, 0.25], railway_guard: [0.1, 0.05],
+        barrier_detachments: [0.1, 0.05], kronstadt_sailors: [0.1, 0.1], latvian_riflemen: [0.05, 0.05] };
+    Object.keys(milTargets).forEach(function(u) {
+        if (!window.militiaActive(Q, u)) return;
+        var gap = Math.max(0, Math.min(100, milTargets[u])) - Q[u + '_loyalty'];
+        Q[u + '_loyalty'] += gap * (gap > 0 ? milSpeed[u][0] : milSpeed[u][1]);
     });
+    if (Q.cheka_founded == 1) {
+        var chekaTarget = 0.6 + 0.2 * (payOf('cheka') - 0.75) + 0.1 * effInt;
+        Q.cheka_loyalty += 0.05 * (Math.max(0, Math.min(1, chekaTarget)) - Q.cheka_loyalty);
+    }
     if (Q.last_workers_unrest_wm !== undefined && Q.workers_unrest > Q.last_workers_unrest_wm) {
         Q.workers_militia_loyalty -= 0.5 * (Q.workers_unrest - Q.last_workers_unrest_wm);
     }
     Q.last_workers_unrest_wm = Q.workers_unrest;
-    var wmSympathy = { b: Q.workers_b, lsr: Q.workers_lsr, m: Q.workers_m + Q.workers_left_m + Q.workers_right_m + Q.workers_sdi,
-        sr: Q.workers_sr + Q.workers_right_sr + Q.workers_popular_socialist, k: Q.workers_k + Q.workers_rightist,
-        anarchist: Q.workers_anarchist, maximalist: Q.workers_maximalist, none: Q.workers_other };
+    var wmSympathy = window.classSympathies(Q, 'workers');
     window.militiaParties.forEach(function(x) {
-        var share = 100 * Math.max(0, wmSympathy[x] || 0) / workerTotal;
-        Q['workers_militia_loyalty_' + x] += 0.05 * (share - Q['workers_militia_loyalty_' + x]);
+        Q['workers_militia_loyalty_' + x] += 0.05 * (wmSympathy[x] - Q['workers_militia_loyalty_' + x]);
     });
-    window.militiaUnits.forEach(function(u) {
-        Q[u + '_militia_loyalty'] = Math.max(0, Math.min(100, Q[u + '_militia_loyalty']));
+    Object.keys(milTargets).forEach(function(u) {
+        Q[u + '_loyalty'] = Math.max(0, Math.min(100, Q[u + '_loyalty']));
     });
     Q.workers_militia_b_loyalty = Q.workers_militia_loyalty;
     Q.city_militia_b_loyalty = Q.city_militia_loyalty;
-    Q.police_size = (Q.state_militia_active == 1 ? Q.state_militia_size : 0) + (Q.city_militia_active == 1 ? Q.city_militia_size : 0);
-    Q.police_strength = (Q.state_militia_active == 1 ? Q.state_militia_strength : 0) + (Q.city_militia_active == 1 ? Q.city_militia_strength : 0);
     // War exhaustion changes - increase by 1 every week
     if (!Q.is_armistice && !Q.is_peace && !Q.allied_victory && Q.month >= 4) {
         Q.war_weariness += 1;
