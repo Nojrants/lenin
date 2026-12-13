@@ -1002,7 +1002,6 @@ Q.election_power = 35;
 
 // 100k
 Q.workers_militia_parties = ['m', 'b', 'sr', 'lsr'];
-Q.workers_militia_strength = 20;
 Q.workers_militia_militancy = 0.5;
 // soviet loyalty, prov gov loyalty, menshevik loyalty, bolshevik loyalty, sr loyalty, left-sr loyalty
 Q.workers_militia_m_loyalty = 25;
@@ -1027,7 +1026,6 @@ Q.garrison_prov_gov_loyalty = 20;
 Q.garrison_independent = 30;
 
 Q.city_militia_parties = ['b', 'm', 'k', 'sr', 'lsr'];
-Q.city_militia_strength = 20;
 Q.city_militia_militancy = 0.5;
 Q.city_militia_b_loyalty = 45;
 Q.city_militia_m_loyalty = 20;
@@ -1038,23 +1036,24 @@ Q.city_militia_soviet_loyalty = 0;
 Q.city_militia_prov_gov_loyalty = 50;
 Q.city_militia_independent = 20;
 
-// militias and armed groups: size in thousands, loyalty to the Soviet government 0-100, supply 0-100
-// loyalty_<party> = political sympathies of the unit (sum to 100), for splits in rebellions
-Q.state_militia_active = 0; Q.state_militia_size = 0; Q.state_militia_strength = 0; Q.state_militia_militancy = 0.6; Q.state_militia_loyalty = 70; Q.state_militia_supply = 30; Q.state_militia_funding = 0;
+// militias and armed groups: Q.<unit> = size in thousands; strength 0-100 (equipment, supply, ability); loyalty 0-100 to the Soviet government
+// <unit>_loyalty_<party> = political sympathies of the unit (sum to 100), for splits in rebellions
+Q.state_militia_active = 0; Q.state_militia = 0; Q.state_militia_strength = 30; Q.state_militia_militancy = 0.6; Q.state_militia_loyalty = 70; Q.state_militia_funding = 0;
 Q.state_militia_loyalty_b = 70; Q.state_militia_loyalty_lsr = 20; Q.state_militia_loyalty_m = 0; Q.state_militia_loyalty_sr = 0; Q.state_militia_loyalty_k = 0; Q.state_militia_loyalty_anarchist = 5; Q.state_militia_loyalty_maximalist = 0; Q.state_militia_loyalty_none = 5;
-Q.city_militia_active = 1; Q.city_militia_size = 45; Q.city_militia_loyalty = 45; Q.city_militia_supply = 40; Q.city_militia_funding = 0.4;
+Q.city_militia_active = 1; Q.city_militia = 45; Q.city_militia_strength = 40; Q.city_militia_loyalty = 45; Q.city_militia_funding = 0.4;
 Q.city_militia_loyalty_b = 20; Q.city_militia_loyalty_lsr = 10; Q.city_militia_loyalty_m = 20; Q.city_militia_loyalty_sr = 25; Q.city_militia_loyalty_k = 20; Q.city_militia_loyalty_anarchist = 0; Q.city_militia_loyalty_maximalist = 0; Q.city_militia_loyalty_none = 5;
-Q.workers_militia_active = 1; Q.workers_militia_size = 175; Q.workers_militia_loyalty = 80; Q.workers_militia_supply = 35; Q.workers_militia_funding = 0;
+Q.workers_militia_active = 1; Q.workers_militia = 175; Q.workers_militia_strength = 35; Q.workers_militia_loyalty = 80; Q.workers_militia_funding = 0;
 Q.workers_militia_loyalty_b = 60; Q.workers_militia_loyalty_lsr = 10; Q.workers_militia_loyalty_m = 10; Q.workers_militia_loyalty_sr = 5; Q.workers_militia_loyalty_k = 0; Q.workers_militia_loyalty_anarchist = 10; Q.workers_militia_loyalty_maximalist = 5; Q.workers_militia_loyalty_none = 0;
-Q.railway_militia_active = 0; Q.railway_militia_size = 0; Q.railway_militia_strength = 0; Q.railway_militia_militancy = 0.4; Q.railway_militia_loyalty = 50; Q.railway_militia_supply = 30; Q.railway_militia_funding = 0;
-Q.railway_militia_loyalty_b = 30; Q.railway_militia_loyalty_lsr = 15; Q.railway_militia_loyalty_m = 20; Q.railway_militia_loyalty_sr = 25; Q.railway_militia_loyalty_k = 0; Q.railway_militia_loyalty_anarchist = 0; Q.railway_militia_loyalty_maximalist = 0; Q.railway_militia_loyalty_none = 10;
-Q.barrier_militia_active = 0; Q.barrier_militia_size = 0; Q.barrier_militia_strength = 0; Q.barrier_militia_militancy = 0.6; Q.barrier_militia_loyalty = 65; Q.barrier_militia_supply = 30; Q.barrier_militia_funding = 0;
-Q.barrier_militia_loyalty_b = 70; Q.barrier_militia_loyalty_lsr = 20; Q.barrier_militia_loyalty_m = 0; Q.barrier_militia_loyalty_sr = 0; Q.barrier_militia_loyalty_k = 0; Q.barrier_militia_loyalty_anarchist = 5; Q.barrier_militia_loyalty_maximalist = 0; Q.barrier_militia_loyalty_none = 5;
-Q.kronstadt_militia_active = 1; Q.kronstadt_militia_size = 12; Q.kronstadt_militia_strength = 30; Q.kronstadt_militia_militancy = 1.0; Q.kronstadt_militia_loyalty = 65; Q.kronstadt_militia_supply = 60; Q.kronstadt_militia_funding = 0;
-Q.kronstadt_militia_loyalty_b = 45; Q.kronstadt_militia_loyalty_lsr = 15; Q.kronstadt_militia_loyalty_m = 0; Q.kronstadt_militia_loyalty_sr = 0; Q.kronstadt_militia_loyalty_k = 0; Q.kronstadt_militia_loyalty_anarchist = 30; Q.kronstadt_militia_loyalty_maximalist = 10; Q.kronstadt_militia_loyalty_none = 0;
-Q.latvian_militia_active = 1; Q.latvian_militia_size = 20; Q.latvian_militia_strength = 35; Q.latvian_militia_militancy = 0.9; Q.latvian_militia_loyalty = 75; Q.latvian_militia_supply = 50; Q.latvian_militia_funding = 0;
-Q.latvian_militia_loyalty_b = 80; Q.latvian_militia_loyalty_lsr = 5; Q.latvian_militia_loyalty_m = 0; Q.latvian_militia_loyalty_sr = 0; Q.latvian_militia_loyalty_k = 0; Q.latvian_militia_loyalty_anarchist = 0; Q.latvian_militia_loyalty_maximalist = 0; Q.latvian_militia_loyalty_none = 15;
-Q.police_size = 45; Q.police_strength = 20;
+Q.railway_guard_active = 0; Q.railway_guard = 0; Q.railway_guard_strength = 35; Q.railway_guard_militancy = 0.4; Q.railway_guard_loyalty = 50; Q.railway_guard_funding = 0;
+Q.railway_guard_loyalty_b = 30; Q.railway_guard_loyalty_lsr = 15; Q.railway_guard_loyalty_m = 20; Q.railway_guard_loyalty_sr = 25; Q.railway_guard_loyalty_k = 0; Q.railway_guard_loyalty_anarchist = 0; Q.railway_guard_loyalty_maximalist = 0; Q.railway_guard_loyalty_none = 10;
+Q.barrier_detachments_active = 0; Q.barrier_detachments = 0; Q.barrier_detachments_strength = 40; Q.barrier_detachments_militancy = 0.6; Q.barrier_detachments_loyalty = 65; Q.barrier_detachments_funding = 0;
+Q.barrier_detachments_loyalty_b = 70; Q.barrier_detachments_loyalty_lsr = 20; Q.barrier_detachments_loyalty_m = 0; Q.barrier_detachments_loyalty_sr = 0; Q.barrier_detachments_loyalty_k = 0; Q.barrier_detachments_loyalty_anarchist = 5; Q.barrier_detachments_loyalty_maximalist = 0; Q.barrier_detachments_loyalty_none = 5;
+Q.kronstadt_sailors_active = 1; Q.kronstadt_sailors = 12; Q.kronstadt_sailors_strength = 80; Q.kronstadt_sailors_militancy = 1.0; Q.kronstadt_sailors_loyalty = 92; Q.kronstadt_sailors_funding = 0;
+Q.kronstadt_sailors_loyalty_b = 45; Q.kronstadt_sailors_loyalty_lsr = 15; Q.kronstadt_sailors_loyalty_m = 0; Q.kronstadt_sailors_loyalty_sr = 0; Q.kronstadt_sailors_loyalty_k = 0; Q.kronstadt_sailors_loyalty_anarchist = 30; Q.kronstadt_sailors_loyalty_maximalist = 10; Q.kronstadt_sailors_loyalty_none = 0;
+Q.latvian_riflemen_active = 1; Q.latvian_riflemen = 20; Q.latvian_riflemen_strength = 85; Q.latvian_riflemen_militancy = 0.9; Q.latvian_riflemen_loyalty = 95; Q.latvian_riflemen_funding = 0;
+Q.latvian_riflemen_loyalty_b = 80; Q.latvian_riflemen_loyalty_lsr = 5; Q.latvian_riflemen_loyalty_m = 0; Q.latvian_riflemen_loyalty_sr = 0; Q.latvian_riflemen_loyalty_k = 0; Q.latvian_riflemen_loyalty_anarchist = 0; Q.latvian_riflemen_loyalty_maximalist = 0; Q.latvian_riflemen_loyalty_none = 15;
+Q.cheka_funding = 0;
+Q.police_size = 45; Q.police_power = 18; Q.ia_can_crush = 0;
 Q.revolutionary_guard = 0; Q.militia_purged = 0; Q.militia_armed = 0; Q.investigation_departments = 0; Q.militia_militarized = 0;
 Q.policing_focus = ""; Q.policing_campaign_timer = 0; Q.amnesty_timer = 0;
 
