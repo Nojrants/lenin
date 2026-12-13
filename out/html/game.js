@@ -4634,6 +4634,81 @@ window.tradeFundStep = function(key, delta) {
     window.scrollTo(0, scroll);
 };
 
+// MILITIAS
+window.militiaUnits = ['state', 'city', 'workers', 'railway', 'barrier', 'kronstadt', 'latvian'];
+window.militiaPaid = ['state', 'city', 'railway', 'barrier'];
+window.militiaParties = ['b', 'lsr', 'm', 'sr', 'k', 'anarchist', 'maximalist', 'none'];
+window.militiaPolicing = { state: 1.2, city: 1, workers: 0.3, railway: 0.4, barrier: 0.3, kronstadt: 0.2, latvian: 0.2 };
+
+window.militiaMinFunding = function(Q, u) {
+    if (window.militiaPaid.indexOf(u) < 0) return 0;
+    return Math.ceil(Math.round(10000 * (Q[u + '_militia_size'] || 0) / 150) / 1000) / 10;
+};
+
+window.militiaMaxFunding = function(Q, u) {
+    return Math.max(0.5, Math.ceil(Math.round(10000 * (Q[u + '_militia_size'] || 0) / 50) / 1000) / 10);
+};
+
+window.militiaSetMinFunding = function(Q, u) {
+    var min = window.militiaMinFunding(Q, u);
+    var before = Q[u + '_militia_funding'] || 0;
+    if (before < min) {
+        Q[u + '_militia_funding'] = min;
+        Q.internal_expend = Math.round(100 * ((Q.internal_expend || 0) + min - before)) / 100;
+    }
+};
+
+window.militiaFundStep = function(u, delta) {
+    var engine = window.dendryUI.dendryEngine;
+    var Q = engine.state.qualities;
+    var key = u + '_militia_funding';
+    var before = Q[key] || 0;
+    var min = window.militiaMinFunding(Q, u);
+    var max = window.militiaMaxFunding(Q, u);
+    Q[key] = Math.round(10 * Math.min(max, Math.max(min, before + delta))) / 10;
+    Q.internal_expend = Math.round(100 * ((Q.internal_expend || 0) + Q[key] - before)) / 100;
+    var scroll = window.scrollY;
+    engine.goToScene('internal_affairs');
+    window.scrollTo(0, scroll);
+};
+
+window.policingPower = function(Q) {
+    var p = 0;
+    window.militiaUnits.forEach(function(u) {
+        if (Q[u + '_militia_active'] == 1) p += window.militiaPolicing[u] * Math.max(0, Q[u + '_militia_strength'] || 0);
+    });
+    return p;
+};
+
+// PRISONS
+window.prisonFacilities = { prisons: 0.25, workhouses: 0.2, colonies: 0.3, conc: 0.6, labor: 0.45, special: 1.5 };
+window.prisonCategories = ['political', 'socialist', 'hostages', 'economic', 'criminal'];
+window.prisonOrder = {
+    political: ['special', 'conc', 'labor', 'prisons', 'workhouses', 'colonies'],
+    socialist: ['special', 'conc', 'prisons', 'labor', 'workhouses', 'colonies'],
+    hostages: ['conc', 'special', 'labor', 'prisons', 'workhouses', 'colonies'],
+    economic: ['workhouses', 'colonies', 'labor', 'prisons', 'conc', 'special'],
+    criminal: ['prisons', 'workhouses', 'colonies', 'labor', 'conc', 'special']
+};
+
+window.prisonAllocate = function(Q) {
+    var cap = {}, occ = {};
+    Object.keys(window.prisonFacilities).forEach(function(k) {
+        cap[k] = (Q['fac_' + k] || 0) * window.prisonFacilities[k];
+        occ[k] = { total: 0 };
+        window.prisonCategories.forEach(function(c) { occ[k][c] = 0; });
+    });
+    window.prisonCategories.forEach(function(c) {
+        var n = Math.max(0, Q['prisoners_' + c] || 0);
+        window.prisonOrder[c].forEach(function(k) {
+            var t = Math.min(n, Math.max(0, cap[k] - occ[k].total));
+            occ[k][c] += t; occ[k].total += t; n -= t;
+        });
+        occ.prisons[c] += n; occ.prisons.total += n;
+    });
+    return { cap: cap, occ: occ };
+};
+
 window.sceneStep = function(sceneId) {
     var scroll = window.scrollY;
     window.dendryUI.dendryEngine.goToScene(sceneId);
