@@ -4635,25 +4635,31 @@ window.tradeFundStep = function(key, delta) {
 };
 
 // MILITIAS
-window.militiaUnits = ['state', 'city', 'workers', 'railway', 'barrier', 'kronstadt', 'latvian'];
-window.militiaPaid = ['state', 'city', 'railway', 'barrier'];
+// each unit: size in thousands = Q[u], plus u_strength (0-100), u_loyalty (0-100), u_militancy, u_funding, u_active, u_loyalty_<party>
+// the cheka keeps its own scales: cheka_strength (Low < 10 < Medium < 40 < High), cheka_loyalty (0-1), cheka_founded
+window.militiaUnits = ['cheka', 'state_militia', 'city_militia', 'workers_militia', 'railway_guard', 'barrier_detachments', 'kronstadt_sailors', 'latvian_riflemen'];
+window.militiaPaid = ['cheka', 'state_militia', 'city_militia', 'railway_guard', 'barrier_detachments'];
 window.militiaParties = ['b', 'lsr', 'm', 'sr', 'k', 'anarchist', 'maximalist', 'none'];
-window.militiaPolicing = { state: 1.2, city: 1, workers: 0.3, railway: 0.4, barrier: 0.3, kronstadt: 0.2, latvian: 0.2 };
+window.militiaPolicing = { state_militia: 1.2, city_militia: 1, workers_militia: 0.3, railway_guard: 0.4, barrier_detachments: 0.3, kronstadt_sailors: 0.2, latvian_riflemen: 0.2 };
+
+window.militiaActive = function(Q, u) {
+    return u == 'cheka' ? Q.cheka_founded == 1 : Q[u + '_active'] == 1;
+};
 
 window.militiaMinFunding = function(Q, u) {
     if (window.militiaPaid.indexOf(u) < 0) return 0;
-    return Math.ceil(Math.round(10000 * (Q[u + '_militia_size'] || 0) / 150) / 1000) / 10;
+    return Math.ceil(Math.round(10000 * (Q[u] || 0) / 150) / 1000) / 10;
 };
 
 window.militiaMaxFunding = function(Q, u) {
-    return Math.max(0.5, Math.ceil(Math.round(10000 * (Q[u + '_militia_size'] || 0) / 50) / 1000) / 10);
+    return Math.max(0.5, Math.ceil(Math.round(10000 * (Q[u] || 0) / 50) / 1000) / 10);
 };
 
 window.militiaSetMinFunding = function(Q, u) {
     var min = window.militiaMinFunding(Q, u);
-    var before = Q[u + '_militia_funding'] || 0;
+    var before = Q[u + '_funding'] || 0;
     if (before < min) {
-        Q[u + '_militia_funding'] = min;
+        Q[u + '_funding'] = min;
         Q.internal_expend = Math.round(100 * ((Q.internal_expend || 0) + min - before)) / 100;
     }
 };
@@ -4661,22 +4667,64 @@ window.militiaSetMinFunding = function(Q, u) {
 window.militiaFundStep = function(u, delta) {
     var engine = window.dendryUI.dendryEngine;
     var Q = engine.state.qualities;
-    var key = u + '_militia_funding';
+    var key = u + '_funding';
     var before = Q[key] || 0;
-    var min = window.militiaMinFunding(Q, u);
-    var max = window.militiaMaxFunding(Q, u);
-    Q[key] = Math.round(10 * Math.min(max, Math.max(min, before + delta))) / 10;
+    Q[key] = Math.round(10 * Math.min(window.militiaMaxFunding(Q, u), Math.max(window.militiaMinFunding(Q, u), before + delta))) / 10;
     Q.internal_expend = Math.round(100 * ((Q.internal_expend || 0) + Q[key] - before)) / 100;
     var scroll = window.scrollY;
     engine.goToScene('internal_affairs');
     window.scrollTo(0, scroll);
 };
 
+// adds n thousand recruits to unit u; strength and loyalty of the cohort are averaged in, shares are party sympathies of the cohort
+window.militiaRecruit = function(Q, u, n, strength, loyalty, shares) {
+    var size = Math.max(0, Q[u] || 0);
+    if (n <= 0) return;
+    var total = size + n;
+    Q[u + '_strength'] = ((Q[u + '_strength'] || 0) * size + strength * n) / total;
+    if (loyalty !== undefined && loyalty !== null) Q[u + '_loyalty'] = ((Q[u + '_loyalty'] || 0) * size + loyalty * n) / total;
+    if (shares) {
+        window.militiaParties.forEach(function(x) {
+            Q[u + '_loyalty_' + x] = ((Q[u + '_loyalty_' + x] || 0) * size + (shares[x] || 0) * n) / total;
+        });
+    }
+    Q[u] = total;
+    window.militiaSetMinFunding(Q, u);
+};
+
+// moves n thousand men from one unit to another; strengthMult scales the quality they bring with them
+window.militiaTransfer = function(Q, from, to, n, strengthMult) {
+    n = Math.min(n, Math.max(0, Q[from] || 0));
+    if (n <= 0) return;
+    var shares = {};
+    window.militiaParties.forEach(function(x) { shares[x] = Q[from + '_loyalty_' + x] || 0; });
+    window.militiaRecruit(Q, to, n, (Q[from + '_strength'] || 0) * (strengthMult || 1), Q[from + '_loyalty'], shares);
+    Q[from] -= n;
+};
+
+// party sympathies of a social class (e.g. 'soldiers', 'workers'), as shares summing to 100
+window.classSympathies = function(Q, c) {
+    var raw = {
+        b: Q[c + '_b'], lsr: Q[c + '_lsr'],
+        m: (Q[c + '_m'] || 0) + (Q[c + '_left_m'] || 0) + (Q[c + '_right_m'] || 0) + (Q[c + '_sdi'] || 0),
+        sr: (Q[c + '_sr'] || 0) + (Q[c + '_right_sr'] || 0) + (Q[c + '_popular_socialist'] || 0),
+        k: (Q[c + '_k'] || 0) + (Q[c + '_rightist'] || 0),
+        anarchist: Q[c + '_anarchist'], maximalist: Q[c + '_maximalist'], none: Q[c + '_other']
+    };
+    var total = 0;
+    window.militiaParties.forEach(function(x) { raw[x] = Math.max(0, raw[x] || 0); total += raw[x]; });
+    window.militiaParties.forEach(function(x) { raw[x] = total > 0 ? 100 * raw[x] / total : 0; });
+    return raw;
+};
+
+window.militiaPower = function(Q, u) {
+    if (!window.militiaActive(Q, u)) return 0;
+    return Math.max(0, Q[u] || 0) * Math.max(0, Q[u + '_strength'] || 0) / 100;
+};
+
 window.policingPower = function(Q) {
     var p = 0;
-    window.militiaUnits.forEach(function(u) {
-        if (Q[u + '_militia_active'] == 1) p += window.militiaPolicing[u] * Math.max(0, Q[u + '_militia_strength'] || 0);
-    });
+    Object.keys(window.militiaPolicing).forEach(function(u) { p += window.militiaPolicing[u] * window.militiaPower(Q, u); });
     return p;
 };
 
