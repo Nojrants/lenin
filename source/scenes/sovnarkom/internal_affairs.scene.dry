@@ -36,7 +36,7 @@ on-arrival: {!
     Q.prisoners = 0;
     window.prisonCategories.forEach(function(c) { Q['ia_total_' + c] = fmt(colTotal[c]); Q.prisoners += colTotal[c]; });
     Q.prison_capacity = capTotal;
-    Q.ia_cap_total = fmt(capTotal);
+    Q.ia_cap_total = fmt(Q.prisoners) + " / " + fmt(capTotal);
 !}
 
 = Internal Affairs
@@ -65,7 +65,7 @@ on-arrival: {!
   </div>
   <table style="width:100%; border-collapse:collapse;">
   <tr><th style="padding:3px 8px; text-align:left; white-space:nowrap;"></th><th colspan="[?if hostages = 1 : 5?][?if hostages != 1 : 4?]" style="padding:3px 6px; text-align:center; white-space:nowrap; border-bottom:1px solid #ccc;">Prisoners (in thousands)</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;"></th></tr>
-  <tr style="border-bottom:1px solid #ccc;"><th style="padding:3px 8px; text-align:left; white-space:nowrap;">Facilities</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Conventional</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Economic</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Political</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Socialist</th>[?if hostages = 1 : <th style="padding:3px 6px; text-align:center; white-space:nowrap;">Hostages</th>?]<th style="padding:3px 6px; text-align:center; white-space:nowrap;">Capacity</th></tr>
+  <tr style="border-bottom:1px solid #ccc;"><th style="padding:3px 8px; text-align:left; white-space:nowrap;">Facilities</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;">Conventional</th><th style="padding:3px 6px; text-align:center; white-space:nowrap;"><span class="tooltip-text" title="Economic prisoners">Econ.</span></th><th style="padding:3px 6px; text-align:center; white-space:nowrap;"><span class="tooltip-text" title="Political prisoners">Pol.</span></th><th style="padding:3px 6px; text-align:center; white-space:nowrap;"><span class="tooltip-text" title="Socialist political prisoners">Soc.</span></th>[?if hostages = 1 : <th style="padding:3px 6px; text-align:center; white-space:nowrap;">Hostages</th>?]<th style="padding:3px 6px; text-align:center; white-space:nowrap;">Capacity</th></tr>
   <tr style=""><td style="padding:3px 8px 3px 20px; white-space:nowrap;">Prisons</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_prisons_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_prisons +]</td></tr>
   <tr style="background:rgba(215,205,180,0.12);"><td style="padding:3px 8px 3px 20px; white-space:nowrap;">Workhouses</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_workhouses_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_workhouses +]</td></tr>
   <tr style=""><td style="padding:3px 8px 3px 20px; white-space:nowrap;">Labor colonies</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_criminal +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_economic +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_political +]</td><td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_socialist +]</td>[?if hostages = 1 : <td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_colonies_hostages +]</td>?]<td style="padding:3px 6px; text-align:center; white-space:nowrap;">[+ ia_cap_colonies +]</td></tr>
@@ -351,7 +351,7 @@ on-arrival: {!
     Q.resources -= 0.25;
     var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
     var cohort = window.classSympathies(Q, 'soldiers');
-    window.militiaRecruit(Q, t, 8, 50, cohort.b, cohort);
+    window.militiaRecruit(Q, t, 10, 50, cohort.b, cohort);
     Q[t + '_militancy'] += 0.03;
     Q.soldiers_unrest -= 2;
     Q.internal_corruption += Math.max(0.01, 0.05 * (1 - Q.efficacy_internal));
@@ -387,7 +387,7 @@ on-arrival: {!
     Q.resources -= 0.25;
     var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
     Q.women_militia = 1;
-    window.militiaRecruit(Q, t, 3, 30, 75);
+    window.militiaRecruit(Q, t, 8, 30, 75);
 !}
 
 Women are admitted to the militia, mostly for posts in offices, at railway stations and at markets.
@@ -433,18 +433,17 @@ go-to: militia_policy_menu
 
 @found_state
 title: Establish a regular workers' and peasants' militia under the Commissariat.
-subtitle: A permanent force of the new state, answerable to the local soviets and to us.
+subtitle: A permanent force of the new state, drawn from the most reliable men of the existing militias.
 tags: militia_policy
 view-if: state_militia_active = 0
 on-arrival: {!
     Q.state_militia_active = 1;
-    Q.state_militia = 5; Q.state_militia_strength = 30; Q.state_militia_loyalty = 70; Q.state_militia_militancy = 0.6;
-    Q.state_militia_loyalty_b = 70; Q.state_militia_loyalty_lsr = 20; Q.state_militia_loyalty_m = 0; Q.state_militia_loyalty_sr = 0; Q.state_militia_loyalty_k = 0; Q.state_militia_loyalty_anarchist = 5; Q.state_militia_loyalty_maximalist = 0; Q.state_militia_loyalty_none = 5;
-    window.militiaSetMinFunding(Q, 'state_militia');
+    if (Q.city_militia_active == 1) window.militiaTransfer(Q, 'city_militia', 'state_militia', Math.min(4, Q.city_militia * 0.1), 1);
+    if (Q.workers_militia_active == 1) window.militiaTransfer(Q, 'workers_militia', 'state_militia', Math.min(4, Q.workers_militia * 0.03), 1);
     Q.workers_unrest -= 1; Q.k_relation -= 2;
 !}
 
-Under the decree of the Commissariat, local soviets are instructed to form a militia of their own. For now, it is a skeleton force in the larger cities.
+Under the decree of the Commissariat, local soviets are instructed to form a militia of their own, drawing on the city militia and the factory Red Guards. For now, it is a skeleton force in the larger cities.
 
 @disband_city_militia
 title: Disband the old city militia and re-hire vetted personnel into the state militia.
@@ -473,13 +472,14 @@ tags: militia_policy
 view-if: railway_guard_active = 0
 on-arrival: {!
     Q.railway_guard_active = 1;
-    Q.railway_guard = 8; Q.railway_guard_strength = 35; Q.railway_guard_loyalty = 50; Q.railway_guard_militancy = 0.4;
-    Q.railway_guard_loyalty_b = 30; Q.railway_guard_loyalty_lsr = 15; Q.railway_guard_loyalty_m = 20; Q.railway_guard_loyalty_sr = 25; Q.railway_guard_loyalty_k = 0; Q.railway_guard_loyalty_anarchist = 0; Q.railway_guard_loyalty_maximalist = 0; Q.railway_guard_loyalty_none = 10;
-    window.militiaSetMinFunding(Q, 'railway_guard');
+    var t = Q.state_militia_active == 1 ? 'state_militia' : 'city_militia';
+    if (Q[t + '_active'] == 1) window.militiaTransfer(Q, t, 'railway_guard', Math.min(3, Q[t] * 0.08), 1);
+    var cohort = window.classSympathies(Q, 'workers');
+    window.militiaRecruit(Q, 'railway_guard', 5, 30, cohort.b, cohort, 0.4);
     Q.crime -= 1;
 !}
 
-A railway guard is formed to protect stations, bridges and rolling stock, and to escort freight trains.
+A railway guard is formed to protect stations, bridges and rolling stock, and to escort freight trains. A core of militiamen is joined by railwaymen recruited along the lines.
 
 @found_barrier
 title: Form barrier detachments to intercept grain smuggling.
@@ -488,13 +488,12 @@ tags: militia_policy
 view-if: barrier_detachments_active = 0
 on-arrival: {!
     Q.barrier_detachments_active = 1;
-    Q.barrier_detachments = 4; Q.barrier_detachments_strength = 40; Q.barrier_detachments_loyalty = 65; Q.barrier_detachments_militancy = 0.6;
-    Q.barrier_detachments_loyalty_b = 70; Q.barrier_detachments_loyalty_lsr = 20; Q.barrier_detachments_loyalty_m = 0; Q.barrier_detachments_loyalty_sr = 0; Q.barrier_detachments_loyalty_k = 0; Q.barrier_detachments_loyalty_anarchist = 5; Q.barrier_detachments_loyalty_maximalist = 0; Q.barrier_detachments_loyalty_none = 5;
-    window.militiaSetMinFunding(Q, 'barrier_detachments');
+    if (Q.workers_militia_active == 1) window.militiaTransfer(Q, 'workers_militia', 'barrier_detachments', Math.min(4, Q.workers_militia * 0.03), 1);
+    else window.militiaRecruit(Q, 'barrier_detachments', 4, 30, 60, window.classSympathies(Q, 'workers'), 0.6);
     Q.peasants_unrest += 2;
 !}
 
-Armed detachments are posted at railway junctions and on the roads into the cities, with orders to search travellers and confiscate grain carried for private sale.
+Armed detachments of factory workers are posted at railway junctions and on the roads into the cities, with orders to search travellers and confiscate grain carried for private sale.
 
 @militia_efficacy
 title: Improve the training and discipline of the militias.
