@@ -996,6 +996,7 @@ Q.war_progress = Q.northern_progress + Q.western_progress + Q.southwestern_progr
 // Militias
 
 Q.city_militias = 2; 
+Q.militia_duty = 0; Q.women_militia = 0; Q.detectives_rehired = 0;
 Q.election_officials = 1;
 Q.election_power = 35;
 
@@ -1005,7 +1006,7 @@ Q.workers_militia_strength = 20;
 Q.workers_militia_militancy = 0.5;
 // soviet loyalty, prov gov loyalty, menshevik loyalty, bolshevik loyalty, sr loyalty, left-sr loyalty
 Q.workers_militia_m_loyalty = 25;
-Q.workers_militia_b_loyalty = 50;
+Q.workers_militia_b_loyalty = 80;
 Q.workers_militia_sr_loyalty = 25;
 Q.workers_militia_lsr_loyalty = 35;
 Q.workers_militia_soviet_loyalty = 50;
@@ -1028,7 +1029,7 @@ Q.garrison_independent = 30;
 Q.city_militia_parties = ['b', 'm', 'k', 'sr', 'lsr'];
 Q.city_militia_strength = 20;
 Q.city_militia_militancy = 0.5;
-Q.city_militia_b_loyalty = 10;
+Q.city_militia_b_loyalty = 45;
 Q.city_militia_m_loyalty = 20;
 Q.city_militia_k_loyalty = 30;
 Q.city_militia_sr_loyalty = 20;
@@ -1036,6 +1037,26 @@ Q.city_militia_lsr_loyalty = 20;
 Q.city_militia_soviet_loyalty = 0;
 Q.city_militia_prov_gov_loyalty = 50;
 Q.city_militia_independent = 20;
+
+// militias and armed groups: size in thousands, loyalty to the Soviet government 0-100, supply 0-100
+// loyalty_<party> = political sympathies of the unit (sum to 100), for splits in rebellions
+Q.state_militia_active = 0; Q.state_militia_size = 0; Q.state_militia_strength = 0; Q.state_militia_militancy = 0.6; Q.state_militia_loyalty = 70; Q.state_militia_supply = 30; Q.state_militia_funding = 0;
+Q.state_militia_loyalty_b = 70; Q.state_militia_loyalty_lsr = 20; Q.state_militia_loyalty_m = 0; Q.state_militia_loyalty_sr = 0; Q.state_militia_loyalty_k = 0; Q.state_militia_loyalty_anarchist = 5; Q.state_militia_loyalty_maximalist = 0; Q.state_militia_loyalty_none = 5;
+Q.city_militia_active = 1; Q.city_militia_size = 45; Q.city_militia_loyalty = 45; Q.city_militia_supply = 40; Q.city_militia_funding = 0.4;
+Q.city_militia_loyalty_b = 20; Q.city_militia_loyalty_lsr = 10; Q.city_militia_loyalty_m = 20; Q.city_militia_loyalty_sr = 25; Q.city_militia_loyalty_k = 20; Q.city_militia_loyalty_anarchist = 0; Q.city_militia_loyalty_maximalist = 0; Q.city_militia_loyalty_none = 5;
+Q.workers_militia_active = 1; Q.workers_militia_size = 175; Q.workers_militia_loyalty = 80; Q.workers_militia_supply = 35; Q.workers_militia_funding = 0;
+Q.workers_militia_loyalty_b = 60; Q.workers_militia_loyalty_lsr = 10; Q.workers_militia_loyalty_m = 10; Q.workers_militia_loyalty_sr = 5; Q.workers_militia_loyalty_k = 0; Q.workers_militia_loyalty_anarchist = 10; Q.workers_militia_loyalty_maximalist = 5; Q.workers_militia_loyalty_none = 0;
+Q.railway_militia_active = 0; Q.railway_militia_size = 0; Q.railway_militia_strength = 0; Q.railway_militia_militancy = 0.4; Q.railway_militia_loyalty = 50; Q.railway_militia_supply = 30; Q.railway_militia_funding = 0;
+Q.railway_militia_loyalty_b = 30; Q.railway_militia_loyalty_lsr = 15; Q.railway_militia_loyalty_m = 20; Q.railway_militia_loyalty_sr = 25; Q.railway_militia_loyalty_k = 0; Q.railway_militia_loyalty_anarchist = 0; Q.railway_militia_loyalty_maximalist = 0; Q.railway_militia_loyalty_none = 10;
+Q.barrier_militia_active = 0; Q.barrier_militia_size = 0; Q.barrier_militia_strength = 0; Q.barrier_militia_militancy = 0.6; Q.barrier_militia_loyalty = 65; Q.barrier_militia_supply = 30; Q.barrier_militia_funding = 0;
+Q.barrier_militia_loyalty_b = 70; Q.barrier_militia_loyalty_lsr = 20; Q.barrier_militia_loyalty_m = 0; Q.barrier_militia_loyalty_sr = 0; Q.barrier_militia_loyalty_k = 0; Q.barrier_militia_loyalty_anarchist = 5; Q.barrier_militia_loyalty_maximalist = 0; Q.barrier_militia_loyalty_none = 5;
+Q.kronstadt_militia_active = 1; Q.kronstadt_militia_size = 12; Q.kronstadt_militia_strength = 30; Q.kronstadt_militia_militancy = 1.0; Q.kronstadt_militia_loyalty = 65; Q.kronstadt_militia_supply = 60; Q.kronstadt_militia_funding = 0;
+Q.kronstadt_militia_loyalty_b = 45; Q.kronstadt_militia_loyalty_lsr = 15; Q.kronstadt_militia_loyalty_m = 0; Q.kronstadt_militia_loyalty_sr = 0; Q.kronstadt_militia_loyalty_k = 0; Q.kronstadt_militia_loyalty_anarchist = 30; Q.kronstadt_militia_loyalty_maximalist = 10; Q.kronstadt_militia_loyalty_none = 0;
+Q.latvian_militia_active = 1; Q.latvian_militia_size = 20; Q.latvian_militia_strength = 35; Q.latvian_militia_militancy = 0.9; Q.latvian_militia_loyalty = 75; Q.latvian_militia_supply = 50; Q.latvian_militia_funding = 0;
+Q.latvian_militia_loyalty_b = 80; Q.latvian_militia_loyalty_lsr = 5; Q.latvian_militia_loyalty_m = 0; Q.latvian_militia_loyalty_sr = 0; Q.latvian_militia_loyalty_k = 0; Q.latvian_militia_loyalty_anarchist = 0; Q.latvian_militia_loyalty_maximalist = 0; Q.latvian_militia_loyalty_none = 15;
+Q.police_size = 45; Q.police_strength = 20;
+Q.revolutionary_guard = 0; Q.militia_purged = 0; Q.militia_armed = 0; Q.investigation_departments = 0; Q.militia_militarized = 0;
+Q.policing_focus = ""; Q.policing_campaign_timer = 0; Q.amnesty_timer = 0;
 
 // rural militia...
 Q.rural_militia_strength = 0;
@@ -1050,8 +1071,25 @@ Q.cheka = 0;
 Q.cheka_strength = 0;
 Q.cheka_militancy = 0;
 Q.cheka_loyalty = 0;
-Q.prisoners = 0.024;
-Q.prison_capacity = 0.1;
+// prisoners in thousands
+Q.prisoners_criminal = 25; Q.prisoners_economic = 4; Q.prisoners_political = 5; Q.prisoners_socialist = 0; Q.prisoners_hostages = 0;
+Q.prisoners = 34;
+Q.weekly_arrests = 0;
+// number of facilities of each type (average capacity per facility is in window.prisonFacilities)
+Q.fac_prisons = 220; Q.fac_workhouses = 25; Q.fac_colonies = 0; Q.fac_conc = 0; Q.fac_labor = 0; Q.fac_special = 0;
+Q.prison_capacity = 60;
+// weekly rates per facility type
+Q.prisons_release_rate = 0.04; Q.prisons_death_rate = 0.0008; Q.prisons_escape_rate = 0.001;
+Q.workhouses_release_rate = 0.03; Q.workhouses_death_rate = 0.0006; Q.workhouses_escape_rate = 0.0015;
+Q.colonies_release_rate = 0.025; Q.colonies_death_rate = 0.0005; Q.colonies_escape_rate = 0.003;
+Q.conc_release_rate = 0.012; Q.conc_death_rate = 0.0015; Q.conc_escape_rate = 0.001;
+Q.labor_release_rate = 0.012; Q.labor_death_rate = 0.0015; Q.labor_escape_rate = 0.002;
+Q.special_release_rate = 0.004; Q.special_death_rate = 0.007; Q.special_escape_rate = 0.0001;
+Q.prison_guards = 8;
+Q.strict_sentencing = 0; Q.medical_commission = 0; Q.penal_labor = 0; Q.labor_camps = 0; Q.special_camps = 0;
+// running totals (thousands) and total_deaths (people)
+Q.prisoners_released_total = 0; Q.prison_escapes_total = 0; Q.prison_deaths_total = 0; Q.executions_total = 0;
+Q.total_deaths = 0;
 Q.detention_conditions = 0.3;
 Q.detention_improved = 0;
 Q.revolutionary_tribunals = 0; Q.death_penalty = 0; Q.on_sight = 0; Q.concentration_camps = 0; Q.orphanages = 0;
@@ -1657,6 +1695,8 @@ Q.timers = [//m_party
             'ukrainian_ca',
             'military_disorder',
             'crime_wave',
+            'policing_campaign',
+            'amnesty',
             'enemy_reinforcements',
             'german_offensive',
             'german_waiting',
