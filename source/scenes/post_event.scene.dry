@@ -597,15 +597,91 @@ if (newWeek) {
         Q.instability += m.instability * chekaReach;
         Q.democraticity -= m.democraticity * chekaReach;
     });
-    if (Q.concentration_camps == 1) Q.prisoners += 0.005 * chekaReach;
+
+    // ARRESTS
+    var pf = Math.min(2, window.policingPower(Q) / 30);
+    var threat = 1 + (Math.max(0, Q.k_strength) + Math.max(0, Q.rightist_strength)) / 100;
+    var arrests = { criminal: 0, economic: 0, political: 0, socialist: 0, hostages: 0 };
+    arrests.criminal = 0.015 * Math.max(0, Q.crime) * pf * (Q.investigation_departments == 1 ? 1.25 : 1);
+    arrests.economic = 0.01 * Math.max(0, Q.black_market) * (0.3 + ((Q.barrier_militia_active == 1 ? Q.barrier_militia_strength : 0) +
+        0.5 * (Q.cheka_strength || 0) + 0.2 * (Q.state_militia_active == 1 ? Q.state_militia_strength : 0)) / 20);
+    arrests.political = 0.001 * (Math.max(0, Q.k_strength) + Math.max(0, Q.rightist_strength)) * pf;
+    if (Q.cheka_founded == 1) {
+        var chekaArrests = 0.02 * (Q.cheka || 0) * (0.5 + (Q.cheka_militancy || 0)) * threat;
+        arrests.political += chekaArrests;
+        arrests.economic += 0.3 * chekaArrests;
+        arrests.socialist += chekaArrests * ((Q.anarchists_disarmed == 1 ? 0.1 : 0) + (Q.maximalists_disarmed == 1 ? 0.05 : 0) + (Q.workers_militias_crushed == 1 ? 0.1 : 0));
+        if (Q.hostages == 1) arrests.hostages += 0.15 * chekaArrests;
+    }
+    if (Q.revolutionary_tribunals == 1) { arrests.political *= 1.3; arrests.economic *= 1.5; }
+    if (Q.bourgeois_labor == 1) arrests.economic *= 1.1;
+
+    // POLICING CAMPAIGNS
+    if (Q.policing_campaign_timer > 0) {
+        if (Q.policing_focus == "alcohol") {
+            Q.crime -= 0.3 * pf; Q.instability -= 0.1 * pf; Q.soldiers_unrest += 0.1;
+            arrests.criminal += 0.2 * pf;
+        } else if (Q.policing_focus == "markets") {
+            Q.black_market = Math.max(0, Q.black_market - 0.4 * pf); Q.crime -= 0.1 * pf;
+            Q.peasants_unrest += 0.15; Q.middle_unrest += 0.1;
+            arrests.economic += 0.3 * pf;
+        } else if (Q.policing_focus == "idlers") {
+            Q.crime -= 0.2 * pf; Q.underclass_unrest += 0.2; Q.workers_unrest -= 0.05;
+            arrests.criminal += 0.15 * pf;
+        } else if (Q.policing_focus == "patrols") {
+            Q.crime -= 0.5 * pf; Q.instability -= 0.05 * pf;
+            arrests.criminal += 0.2 * pf;
+        }
+    }
+
+    var executed = arrests.political * ((Q.death_penalty == 1 ? 0.04 : 0) + (Q.on_sight == 1 ? 0.08 : 0));
+    arrests.political -= executed;
+    Q.executions_total += executed;
+    Q.weekly_arrests = 0;
+    window.prisonCategories.forEach(function(c) {
+        Q['prisoners_' + c] = (Q['prisoners_' + c] || 0) + arrests[c];
+        Q.weekly_arrests += arrests[c];
+    });
+    Q.weekly_arrests += executed;
 
     // PRISONS
-    Q.prisoners = Math.max(0, (Q.prisoners || 0) * 0.985);
-    var overcrowding = Q.prison_capacity > 0 ? Math.max(0, Q.prisoners / Q.prison_capacity - 1) : 0;
-    if (overcrowding > 0) {
-        Q.crime += 0.3 * Math.min(2, overcrowding);
-        Q.democraticity -= 0.1 * Math.min(2, overcrowding);
-        Q.detention_conditions = Math.max(0, (Q.detention_conditions || 0) - 0.01 * Math.min(2, overcrowding));
+    var alloc = window.prisonAllocate(Q);
+    var prisonCap = 0, prisonTotal = 0;
+    Object.keys(alloc.cap).forEach(function(k) { prisonCap += alloc.cap[k]; prisonTotal += alloc.occ[k].total; });
+    var occupancy = prisonTotal / Math.max(1, prisonCap);
+    var conditions = Math.max(0, Math.min(1, Q.detention_conditions || 0));
+    var guardRatio = Math.min(1, ((Q.prison_guards || 0) + 0.5 * (Q.cheka || 0)) / Math.max(1, 0.3 * prisonTotal));
+    var releaseMult = 1 + 2 * Math.max(0, occupancy - 0.9);
+    var escapeMult = (1.5 - guardRatio) * (1.3 - 0.6 * conditions);
+    var hungerMult = 1 + Math.max(0, Q.hunger || 0) / 200;
+    var released = 0, died = 0, escaped = 0;
+    Object.keys(window.prisonFacilities).forEach(function(k) {
+        var o = alloc.occ[k];
+        if (o.total <= 0) return;
+        var load = alloc.cap[k] > 0 ? o.total / alloc.cap[k] : 3;
+        var rr = Math.min(0.5, (Q[k + '_release_rate'] || 0) * releaseMult);
+        var dr = Math.min(0.2, (Q[k + '_death_rate'] || 0) * (1 + 2 * Math.max(0, load - 1)) * (1.5 - conditions) * hungerMult);
+        var er = Math.min(0.1, (Q[k + '_escape_rate'] || 0) * escapeMult);
+        window.prisonCategories.forEach(function(c) {
+            var n = o[c];
+            if (n <= 0) return;
+            var r = c == 'hostages' ? n * rr * 0.5 : n * rr;
+            Q['prisoners_' + c] = Math.max(0, Q['prisoners_' + c] - r - n * dr - n * er);
+            released += r; died += n * dr; escaped += n * er;
+        });
+    });
+    Q.prisoners_released_total += released;
+    Q.prison_deaths_total += died;
+    Q.prison_escapes_total += escaped;
+    Q.total_deaths = Math.round(1000 * (Q.prison_deaths_total + Q.executions_total));
+    Q.crime += 2 * escaped;
+    Q.prisoners = 0;
+    window.prisonCategories.forEach(function(c) { Q.prisoners += Q['prisoners_' + c]; });
+    Q.prison_capacity = prisonCap;
+    if (occupancy > 1) {
+        Q.crime += 0.3 * Math.min(2, occupancy - 1);
+        Q.democraticity -= 0.1 * Math.min(2, occupancy - 1);
+        Q.detention_conditions = Math.max(0, conditions - 0.01 * Math.min(2, occupancy - 1));
     }
 }
 
@@ -2264,15 +2340,77 @@ window.economicRecords = Q.economic_records;
 
 
     // militia loyalties are affected by support... /////////
+    var workerParties = ['anarchist', 'maximalist', 'b', 'sdi', 'left_m', 'm', 'right_m', 'lsr', 'sr', 'right_sr', 'popular_socialist', 'k', 'rightist', 'other'];
+    var workerTotal = 0;
+    workerParties.forEach(function(x) { workerTotal += Math.max(0, Q['workers_' + x] || 0); });
+    workerTotal = Math.max(1, workerTotal);
+    Q.workers_b_normalized = 100 * Math.max(0, Q.workers_b) / workerTotal;
+    Q.workers_m_normalized = 100 * (Math.max(0, Q.workers_m) + Math.max(0, Q.workers_left_m) + Math.max(0, Q.workers_right_m)) / workerTotal;
+    Q.workers_sr_normalized = 100 * (Math.max(0, Q.workers_sr) + Math.max(0, Q.workers_right_sr)) / workerTotal;
     if (Q.workers_m_normalized < Q.workers_militia_m_loyalty) {
         Q.workers_militia_m_loyalty -= 1;
-    }
-    if (Q.workers_b_normalized < Q.workers_militia_b_loyalty) {
-        Q.workers_militia_b_loyalty -= 1;
     }
     if (Q.workers_sr_normalized < Q.workers_militia_sr_loyalty) {
         Q.workers_militia_sr_loyalty -= 1;
     }
+
+    // MILITIAS
+    var milCap = { state: 150, city: 60, workers: 250, railway: 70, barrier: 40, kronstadt: 15, latvian: 35 };
+    var milSupplyBase = { state: 20, city: 20, workers: 25, railway: 20, barrier: 20, kronstadt: 55, latvian: 50 };
+    var milPay = {};
+    window.militiaUnits.forEach(function(u) {
+        if (Q[u + '_militia_active'] != 1 || Q[u + '_militia_size'] <= 0) return;
+        var paid = window.militiaPaid.indexOf(u) >= 0;
+        window.militiaSetMinFunding(Q, u);
+        var size = Q[u + '_militia_size'];
+        var pay = (Q[u + '_militia_funding'] || 0) / (size / 75);
+        var r = paid ? pay : 0.75 + pay;
+        milPay[u] = r;
+        var supplyTarget = milSupplyBase[u] + 45 * Math.min(1.6, pay) + (Q.militia_armed == 1 && (u == 'state' || u == 'city') ? 15 : 0);
+        Q[u + '_militia_supply'] += 0.1 * (Math.min(100, supplyTarget) - Q[u + '_militia_supply']);
+        var g = u == 'workers' ? -0.003 + 0.02 * (r - 0.75) : (paid ? 0.03 * (r - 0.8) : 0.02 * (r - 0.75));
+        g = Math.max(-0.02, Math.min(0.02, g));
+        if (g > 0) g *= Math.max(0, 1 - size / milCap[u]);
+        var q = (paid ? 0.004 : 0.002) * (r - 0.75) + 0.002 * (Q[u + '_militia_supply'] - 50) / 50;
+        q = Math.max(-0.01, Math.min(0.01, q));
+        Q[u + '_militia_size'] = size * (1 + g);
+        Q[u + '_militia_strength'] = Math.max(0, Q[u + '_militia_strength'] * (1 + g) * (1 + q));
+    });
+    var effInt = Q.efficacy_internal || 0;
+    var payOf = function(u) { return milPay[u] === undefined ? 0.75 : milPay[u]; };
+    var milTargets = {
+        state: 55 + 20 * (payOf('state') - 0.75) + 10 * effInt + 10 * (Q.militia_paid == 1) + 10 * (Q.militia_purged == 1) + 10 * (Q.militia_militarized == 1),
+        city: 45 + 20 * (payOf('city') - 0.75) + 10 * effInt + 10 * (Q.militia_paid == 1) + 10 * (Q.imperial_police == 1) + 10 * (Q.militia_purged == 1),
+        workers: 20 + 1.4 * Q.workers_b_normalized - 0.4 * (Q.workers_unrest - 40) + 10 * (payOf('workers') - 0.75),
+        railway: 45 + 20 * (payOf('railway') - 0.75) - 0.2 * (Q.workers_unrest - 40),
+        barrier: 60 + 20 * (payOf('barrier') - 0.75) + 10 * effInt,
+        kronstadt: 65 + 15 * (payOf('kronstadt') - 0.75) - 0.3 * Math.max(0, Q.workers_unrest - 40) - 15 * (Q.anarchists_disarmed == 1),
+        latvian: 75 + 15 * (payOf('latvian') - 0.75)
+    };
+    var milSpeed = { state: [0.1, 0.02], city: [0.1, 0.02], workers: [0.25, 0.25], railway: [0.1, 0.05], barrier: [0.1, 0.05], kronstadt: [0.15, 0.15], latvian: [0.05, 0.05] };
+    window.militiaUnits.forEach(function(u) {
+        if (Q[u + '_militia_active'] != 1) return;
+        var gap = Math.max(0, Math.min(100, milTargets[u])) - Q[u + '_militia_loyalty'];
+        Q[u + '_militia_loyalty'] += gap * (gap > 0 ? milSpeed[u][0] : milSpeed[u][1]);
+    });
+    if (Q.last_workers_unrest_wm !== undefined && Q.workers_unrest > Q.last_workers_unrest_wm) {
+        Q.workers_militia_loyalty -= 0.5 * (Q.workers_unrest - Q.last_workers_unrest_wm);
+    }
+    Q.last_workers_unrest_wm = Q.workers_unrest;
+    var wmSympathy = { b: Q.workers_b, lsr: Q.workers_lsr, m: Q.workers_m + Q.workers_left_m + Q.workers_right_m + Q.workers_sdi,
+        sr: Q.workers_sr + Q.workers_right_sr + Q.workers_popular_socialist, k: Q.workers_k + Q.workers_rightist,
+        anarchist: Q.workers_anarchist, maximalist: Q.workers_maximalist, none: Q.workers_other };
+    window.militiaParties.forEach(function(x) {
+        var share = 100 * Math.max(0, wmSympathy[x] || 0) / workerTotal;
+        Q['workers_militia_loyalty_' + x] += 0.05 * (share - Q['workers_militia_loyalty_' + x]);
+    });
+    window.militiaUnits.forEach(function(u) {
+        Q[u + '_militia_loyalty'] = Math.max(0, Math.min(100, Q[u + '_militia_loyalty']));
+    });
+    Q.workers_militia_b_loyalty = Q.workers_militia_loyalty;
+    Q.city_militia_b_loyalty = Q.city_militia_loyalty;
+    Q.police_size = (Q.state_militia_active == 1 ? Q.state_militia_size : 0) + (Q.city_militia_active == 1 ? Q.city_militia_size : 0);
+    Q.police_strength = (Q.state_militia_active == 1 ? Q.state_militia_strength : 0) + (Q.city_militia_active == 1 ? Q.city_militia_strength : 0);
     // War exhaustion changes - increase by 1 every week
     if (!Q.is_armistice && !Q.is_peace && !Q.allied_victory && Q.month >= 4) {
         Q.war_weariness += 1;
