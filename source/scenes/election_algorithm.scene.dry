@@ -206,71 +206,8 @@ go-to: jumpScene
 @all_russian_soviet_overhaul
 title: All-Russian Soviet Elections
 on-arrival: {!
-// the calculation itself lives in window.computeAllRussianSoviet (post_event.scene.dry),
-// which the weekly support graph also uses, so the two always agree
-var res = window.computeAllRussianSoviet(Q);
-var soviet_group_names = ["workers", "soldiers", "peasants", "unions", "city"];
-
-// normalized class voting amounts (0 to 100)
-var congress_classes = ["workers", "soldiers", "peasants", "kulaks", "middle", "intelligentsia"];
-for (var c of congress_classes) {
-    var class_votes = 0;
-    for (var party of Q.parties) {
-        if (party == "none") {
-            continue;
-        }
-        if (!Q[c+'_'+party] || Q[c+'_'+party] < 0) {
-            Q[c+'_'+party] = 0;
-        }
-        class_votes += Q[c+'_'+party];
-    }
-    if (class_votes <= 0) { class_votes = 1; }
-    for (var party of Q.parties) {
-        Q[c + '_' + party + '_normalized'] = 100*Q[c+'_'+party]/class_votes;
-        Q[c + '_' + party + '_display'] = Math.round(100*Q[c+'_'+party]/class_votes);
-    }
-}
-
-// soviets held by each party, in total and by kind of soviet
-Q.none_soviets = 0;
-for (var party of Q.parties) {
-    if (party == "none") {
-        continue;
-    }
-    Q[party + '_soviets'] = res.soviets[party];
-    for (var group of soviet_group_names) {
-        Q[party + '_soviets_' + group] = Math.round(10 * res.byGroup[group][party]) / 10;
-    }
-}
-Q.soviets_total = res.total_raw;
-var total_soviets = res.total;
-var held = res.held;
-
-// 2. size of the congress, grows with the number of soviets unless it has been fixed
-Q.congress_seats = Q.congress_seats_fixed > 0 ? Q.congress_seats_fixed : Math.round(Q.congress_seats_base * total_soviets / Q.congress_soviets_base);
-
-// 3. delegates in proportion to soviets held, largest remainders get the leftover seats
-var seated = 0;
-var remainders = [];
-for (var party of Q.parties) {
-    if (party == "none") {
-        continue;
-    }
-    Q[party + '_soviet_normalized'] = Q[party + '_soviets'] / held;
-    Q[party + '_soviet_votes_dec'] = Math.round(Q[party + '_soviet_normalized'] * 1000) / 10;
-    Q[party + '_soviet_votes'] = Math.round(Q[party + '_soviet_normalized'] * 100);
-    Q[party + '_soviet_votes_disp'] = Q[party + '_soviet_votes_dec'].toFixed(1);
-    Q[party + '_soviets'] = Math.round(10 * Q[party + '_soviets']) / 10;
-
-    var exact = Q[party + '_soviet_normalized'] * Q.congress_seats;
-    Q[party + '_congress_seats'] = Math.floor(exact);
-    seated += Q[party + '_congress_seats'];
-    remainders.push({ party: party, left: exact - Math.floor(exact) });
-}
-remainders.sort(function(a, b) { return b.left - a.left; });
-for (var i = 0; i < Q.congress_seats - seated && i < remainders.length; i++) {
-    Q[remainders[i].party + '_congress_seats'] += 1;
-}
+// province-by-province elections, delegations and attendance live in window.congressElection (game.js)
+window.congressElection(Q);
 !}
 go-to: jumpScene
 
