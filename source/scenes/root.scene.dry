@@ -1350,10 +1350,22 @@ Q.soviets_soldiers = 110;
 Q.soviets_peasants = 0;
 Q.soviets_unions = 0;
 Q.soviets_city = 0;
-// 720 delegates for 420 soviets, grows in step with the soviets. set congress_seats_fixed to force a size
+// CONGRESS OF SOVIETS (window.congressElection)
+// size = congress_seats_base x population held / congress_pop_reference (millions held at game start),
+// at least congress_seats_min, plus congress_seats_adjust; congress_seats_fixed forces a size
 Q.congress_seats_base = 720;
-Q.congress_soviets_base = 420;
+Q.congress_seats_min = 300;
+Q.congress_pop_reference = 43.6;
 Q.congress_seats_fixed = 0;
+Q.congress_seats_adjust = 0;
+// delegates reach the congress if travel ability (congress_travel_ability x transport x stability x local conditions x organisation) covers the province's distance
+Q.congress_travel_ability = 6;
+Q.congress_travel_bonus = 0;
+// seats reserved for particular bodies, e.g. { vikzhel: { seats: 20, shares: { m: 0.4, sr: 0.3, b: 0.2, other: 0.1 } } }
+Q.congress_allotments = {};
+// mandate apportionment: urban soviets get mandate_ratio times the weight of rural ones
+Q.mandate_apportionment = 0;
+Q.mandate_ratio = 5;
 Q.soviet_parties = ['left_m', 'm', 'right_m', 'sdi', 'b', 'lsr', 'sr', 'anarchist', 'maximalist', 'other'];
 Q.parties = ['anarchist', 'maximalist', 'b', 'sdi', 'left_m', 'm', 'right_m', 'lsr', 'sr', 'right_sr', 'popular_socialist', 'k', 'rightist', 'other', 'none'];
 Q.minority_parties = ['ukrainian_sr', 'alash', 'musavat', 'dashnak', 'jewish_socialists', 'jewish_national_list', 'muslim_socialists', 'turkic_muslim_parties', 'cossacks'];
