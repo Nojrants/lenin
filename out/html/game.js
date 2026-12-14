@@ -656,176 +656,461 @@ window.mapDevastationDecay = 1;
 
 
 // demographics and soviets
+// pop: millions in 1917 (1897 census totals, grown to 1917 and adjusted for wartime industry, refugees and occupation; soldiers stationed included)
+// classes: % of the province; bias: multipliers on national party support (1 = none)
+// soviets: coverage 0-1 of each type of soviet (union = share of workers unionized)
+// ethnic: % by mother tongue, simplified from the 1897 census; distance: cost of reaching the Congress; delegates: boost to the delegation
 window.mapClassOrder = ['elites', 'middle', 'clergy', 'workers', 'peasants',
     'kulaks', 'soldiers', 'intelligentsia', 'underclass', 'students'];
 
 window.mapDemographics = {
-    finland: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    volhynia: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.5, workers: 2, peasants: 62, kulaks: 4, soldiers: 20, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    bessarabia: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.5, workers: 2, peasants: 62, kulaks: 4, soldiers: 20, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    podolia: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.5, workers: 2, peasants: 62, kulaks: 4, soldiers: 20, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    petrograd: { pop: 5, soviet_power: 90,
-        classes: { elites: 4, middle: 15, clergy: 0.5, workers: 30, peasants: 4, kulaks: 0.5, soldiers: 20, intelligentsia: 6, underclass: 17, students: 3 } },
-    novgorod: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    chernigov: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    smolensk: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.5, workers: 2, peasants: 62, kulaks: 4, soldiers: 20, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    tver: { pop: 2, soviet_power: 45,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    yekaterinoslav: { pop: 2, soviet_power: 45,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    kaluga: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    kharkov: { pop: 2, soviet_power: 45,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    moscow: { pop: 5, soviet_power: 85,
-        classes: { elites: 4, middle: 15, clergy: 0.5, workers: 30, peasants: 4, kulaks: 0.5, soldiers: 20, intelligentsia: 6, underclass: 17, students: 3 } },
-    kyiv: { pop: 2, soviet_power: 40,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    mogilev: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.5, workers: 2, peasants: 62, kulaks: 4, soldiers: 20, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    tula: { pop: 2, soviet_power: 40,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    vitebsk: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.5, workers: 2, peasants: 62, kulaks: 4, soldiers: 20, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    orel: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    kursk: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    kherson: { pop: 2, soviet_power: 35,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    pskov: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.5, workers: 2, peasants: 62, kulaks: 4, soldiers: 20, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    poltava: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    arkhangelsk: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    crimea: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    kuban: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    yaroslavl: { pop: 2, soviet_power: 40,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    voronezh: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    vladimir: { pop: 2, soviet_power: 45,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    don: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    vologda: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    tambov: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    ryazan: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    kostroma: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    georgia: { pop: 1.84, soviet_power: 10,
-        classes: { elites: 1.124, middle: 6.19, clergy: 0.514, workers: 16.19, peasants: 73.333, kulaks: 0.0, soldiers: 0.952, intelligentsia: 0.714, underclass: 0.886, students: 0.095 } },
-    batumi: { pop: 0.15, soviet_power: 10,
-        classes: { elites: 1.124, middle: 6.19, clergy: 0.514, workers: 16.19, peasants: 73.333, kulaks: 0.0, soldiers: 0.952, intelligentsia: 0.714, underclass: 0.886, students: 0.095 } },
-    sukhumi: { pop: 0.11, soviet_power: 10,
-        classes: { elites: 1.124, middle: 6.19, clergy: 0.514, workers: 16.19, peasants: 73.333, kulaks: 0.0, soldiers: 0.952, intelligentsia: 0.714, underclass: 0.886, students: 0.095 } },
-    stavropol: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    kars: { pop: 0.252, soviet_power: 10,
-        classes: { elites: 0.476, middle: 0.833, clergy: 0.437, workers: 1.984, peasants: 91.27, kulaks: 0.0, soldiers: 3.968, intelligentsia: 0.198, underclass: 0.794, students: 0.04 } },
-    nizhny: { pop: 2, soviet_power: 45,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    terek: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    saratov: { pop: 2, soviet_power: 40,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    penza: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    armenia: { pop: 0.8, soviet_power: 10,
-        classes: { elites: 0.8, middle: 0.25, clergy: 0.675, workers: 8.75, peasants: 87.5, kulaks: 0.0, soldiers: 1.0, intelligentsia: 0.375, underclass: 0.6, students: 0.05 } },
-    western_armenia: { pop: 0.8, soviet_power: 10,
-        classes: { elites: 0.8, middle: 0.25, clergy: 0.675, workers: 8.75, peasants: 87.5, kulaks: 0.0, soldiers: 1.0, intelligentsia: 0.375, underclass: 0.6, students: 0.05 } },
-    anatolia: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    kurdistan: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    iran: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    astrakhan: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    azerbaijan: { pop: 0.85, soviet_power: 10,
-        classes: { elites: 1.576, middle: 1.012, clergy: 0.059, workers: 20.0, peasants: 74.118, kulaks: 0.0, soldiers: 1.176, intelligentsia: 0.706, underclass: 1.176, students: 0.176 } },
-    simbirsk: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    dagestan: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    samara: { pop: 2, soviet_power: 35,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    vyatka: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    kazan: { pop: 2, soviet_power: 35,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    uralsk: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    transcaspian: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    ufa: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    olonets: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    yekaterinburg: { pop: 2, soviet_power: 40,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    orenburg: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    turgai: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    khiva: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    syr_darya: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    tobolsk: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    bukhara: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    akmolinsk: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    samarkhand: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    ferghana: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    semipalatinsk: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    siberia: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    semirechye: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    tomsk: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    estonia: { pop: 2, soviet_power: 10,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    latvia: { pop: 2, soviet_power: 45,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    lithuania: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.5, workers: 2, peasants: 62, kulaks: 4, soldiers: 20, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    vilna: { pop: 2, soviet_power: 10,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    minsk: { pop: 2, soviet_power: 40,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    poland: { pop: 2, soviet_power: 10,
-        classes: { elites: 3, middle: 12, clergy: 0.6, workers: 25, peasants: 25, kulaks: 2, soldiers: 12, intelligentsia: 5, underclass: 13, students: 1.4 } },
-    grodno: { pop: 1, soviet_power: 20,
-        classes: { elites: 1, middle: 3, clergy: 0.5, workers: 2, peasants: 62, kulaks: 4, soldiers: 20, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    taurida: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } },
-    karelia: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    murmansk: { pop: 0.4, soviet_power: 3,
-        classes: { elites: 0.5, middle: 2, clergy: 0.4, workers: 1, peasants: 85, kulaks: 5, soldiers: 3, intelligentsia: 0.5, underclass: 2.5, students: 0.1 } },
-    perm: { pop: 1, soviet_power: 10,
-        classes: { elites: 1, middle: 3, clergy: 0.6, workers: 2, peasants: 78, kulaks: 6, soldiers: 5, intelligentsia: 1, underclass: 3, students: 0.2 } }
+    finland: { pop: 3.38, distance: 2, delegates: 1,
+        classes: { elites: 1.6, middle: 5.2, clergy: 0.5, workers: 6.5, peasants: 66, kulaks: 11.7, soldiers: 2.4, intelligentsia: 1.6, underclass: 4.2, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.2, garrison: 0.9, peasant: 0, city: 0.05, unemployed: 0, union: 0.5 },
+        ethnic: { russians: 2, finns: 86, others: 12 } },
+    volhynia: { pop: 4, distance: 3, delegates: 1,
+        classes: { elites: 1, middle: 2.7, clergy: 0.4, workers: 0.8, peasants: 62.9, kulaks: 4, soldiers: 25, intelligentsia: 0.7, underclass: 2.5, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.3, garrison: 0.9, peasant: 0.08, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 4, ukrainians: 72, poles: 6, jews: 13, germans: 3, others: 2 } },
+    bessarabia: { pop: 3, distance: 3, delegates: 1,
+        classes: { elites: 1.2, middle: 3.7, clergy: 0.4, workers: 0.7, peasants: 60.9, kulaks: 5.3, soldiers: 23.3, intelligentsia: 1.1, underclass: 3.1, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.35, garrison: 0.9, peasant: 0.08, city: 0.03, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 8, ukrainians: 20, jews: 12, germans: 3, moldovans: 48, others: 9 } },
+    podolia: { pop: 4.5, distance: 3, delegates: 1,
+        classes: { elites: 1.1, middle: 3, clergy: 0.4, workers: 0.9, peasants: 66.6, kulaks: 4.3, soldiers: 20, intelligentsia: 0.8, underclass: 2.8, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.35, garrison: 0.9, peasant: 0.08, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 3, ukrainians: 81, poles: 2, jews: 12, moldovans: 2 } },
+    petrograd: { pop: 3.55, distance: 1, delegates: 1.5,
+        classes: { elites: 3.5, middle: 16.1, clergy: 0.5, workers: 28.2, peasants: 23.4, kulaks: 1, soldiers: 9.9, intelligentsia: 5.6, underclass: 10, students: 1.9 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.9, garrison: 0.9, peasant: 0.15, city: 0.5, unemployed: 0.05, union: 0.7 },
+        ethnic: { russians: 87, poles: 2, jews: 1, germans: 2.5, latvians: 1, estonians: 1.5, finns: 3, others: 2 } },
+    novgorod: { pop: 1.64, distance: 1, delegates: 1,
+        classes: { elites: 1.2, middle: 3.5, clergy: 0.5, workers: 2.4, peasants: 82.1, kulaks: 3.4, soldiers: 2.4, intelligentsia: 0.9, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.5, garrison: 0.7, peasant: 0.1, city: 0.03, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 94, estonians: 1, finns: 3, others: 2 } },
+    chernigov: { pop: 2.85, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 3.5, clergy: 0.5, workers: 1.4, peasants: 80.2, kulaks: 7, soldiers: 1.8, intelligentsia: 0.9, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.7, peasant: 0.12, city: 0.03, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 21, ukrainians: 66, belarusians: 6, jews: 5, others: 2 } },
+    smolensk: { pop: 1.93, distance: 1, delegates: 1,
+        classes: { elites: 1.3, middle: 3.6, clergy: 0.5, workers: 2.1, peasants: 79.7, kulaks: 4.2, soldiers: 4.1, intelligentsia: 1, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.5, garrison: 0.75, peasant: 0.12, city: 0.03, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 85, belarusians: 13, poles: 1, jews: 1 } },
+    tver: { pop: 2.19, distance: 1, delegates: 1,
+        classes: { elites: 1.4, middle: 4.1, clergy: 0.5, workers: 5.5, peasants: 77.5, kulaks: 4.1, soldiers: 1.8, intelligentsia: 1.2, underclass: 3.6, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.7, garrison: 0.7, peasant: 0.15, city: 0.05, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 92, finns: 7, others: 1 } },
+    yekaterinoslav: { pop: 3.26, distance: 3, delegates: 1,
+        classes: { elites: 1.6, middle: 5.6, clergy: 0.5, workers: 13.5, peasants: 60.4, kulaks: 9.8, soldiers: 1.8, intelligentsia: 1.7, underclass: 4.5, students: 0.5 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.75, garrison: 0.75, peasant: 0.1, city: 0.05, unemployed: 0, union: 0.35 },
+        ethnic: { russians: 17, ukrainians: 69, jews: 5, germans: 4, others: 5 } },
+    kaluga: { pop: 1.37, distance: 1, delegates: 1,
+        classes: { elites: 1.3, middle: 3.5, clergy: 0.5, workers: 3.6, peasants: 80.9, kulaks: 4.3, soldiers: 1.5, intelligentsia: 0.9, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.55, garrison: 0.6, peasant: 0.1, city: 0.03, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 99, others: 1 } },
+    kharkov: { pop: 3.27, distance: 2, delegates: 1,
+        classes: { elites: 1.5, middle: 5, clergy: 0.5, workers: 4.9, peasants: 72, kulaks: 8, soldiers: 2.1, intelligentsia: 1.5, underclass: 4.1, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.7, garrison: 0.75, peasant: 0.12, city: 0.05, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 18, ukrainians: 80, jews: 1, others: 1 } },
+    moscow: { pop: 3.6, distance: 1, delegates: 1.5,
+        classes: { elites: 3.2, middle: 14.1, clergy: 0.5, workers: 25, peasants: 36, kulaks: 1.5, soldiers: 4.2, intelligentsia: 4.8, underclass: 9.1, students: 1.7 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.85, garrison: 0.85, peasant: 0.2, city: 0.4, unemployed: 0.03, union: 0.55 },
+        ethnic: { russians: 96, poles: 1, jews: 1, germans: 1, others: 1 } },
+    kyiv: { pop: 4.45, distance: 3, delegates: 1,
+        classes: { elites: 1.5, middle: 4.7, clergy: 0.5, workers: 3.1, peasants: 75.5, kulaks: 5.7, soldiers: 3.4, intelligentsia: 1.4, underclass: 3.9, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.55, garrison: 0.75, peasant: 0.12, city: 0.04, unemployed: 0, union: 0.25 },
+        ethnic: { russians: 6, ukrainians: 79, poles: 3, jews: 12 } },
+    mogilev: { pop: 2.15, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 3.7, clergy: 0.5, workers: 0.9, peasants: 79.6, kulaks: 2.5, soldiers: 7, intelligentsia: 1, underclass: 3.3, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.8, peasant: 0.08, city: 0.03, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 4, belarusians: 82, poles: 1, jews: 12, others: 1 } },
+    tula: { pop: 1.79, distance: 1, delegates: 1,
+        classes: { elites: 1.4, middle: 4.3, clergy: 0.5, workers: 6.7, peasants: 74.8, kulaks: 4.8, soldiers: 2.2, intelligentsia: 1.3, underclass: 3.7, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.75, garrison: 0.7, peasant: 0.15, city: 0.06, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 99, others: 1 } },
+    vitebsk: { pop: 2.1, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 4, clergy: 0.4, workers: 1.9, peasants: 68.7, kulaks: 2.1, soldiers: 16.7, intelligentsia: 1.2, underclass: 3.4, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.5, garrison: 0.85, peasant: 0.1, city: 0.04, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 13, belarusians: 53, poles: 3, jews: 12, latvians: 18, others: 1 } },
+    orel: { pop: 2.49, distance: 1, delegates: 1,
+        classes: { elites: 1.3, middle: 3.5, clergy: 0.5, workers: 2.8, peasants: 80.1, kulaks: 6, soldiers: 1.4, intelligentsia: 0.9, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.55, garrison: 0.65, peasant: 0.1, city: 0.03, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 99, others: 1 } },
+    kursk: { pop: 3.04, distance: 2, delegates: 1,
+        classes: { elites: 1.2, middle: 3.3, clergy: 0.5, workers: 1.3, peasants: 81.2, kulaks: 7.1, soldiers: 1.2, intelligentsia: 0.9, underclass: 3.2, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.65, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 77, ukrainians: 22, others: 1 } },
+    kherson: { pop: 3.95, distance: 3, delegates: 1,
+        classes: { elites: 2, middle: 7.7, clergy: 0.5, workers: 6.1, peasants: 60, kulaks: 9.8, soldiers: 5.1, intelligentsia: 2.5, underclass: 5.6, students: 0.8 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.7, garrison: 0.8, peasant: 0.1, city: 0.1, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 21, ukrainians: 53, poles: 2, jews: 12, germans: 4, moldovans: 5, others: 3 } },
+    pskov: { pop: 1.8, distance: 1, delegates: 1,
+        classes: { elites: 0.9, middle: 2.4, clergy: 0.4, workers: 1.1, peasants: 61.8, kulaks: 2.6, soldiers: 27.8, intelligentsia: 0.6, underclass: 2.3, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.4, garrison: 0.9, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 95, latvians: 1, estonians: 1, others: 3 } },
+    poltava: { pop: 3.44, distance: 3, delegates: 1,
+        classes: { elites: 1.3, middle: 3.7, clergy: 0.5, workers: 0.9, peasants: 79, kulaks: 8.8, soldiers: 1.2, intelligentsia: 1, underclass: 3.4, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.4, garrison: 0.65, peasant: 0.12, city: 0.03, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 3, ukrainians: 93, jews: 4 } },
+    arkhangelsk: { pop: 0.44, distance: 3, delegates: 1,
+        classes: { elites: 1.4, middle: 4.4, clergy: 0.5, workers: 11.4, peasants: 70.2, kulaks: 2.2, soldiers: 4.5, intelligentsia: 1.3, underclass: 3.8, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.5, garrison: 0.6, peasant: 0.05, city: 0.03, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 88, finns: 4, finno_ugric: 5, others: 3 } },
+    crimea: { pop: 0.83, distance: 3, delegates: 1,
+        classes: { elites: 2.3, middle: 9.8, clergy: 0.5, workers: 7.2, peasants: 52.5, kulaks: 7.2, soldiers: 9.6, intelligentsia: 3.3, underclass: 6.6, students: 1.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.65, garrison: 0.9, peasant: 0.08, city: 0.08, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 45, ukrainians: 12, jews: 6, germans: 5, tatars: 26, others: 6 } },
+    kuban: { pop: 2.98, distance: 4, delegates: 1,
+        classes: { elites: 1.4, middle: 4.1, clergy: 0.5, workers: 1.7, peasants: 63.5, kulaks: 21.2, soldiers: 2.7, intelligentsia: 1.2, underclass: 3.6, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.5, garrison: 0.7, peasant: 0.06, city: 0.03, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 43, ukrainians: 47, caucasians: 6, others: 4 } },
+    yaroslavl: { pop: 1.32, distance: 1, delegates: 1,
+        classes: { elites: 1.6, middle: 5.4, clergy: 0.5, workers: 8.3, peasants: 72, kulaks: 3.8, soldiers: 1.9, intelligentsia: 1.6, underclass: 4.3, students: 0.5 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.75, garrison: 0.7, peasant: 0.15, city: 0.08, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 99, others: 1 } },
+    voronezh: { pop: 3.29, distance: 2, delegates: 1,
+        classes: { elites: 1.2, middle: 3.3, clergy: 0.5, workers: 1.2, peasants: 80.4, kulaks: 8, soldiers: 1.2, intelligentsia: 0.9, underclass: 3.2, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.65, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 63, ukrainians: 36, others: 1 } },
+    vladimir: { pop: 1.88, distance: 1, delegates: 1,
+        classes: { elites: 1.5, middle: 5, clergy: 0.5, workers: 24.5, peasants: 58.5, kulaks: 2.4, soldiers: 1.6, intelligentsia: 1.5, underclass: 4.1, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.85, garrison: 0.7, peasant: 0.15, city: 0.08, unemployed: 0, union: 0.35 },
+        ethnic: { russians: 99, others: 1 } },
+    don: { pop: 3.72, distance: 3, delegates: 1,
+        classes: { elites: 1.4, middle: 4.5, clergy: 0.5, workers: 8.1, peasants: 59.9, kulaks: 16.9, soldiers: 3.2, intelligentsia: 1.3, underclass: 3.8, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.6, garrison: 0.7, peasant: 0.08, city: 0.05, unemployed: 0, union: 0.25 },
+        ethnic: { russians: 67, ukrainians: 29, others: 4 } },
+    vologda: { pop: 1.56, distance: 2, delegates: 1,
+        classes: { elites: 1.1, middle: 2.9, clergy: 0.5, workers: 1.9, peasants: 85.3, kulaks: 3.6, soldiers: 1, intelligentsia: 0.7, underclass: 3, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.4, garrison: 0.6, peasant: 0.08, city: 0.02, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 92, finno_ugric: 8 } },
+    tambov: { pop: 3.29, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 3.5, clergy: 0.5, workers: 1.2, peasants: 80.8, kulaks: 7, soldiers: 1.2, intelligentsia: 0.9, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.65, peasant: 0.12, city: 0.02, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 94, tatars: 1, finno_ugric: 5 } },
+    ryazan: { pop: 2.23, distance: 1, delegates: 1,
+        classes: { elites: 1.3, middle: 3.5, clergy: 0.5, workers: 2.2, peasants: 81.5, kulaks: 5.2, soldiers: 1.3, intelligentsia: 0.9, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.55, garrison: 0.6, peasant: 0.12, city: 0.03, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 99, others: 1 } },
+    kostroma: { pop: 1.66, distance: 1, delegates: 1,
+        classes: { elites: 1.3, middle: 3.7, clergy: 0.5, workers: 10.8, peasants: 74.9, kulaks: 3.1, soldiers: 0.9, intelligentsia: 1, underclass: 3.4, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.7, garrison: 0.6, peasant: 0.1, city: 0.05, unemployed: 0, union: 0.25 },
+        ethnic: { russians: 99, others: 1 } },
+    georgia: { pop: 2.48, distance: 5, delegates: 1,
+        classes: { elites: 1.5, middle: 5.1, clergy: 0.5, workers: 3.2, peasants: 75.4, kulaks: 4.8, soldiers: 3.2, intelligentsia: 1.5, underclass: 4.2, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.5, garrison: 0.75, peasant: 0.05, city: 0.05, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 6, azeris: 6, georgians: 66, armenians: 14, caucasians: 4, others: 4 } },
+    batumi: { pop: 0.23, distance: 5, delegates: 1,
+        classes: { elites: 1.4, middle: 4.6, clergy: 0.4, workers: 8.7, peasants: 62.3, kulaks: 4, soldiers: 13, intelligentsia: 1.4, underclass: 3.7, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.4, garrison: 0.7, peasant: 0.03, city: 0.03, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 10, georgians: 55, armenians: 10, others: 25 } },
+    sukhumi: { pop: 0.16, distance: 5, delegates: 1,
+        classes: { elites: 1.2, middle: 3.4, clergy: 0.5, workers: 3.6, peasants: 73.2, kulaks: 4.7, soldiers: 9.1, intelligentsia: 0.9, underclass: 3.1, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.3, garrison: 0.6, peasant: 0.03, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 6, georgians: 25, armenians: 8, caucasians: 55, others: 6 } },
+    western_armenia: { pop: 0.65, distance: 6, delegates: 1,
+        classes: { elites: 0.7, middle: 1.9, clergy: 0.3, workers: 0.6, peasants: 52.7, kulaks: 2.8, soldiers: 38.5, intelligentsia: 0.5, underclass: 1.9, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.05, garrison: 0.8, peasant: 0, city: 0, unemployed: 0, union: 0 },
+        ethnic: { russians: 5, armenians: 20, others: 75 } },
+    anatolia: { pop: 5, distance: 6, delegates: 1,
+        classes: { elites: 1.5, middle: 4.6, clergy: 0.5, workers: 1.2, peasants: 79.6, kulaks: 6.9, soldiers: 0, intelligentsia: 1.4, underclass: 3.9, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0, garrison: 0, peasant: 0, city: 0, unemployed: 0, union: 0 },
+        ethnic: { armenians: 5, caucasians: 5, others: 90 } },
+    kurdistan: { pop: 1, distance: 6, delegates: 1,
+        classes: { elites: 1.2, middle: 3.1, clergy: 0.5, workers: 0.4, peasants: 86.2, kulaks: 4.5, soldiers: 0, intelligentsia: 0.8, underclass: 3.1, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0, garrison: 0, peasant: 0, city: 0, unemployed: 0, union: 0 },
+        ethnic: { armenians: 5, others: 95 } },
+    iran: { pop: 3.06, distance: 6, delegates: 1,
+        classes: { elites: 1.6, middle: 5.2, clergy: 0.5, workers: 0.7, peasants: 77.2, kulaks: 6.7, soldiers: 2, intelligentsia: 1.6, underclass: 4.2, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0, garrison: 0.6, peasant: 0, city: 0, unemployed: 0, union: 0 },
+        ethnic: { azeris: 40, others: 60 } },
+    stavropol: { pop: 1.27, distance: 4, delegates: 1,
+        classes: { elites: 1.2, middle: 3.3, clergy: 0.5, workers: 0.8, peasants: 74.3, kulaks: 14.2, soldiers: 1.6, intelligentsia: 0.9, underclass: 3.2, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.35, garrison: 0.6, peasant: 0.06, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 56, ukrainians: 37, other_turkic: 4, others: 3 } },
+    kars: { pop: 0.41, distance: 5, delegates: 1,
+        classes: { elites: 1.1, middle: 3.2, clergy: 0.4, workers: 1.5, peasants: 69.1, kulaks: 6, soldiers: 14.6, intelligentsia: 0.9, underclass: 3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.2, garrison: 0.75, peasant: 0.02, city: 0.02, unemployed: 0, union: 0.05 },
+        ethnic: { russians: 11, azeris: 10, georgians: 4, armenians: 30, others: 45 } },
+    nizhny: { pop: 1.99, distance: 1, delegates: 1,
+        classes: { elites: 1.5, middle: 4.5, clergy: 0.5, workers: 8, peasants: 74, kulaks: 3.9, soldiers: 2, intelligentsia: 1.3, underclass: 3.9, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.75, garrison: 0.7, peasant: 0.15, city: 0.06, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 93, tatars: 2, finno_ugric: 5 } },
+    terek: { pop: 1.29, distance: 4, delegates: 1,
+        classes: { elites: 1.5, middle: 4.9, clergy: 0.5, workers: 3.9, peasants: 65.7, kulaks: 14.4, soldiers: 3.1, intelligentsia: 1.5, underclass: 4.1, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.65, peasant: 0.05, city: 0.03, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 28, other_turkic: 7, armenians: 2, caucasians: 60, others: 3 } },
+    saratov: { pop: 3.06, distance: 2, delegates: 1,
+        classes: { elites: 1.5, middle: 4.8, clergy: 0.5, workers: 2.6, peasants: 74.6, kulaks: 8.3, soldiers: 2, intelligentsia: 1.4, underclass: 4, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.6, garrison: 0.7, peasant: 0.12, city: 0.04, unemployed: 0, union: 0.25 },
+        ethnic: { russians: 79, ukrainians: 6, germans: 7, tatars: 3, finno_ugric: 4, others: 1 } },
+    penza: { pop: 1.77, distance: 2, delegates: 1,
+        classes: { elites: 1.2, middle: 3.3, clergy: 0.5, workers: 1.7, peasants: 81.6, kulaks: 6.1, soldiers: 1.4, intelligentsia: 0.9, underclass: 3.2, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.6, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 78, tatars: 9, finno_ugric: 12, others: 1 } },
+    armenia: { pop: 1.13, distance: 5, delegates: 1,
+        classes: { elites: 1.4, middle: 4.1, clergy: 0.5, workers: 1.4, peasants: 79.8, kulaks: 5.1, soldiers: 2.7, intelligentsia: 1.2, underclass: 3.6, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.3, garrison: 0.7, peasant: 0.03, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 1, azeris: 38, armenians: 54, others: 7 } },
+    astrakhan: { pop: 1.27, distance: 3, delegates: 1,
+        classes: { elites: 1.7, middle: 5.8, clergy: 0.5, workers: 4.7, peasants: 70.6, kulaks: 7.8, soldiers: 2, intelligentsia: 1.8, underclass: 4.6, students: 0.5 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.5, garrison: 0.6, peasant: 0.08, city: 0.05, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 47, ukrainians: 4, tatars: 9, kazakhs: 24, others: 16 } },
+    azerbaijan: { pop: 2.03, distance: 5, delegates: 1,
+        classes: { elites: 1.6, middle: 5.4, clergy: 0.5, workers: 6.9, peasants: 72.9, kulaks: 4.7, soldiers: 1.5, intelligentsia: 1.7, underclass: 4.4, students: 0.5 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.7, garrison: 0.7, peasant: 0.05, city: 0.05, unemployed: 0, union: 0.4 },
+        ethnic: { russians: 9, azeris: 62, armenians: 20, others: 9 } },
+    simbirsk: { pop: 1.88, distance: 2, delegates: 1,
+        classes: { elites: 1.2, middle: 3.3, clergy: 0.5, workers: 1.6, peasants: 80.6, kulaks: 7, soldiers: 1.6, intelligentsia: 0.9, underclass: 3.2, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.65, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 67, tatars: 8, other_turkic: 13, finno_ugric: 12 } },
+    dagestan: { pop: 0.71, distance: 5, delegates: 1,
+        classes: { elites: 1.1, middle: 2.8, clergy: 0.5, workers: 0.8, peasants: 82.3, kulaks: 7.2, soldiers: 1.4, intelligentsia: 0.7, underclass: 2.9, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.1, garrison: 0.4, peasant: 0.02, city: 0.01, unemployed: 0, union: 0.05 },
+        ethnic: { russians: 2, other_turkic: 13, caucasians: 82, others: 3 } },
+    samara: { pop: 3.55, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 3.5, clergy: 0.5, workers: 2, peasants: 76.5, kulaks: 10.4, soldiers: 1.4, intelligentsia: 0.9, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.55, garrison: 0.7, peasant: 0.12, city: 0.03, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 71, ukrainians: 4, germans: 6, tatars: 4, kazakhs: 1, other_turkic: 5, finno_ugric: 8, others: 1 } },
+    vyatka: { pop: 3.67, distance: 2, delegates: 1,
+        classes: { elites: 1.1, middle: 2.6, clergy: 0.5, workers: 2.2, peasants: 84, kulaks: 5.4, soldiers: 0.7, intelligentsia: 0.6, underclass: 2.8, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.6, garrison: 0.6, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 77, tatars: 5, finno_ugric: 17, others: 1 } },
+    kazan: { pop: 2.82, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 3.7, clergy: 0.5, workers: 2.1, peasants: 79.4, kulaks: 6, soldiers: 2.5, intelligentsia: 1, underclass: 3.4, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.6, garrison: 0.75, peasant: 0.12, city: 0.04, unemployed: 0, union: 0.25 },
+        ethnic: { russians: 38, tatars: 31, other_turkic: 24, finno_ugric: 6, others: 1 } },
+    uralsk: { pop: 0.87, distance: 5, delegates: 1,
+        classes: { elites: 1.2, middle: 3.2, clergy: 0.5, workers: 1.1, peasants: 74.3, kulaks: 13.1, soldiers: 2.3, intelligentsia: 0.9, underclass: 3.1, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.2, garrison: 0.5, peasant: 0.03, city: 0.01, unemployed: 0, union: 0.05 },
+        ethnic: { russians: 23, tatars: 2, kazakhs: 74, others: 1 } },
+    transcaspian: { pop: 0.52, distance: 6, delegates: 1,
+        classes: { elites: 1.4, middle: 4.5, clergy: 0.5, workers: 3.8, peasants: 74.1, kulaks: 6.4, soldiers: 3.8, intelligentsia: 1.3, underclass: 3.8, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.4, garrison: 0.6, peasant: 0.01, city: 0.02, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 9, kazakhs: 6, central_asians: 70, others: 15 } },
+    ufa: { pop: 2.88, distance: 3, delegates: 1,
+        classes: { elites: 1.2, middle: 3.1, clergy: 0.5, workers: 4.2, peasants: 79.3, kulaks: 6.9, soldiers: 0.9, intelligentsia: 0.8, underclass: 3.1, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.55, garrison: 0.6, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 38, tatars: 17, bashkirs: 32, other_turkic: 5, finno_ugric: 6, others: 2 } },
+    olonets: { pop: 0.31, distance: 2, delegates: 1,
+        classes: { elites: 1.2, middle: 3.2, clergy: 0.5, workers: 5.2, peasants: 79.3, kulaks: 3.3, soldiers: 3.2, intelligentsia: 0.9, underclass: 3.1, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.4, garrison: 0.6, peasant: 0.08, city: 0.03, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 75, finns: 25 } },
+    yekaterinburg: { pop: 1.63, distance: 3, delegates: 1,
+        classes: { elites: 1.4, middle: 4.1, clergy: 0.5, workers: 18.4, peasants: 63.2, kulaks: 5.5, soldiers: 1.8, intelligentsia: 1.2, underclass: 3.6, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.7, garrison: 0.65, peasant: 0.1, city: 0.04, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 92, tatars: 3, bashkirs: 3, others: 2 } },
+    orenburg: { pop: 2.18, distance: 3, delegates: 1,
+        classes: { elites: 1.3, middle: 3.9, clergy: 0.5, workers: 2.8, peasants: 73.3, kulaks: 11.9, soldiers: 1.4, intelligentsia: 1.1, underclass: 3.5, students: 0.3 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.4, garrison: 0.5, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 71, tatars: 6, bashkirs: 18, kazakhs: 3, others: 2 } },
+    turgai: { pop: 0.76, distance: 5, delegates: 1,
+        classes: { elites: 1.1, middle: 2.4, clergy: 0.5, workers: 0.5, peasants: 80.5, kulaks: 11, soldiers: 0.7, intelligentsia: 0.6, underclass: 2.7, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.05, garrison: 0.4, peasant: 0.01, city: 0, unemployed: 0, union: 0 },
+        ethnic: { russians: 8, kazakhs: 90, others: 2 } },
+    khiva: { pop: 0.65, distance: 6, delegates: 1,
+        classes: { elites: 1.3, middle: 3.8, clergy: 0.5, workers: 0, peasants: 82.5, kulaks: 7.2, soldiers: 0, intelligentsia: 1, underclass: 3.5, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0, garrison: 0, peasant: 0, city: 0, unemployed: 0, union: 0 },
+        ethnic: { central_asians: 95, others: 5 } },
+    syr_darya: { pop: 1.94, distance: 6, delegates: 1,
+        classes: { elites: 1.4, middle: 4.5, clergy: 0.5, workers: 1.5, peasants: 77.6, kulaks: 6.7, soldiers: 2.1, intelligentsia: 1.3, underclass: 3.9, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.5, garrison: 0.7, peasant: 0.02, city: 0.03, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 5, kazakhs: 65, central_asians: 28, others: 2 } },
+    tobolsk: { pop: 1.97, distance: 5, delegates: 1,
+        classes: { elites: 1.1, middle: 2.9, clergy: 0.5, workers: 1, peasants: 76.2, kulaks: 13.5, soldiers: 1, intelligentsia: 0.7, underclass: 2.9, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.3, garrison: 0.55, peasant: 0.04, city: 0.01, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 88, tatars: 6, others: 6 } },
+    bukhara: { pop: 2.5, distance: 6, delegates: 1,
+        classes: { elites: 1.5, middle: 4.6, clergy: 0.5, workers: 0, peasants: 80.5, kulaks: 7, soldiers: 0.2, intelligentsia: 1.4, underclass: 3.9, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0, garrison: 0, peasant: 0, city: 0, unemployed: 0, union: 0 },
+        ethnic: { central_asians: 95, others: 5 } },
+    akmolinsk: { pop: 1.42, distance: 5, delegates: 1,
+        classes: { elites: 1.2, middle: 3.1, clergy: 0.5, workers: 1.4, peasants: 75.2, kulaks: 13.3, soldiers: 1.4, intelligentsia: 0.8, underclass: 3.1, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.3, garrison: 0.5, peasant: 0.03, city: 0.01, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 30, ukrainians: 15, kazakhs: 50, others: 5 } },
+    samarkhand: { pop: 1.12, distance: 6, delegates: 1,
+        classes: { elites: 1.6, middle: 5.2, clergy: 0.5, workers: 0.9, peasants: 77.1, kulaks: 6.7, soldiers: 1.8, intelligentsia: 1.6, underclass: 4.2, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.3, garrison: 0.6, peasant: 0.01, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 3, jews: 1, kazakhs: 8, central_asians: 85, others: 3 } },
+    ferghana: { pop: 2.12, distance: 6, delegates: 1,
+        classes: { elites: 1.5, middle: 4.8, clergy: 0.5, workers: 0.9, peasants: 78.6, kulaks: 6.8, soldiers: 0.9, intelligentsia: 1.4, underclass: 4, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.3, garrison: 0.6, peasant: 0.01, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 2, kazakhs: 4, central_asians: 92, others: 2 } },
+    semipalatinsk: { pop: 0.96, distance: 6, delegates: 1,
+        classes: { elites: 1.2, middle: 3.1, clergy: 0.5, workers: 1, peasants: 78.5, kulaks: 10.7, soldiers: 1, intelligentsia: 0.8, underclass: 3.1, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.2, garrison: 0.5, peasant: 0.02, city: 0.01, unemployed: 0, union: 0.05 },
+        ethnic: { russians: 11, kazakhs: 87, others: 2 } },
+    siberia: { pop: 4.45, distance: 6, delegates: 1,
+        classes: { elites: 1.5, middle: 4.9, clergy: 0.5, workers: 5.4, peasants: 66.7, kulaks: 11.8, soldiers: 3.4, intelligentsia: 1.5, underclass: 4, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.55, garrison: 0.8, peasant: 0.05, city: 0.05, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 74, ukrainians: 6, poles: 1, jews: 1, tatars: 1, others: 17 } },
+    semirechye: { pop: 1.27, distance: 6, delegates: 1,
+        classes: { elites: 1.2, middle: 3.3, clergy: 0.5, workers: 0.8, peasants: 77.8, kulaks: 10.6, soldiers: 1.6, intelligentsia: 0.9, underclass: 3.2, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.2, garrison: 0.5, peasant: 0.02, city: 0.01, unemployed: 0, union: 0.05 },
+        ethnic: { russians: 15, kazakhs: 70, central_asians: 10, others: 5 } },
+    tomsk: { pop: 3.86, distance: 5, delegates: 1,
+        classes: { elites: 1.3, middle: 3.5, clergy: 0.5, workers: 2.1, peasants: 72.8, kulaks: 13.9, soldiers: 1.6, intelligentsia: 0.9, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.65, peasant: 0.04, city: 0.02, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 85, ukrainians: 8, kazakhs: 3, others: 4 } },
+    estonia: { pop: 1.22, distance: 1, delegates: 1,
+        classes: { elites: 1.7, middle: 6.2, clergy: 0.5, workers: 8.2, peasants: 61.2, kulaks: 5.3, soldiers: 9.8, intelligentsia: 1.9, underclass: 4.6, students: 0.6 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.65, garrison: 0.85, peasant: 0.15, city: 0.08, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 6, germans: 4, latvians: 1, estonians: 85, others: 4 } },
+    latvia: { pop: 1.7, distance: 2, delegates: 1,
+        classes: { elites: 1.6, middle: 6.2, clergy: 0.4, workers: 7.1, peasants: 53.9, kulaks: 6, soldiers: 17.6, intelligentsia: 2, underclass: 4.5, students: 0.6 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.6, garrison: 0.9, peasant: 0.15, city: 0.1, unemployed: 0, union: 0.3 },
+        ethnic: { russians: 9, poles: 2, jews: 6, germans: 7, latvians: 72, lithuanians: 2, others: 2 } },
+    lithuania: { pop: 1.3, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 3.5, clergy: 0.5, workers: 0.8, peasants: 84.9, kulaks: 4.5, soldiers: 0, intelligentsia: 1, underclass: 3.3, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.1, garrison: 0.1, peasant: 0.02, city: 0.01, unemployed: 0, union: 0.05 },
+        ethnic: { russians: 5, belarusians: 1, poles: 9, jews: 14, germans: 2, latvians: 3, lithuanians: 66 } },
+    vilna: { pop: 1.3, distance: 2, delegates: 1,
+        classes: { elites: 0.9, middle: 2.3, clergy: 0.3, workers: 0.8, peasants: 60.1, kulaks: 1.9, soldiers: 30.8, intelligentsia: 0.6, underclass: 2.2, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.4, garrison: 0.85, peasant: 0.05, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 5, belarusians: 56, poles: 8, jews: 12, lithuanians: 18, others: 1 } },
+    minsk: { pop: 3.1, distance: 2, delegates: 1,
+        classes: { elites: 1, middle: 3, clergy: 0.4, workers: 1, peasants: 60.1, kulaks: 1.9, soldiers: 29, intelligentsia: 0.9, underclass: 2.6, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.55, garrison: 0.9, peasant: 0.1, city: 0.05, unemployed: 0, union: 0.2 },
+        ethnic: { russians: 4, belarusians: 76, poles: 3, jews: 16, others: 1 } },
+    poland: { pop: 10, distance: 3, delegates: 1,
+        classes: { elites: 1.9, middle: 7.1, clergy: 0.5, workers: 4, peasants: 70.5, kulaks: 7.8, soldiers: 0, intelligentsia: 2.2, underclass: 5.3, students: 0.7 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0, garrison: 0, peasant: 0, city: 0, unemployed: 0, union: 0 },
+        ethnic: { russians: 2, ukrainians: 5, poles: 72, jews: 14, germans: 4, lithuanians: 2, others: 1 } },
+    grodno: { pop: 1, distance: 2, delegates: 1,
+        classes: { elites: 1.2, middle: 3.4, clergy: 0.5, workers: 1, peasants: 77.3, kulaks: 2.4, soldiers: 10, intelligentsia: 0.9, underclass: 3.1, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.35, garrison: 0.8, peasant: 0.05, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 5, ukrainians: 23, belarusians: 44, poles: 10, jews: 17, others: 1 } },
+    taurida: { pop: 1.23, distance: 3, delegates: 1,
+        classes: { elites: 1.4, middle: 4.5, clergy: 0.5, workers: 2.4, peasants: 69.8, kulaks: 13.3, soldiers: 2.4, intelligentsia: 1.3, underclass: 3.8, students: 0.4 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.45, garrison: 0.7, peasant: 0.08, city: 0.03, unemployed: 0, union: 0.15 },
+        ethnic: { russians: 25, ukrainians: 55, jews: 4, germans: 8, tatars: 2, others: 6 } },
+    karelia: { pop: 0.19, distance: 2, delegates: 1,
+        classes: { elites: 1.1, middle: 2.9, clergy: 0.5, workers: 15.8, peasants: 68.4, kulaks: 2.1, soldiers: 5.3, intelligentsia: 0.8, underclass: 2.9, students: 0.1 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.35, garrison: 0.6, peasant: 0.05, city: 0.02, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 40, finns: 60 } },
+    murmansk: { pop: 0.07, distance: 4, delegates: 1,
+        classes: { elites: 1.9, middle: 7.4, clergy: 0.4, workers: 34.3, peasants: 32.7, kulaks: 0.7, soldiers: 14.3, intelligentsia: 2.4, underclass: 5.2, students: 0.8 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.4, garrison: 0.6, peasant: 0, city: 0.03, unemployed: 0, union: 0.1 },
+        ethnic: { russians: 70, finns: 15, others: 15 } },
+    perm: { pop: 2.12, distance: 3, delegates: 1,
+        classes: { elites: 1.3, middle: 3.7, clergy: 0.5, workers: 10.4, peasants: 73.6, kulaks: 4.7, soldiers: 1.2, intelligentsia: 1, underclass: 3.4, students: 0.2 },
+        bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
+        soviets: { factory: 0.6, garrison: 0.6, peasant: 0.1, city: 0.03, unemployed: 0, union: 0.25 },
+        ethnic: { russians: 85, tatars: 3, bashkirs: 2, finno_ugric: 10 } }
+};
+
+// soviet types: who votes in them, and how strongly election control works on them
+window.sovietTypes = {
+    factory: { classes: ['workers'], control: 1 },
+    garrison: { classes: ['soldiers'], control: 1.1 },
+    peasant: { classes: ['peasants', 'kulaks'], control: 0.6 },
+    city: { classes: ['workers', 'underclass', 'middle', 'intelligentsia', 'students'], control: 0.9 },
+    unemployed: { classes: ['underclass'], control: 0.8 },
+    union: { classes: ['workers'], control: 1.5 }
+};
+window.sovietUrbanTypes = ['factory', 'garrison', 'city', 'unemployed', 'union'];
+
+// share of the province (0-1) voting in one type of soviet
+window.mapSovietElectorate = function(p, type, coverage) {
+    var total = 0;
+    window.mapClassOrder.forEach(function(c) { total += p.classes[c] || 0; });
+    if (total <= 0) return 0;
+    var share = 0;
+    window.sovietTypes[type].classes.forEach(function(c) { share += (p.classes[c] || 0) / total; });
+    return share * Math.max(0, Math.min(1, coverage === undefined ? (p.soviets[type] || 0) : coverage));
+};
+
+// soviet power (0-100): coverage of all soviets, weighted by how many people each type could take in
+window.mapSovietPowerOf = function(p) {
+    var covered = 0, possible = 0;
+    Object.keys(window.sovietTypes).forEach(function(t) {
+        if (t == 'union') return;
+        covered += window.mapSovietElectorate(p, t);
+        possible += window.mapSovietElectorate(p, t, 1);
+    });
+    return possible > 0 ? Math.round(1000 * covered / possible) / 10 : 0;
 };
 
 Object.keys(window.mapProvinces).forEach(function(id) {
@@ -833,14 +1118,19 @@ Object.keys(window.mapProvinces).forEach(function(id) {
     var d = window.mapDemographics[id];
     p.pop = d.pop;
     p.classes = JSON.parse(JSON.stringify(d.classes));
-    p.soviet_power = d.soviet_power;
+    p.bias = JSON.parse(JSON.stringify(d.bias || {}));
+    p.soviets = JSON.parse(JSON.stringify(d.soviets || {}));
+    p.ethnic = d.ethnic || {};
+    p.distance = d.distance || 3;
+    p.delegates = d.delegates || 1;
     p.election_control = d.election_control || 0;
+    p.soviet_power = window.mapSovietPowerOf(p);
     p.startDemo = demoSnapshot(p);
 });
 
 function demoSnapshot(p) {
-    return JSON.stringify({ pop: p.pop, classes: p.classes,
-        soviet_power: p.soviet_power, election_control: p.election_control });
+    return JSON.stringify({ pop: p.pop, classes: p.classes, bias: p.bias,
+        soviets: p.soviets, election_control: p.election_control });
 }
 
 window.mapSupplyLimit = function(id) {
@@ -1382,8 +1672,8 @@ window.saveMapState = function() {
     Object.keys(window.mapProvinces).forEach(function(id) {
         var p = window.mapProvinces[id];
         if (demoSnapshot(p) !== p.startDemo) {
-            demo[id] = { pop: p.pop, classes: p.classes,
-                soviet_power: p.soviet_power, election_control: p.election_control };
+            demo[id] = { pop: p.pop, classes: p.classes, bias: p.bias,
+                soviets: p.soviets, election_control: p.election_control };
         }
     });
     q.map_demo = JSON.stringify(demo);
@@ -1499,10 +1789,13 @@ window.loadMapState = function() {
     Object.keys(window.mapProvinces).forEach(function(id) {
         var p = window.mapProvinces[id];
         var d = demo[id] || JSON.parse(p.startDemo);
+        var start = JSON.parse(p.startDemo);
         p.pop = d.pop;
         p.classes = d.classes;
-        p.soviet_power = d.soviet_power;
+        p.bias = d.bias || start.bias;
+        p.soviets = d.soviets || start.soviets;
         p.election_control = d.election_control;
+        p.soviet_power = window.mapSovietPowerOf(p);
     });
 
     var battles = readJson(q.map_battles, []);
@@ -2417,7 +2710,9 @@ function demoSetter(name, apply) {
         }
         var args = Array.prototype.slice.call(arguments, 1);
         return editMapState(function() {
-            apply.apply(null, [window.mapProvinces[id]].concat(args));
+            var p = window.mapProvinces[id];
+            apply.apply(null, [p].concat(args));
+            p.soviet_power = window.mapSovietPowerOf(p);
             return true;
         });
     };
@@ -2429,9 +2724,26 @@ demoSetter('mapSetClassShare', function(p, c, v) { p.classes[c] = Math.max(0, Nu
 demoSetter('mapAddClassShare', function(p, c, d) {
     p.classes[c] = Math.max(0, (p.classes[c] || 0) + Number(d));
 });
-demoSetter('mapSetSovietPower', function(p, v) { p.soviet_power = clampControl(v); });
+// soviet coverage of one type, 0-1:  window.mapAddSovietCoverage('tambov', 'peasant', 0.1)
+demoSetter('mapSetSovietCoverage', function(p, t, v) { p.soviets[t] = Math.max(0, Math.min(1, Number(v))); });
+demoSetter('mapAddSovietCoverage', function(p, t, d) {
+    p.soviets[t] = Math.max(0, Math.min(1, (p.soviets[t] || 0) + Number(d)));
+});
+// party bias, a multiplier on national support:  window.mapSetBias('tambov', 'lsr', 1.3)
+demoSetter('mapSetBias', function(p, x, v) { p.bias[x] = Math.max(0, Number(v)); });
+// older soviet power setters (0-100): spread over the main types, city and unemployed soviets a quarter as fast
 demoSetter('mapAddSovietPower', function(p, d) {
-    p.soviet_power = clampControl(p.soviet_power + Number(d));
+    ['factory', 'garrison', 'peasant', 'city', 'unemployed'].forEach(function(t) {
+        var step = Number(d) / 100 * (t == 'city' || t == 'unemployed' ? 0.25 : 1);
+        p.soviets[t] = Math.max(0, Math.min(1, (p.soviets[t] || 0) + step));
+    });
+});
+demoSetter('mapSetSovietPower', function(p, v) {
+    var now = window.mapSovietPowerOf(p);
+    var f = now > 0 ? Number(v) / now : 0;
+    ['factory', 'garrison', 'peasant', 'city', 'unemployed'].forEach(function(t) {
+        p.soviets[t] = Math.max(0, Math.min(1, (p.soviets[t] || 0) * f));
+    });
 });
 demoSetter('mapSetElectionControl', function(p, v) { p.election_control = clampControl(v); });
 demoSetter('mapAddElectionControl', function(p, d) {
@@ -2439,27 +2751,19 @@ demoSetter('mapAddElectionControl', function(p, d) {
 });
 
 // elections
-// groups that vote at each level of soviet_class_participation
+// older single-ballot soviet elections (options.participation): classes that vote at each level
 window.mapSovietClasses = function(level) {
     var l = Math.max(1, Math.min(4, Math.floor(level) || 1));
-    if (l === 1) {
-        return ['workers', 'soldiers'];
-    }
-    if (l === 2) {
-        return ['workers', 'soldiers', 'peasants', 'kulaks'];
-    }
-    if (l === 3) {
-        return window.mapClassOrder.filter(function(c) {
-            return c !== 'clergy' && c !== 'elites';
-        });
-    }
+    if (l === 1) return ['workers', 'soldiers'];
+    if (l === 2) return ['workers', 'soldiers', 'peasants', 'kulaks'];
+    if (l === 3) return window.mapClassOrder.filter(function(c) { return c !== 'clergy' && c !== 'elites'; });
     return window.mapClassOrder.slice();
 };
 
 // election types. excluded: parties not on the ballot (their support goes to "other")
 window.electionTypes = {
-    soviet: { excluded: ['k', 'rightist'], participation: true, sovietPower: true, rigging: true },
-    general: { excluded: [], participation: false, sovietPower: false, rigging: false }
+    soviet: { excluded: ['k', 'rightist'], soviets: true },
+    general: { excluded: [], soviets: false }
 };
 
 // a faction is excluded when its legal flag in Root is 0
@@ -2659,50 +2963,36 @@ function wingWeights(list, Q) {
 }
 
 // one province: returns { shares: {party: 0-1}, weight, parties }
-window.mapElectionProvince = function(id, options) {
-    var Q = engineQualities();
-    var p = window.mapProvinces[id];
-    options = options || {};
-    var type = window.electionTypes[options.type || 'soviet'];
-    var level = !type.participation ? 4 : options.participation !== undefined ?
-        options.participation : (Q.soviet_class_participation || 1);
-    var classes = window.mapSovietClasses(level);
-    var ballot = ballotParties(Q, type);
-    var lp = p.local ? window.mapLocalPolitics[p.local] : null;
-    var localParties = lp ? lp.parties : [];
-
-    var totalShare = 0;
-    window.mapClassOrder.forEach(function(c) { totalShare += p.classes[c] || 0; });
-    if (totalShare <= 0) {
-        totalShare = 1;
-    }
-
-    // 1. national parties: class shares times each class's party support
+// support for each party among a set of classes in one province (national class support x province bias)
+function classSupport(Q, p, classes, ballot) {
     var support = {};
-    ballot.all.concat(localParties).forEach(function(x) { support[x] = 0; });
-    var allowedShare = 0;
-    var urbanShare = 0;
+    ballot.all.forEach(function(x) { support[x] = 0; });
+    var total = 0;
+    classes.forEach(function(c) { total += p.classes[c] || 0; });
+    if (total <= 0) return support;
     classes.forEach(function(c) {
-        var share = (p.classes[c] || 0) / totalShare;
+        var share = (p.classes[c] || 0) / total;
         var votes = 0;
-        ballot.all.forEach(function(x) { votes += Math.max(0, Q[c + '_' + x] || 0); });
-        if (votes <= 0 || share <= 0) {
-            return;
-        }
-        allowedShare += share;
+        ballot.all.forEach(function(x) { votes += Math.max(0, Q[c + '_' + x] || 0) * (p.bias[x] === undefined ? 1 : p.bias[x]); });
+        if (votes <= 0 || share <= 0) return;
         ballot.all.forEach(function(x) {
-            support[x] += share * 100 * Math.max(0, Q[c + '_' + x] || 0) / votes;
+            support[x] += share * 100 * Math.max(0, Q[c + '_' + x] || 0) * (p.bias[x] === undefined ? 1 : p.bias[x]) / votes;
         });
     });
-    var rural = ((p.classes.peasants || 0) + (p.classes.kulaks || 0)) / totalShare;
-    urbanShare = 1 - rural;
+    return support;
+}
 
+// regional and minority parties: steps applied to a province's support
+function localPolitics(Q, p, id, support, ballot, urbanShare) {
+    var lp = p.local ? window.mapLocalPolitics[p.local] : null;
+    if (lp) {
+        lp.parties.forEach(function(x) { if (support[x] === undefined) support[x] = 0; });
+    }
     // right_sr is part of sr until the two formally split
     if (Q.right_sr_split !== 1 && support.right_sr !== undefined) {
         support.sr += support.right_sr;
         delete support.right_sr;
     }
-
     // 2. excluded parties: their support goes to other
     ballot.excluded.forEach(function(x) {
         if (support[x] !== undefined) {
@@ -2803,33 +3093,83 @@ window.mapElectionProvince = function(id, options) {
         }
     }
 
-    // 5. election control suppresses everyone but the favoured parties
-    if (type.rigging) {
-        var control = Math.max(0, Math.min(1, p.election_control / 100));
-        var suppression = Math.pow(1 - control, window.sovietRiggingExponent);
-        Object.keys(support).forEach(function(x) {
-            if (window.sovietFavoured.indexOf(x) === -1) {
-                support[x] *= suppression;
-            }
-        });
-    }
-    total = 0;
+    return support;
+}
+
+function toShares(support) {
+    var total = 0;
     Object.keys(support).forEach(function(x) { total += support[x]; });
     var shares = {};
-    Object.keys(support).forEach(function(x) {
-        shares[x] = total > 0 ? support[x] / total : 0;
-    });
+    Object.keys(support).forEach(function(x) { shares[x] = total > 0 ? support[x] / total : 0; });
+    return shares;
+}
 
-    // how many people take part
-    var weight = total > 0 ? p.pop * allowedShare *
-        (type.sovietPower ? p.soviet_power / 100 : 1) : 0;
-    return { shares: shares, weight: weight, parties: Object.keys(support) };
+// one province: returns { shares: {party: 0-1}, weight, electorate, byType, parties }
+//   general elections: everyone votes, weight = population
+//   soviet elections: one election per type of soviet, weighted by its electorate (classes x coverage),
+//   each rigged by the province's election control; the whole is scaled by how much of the province we control
+window.mapElectionProvince = function(id, options) {
+    var Q = engineQualities();
+    var p = window.mapProvinces[id];
+    options = options || {};
+    var type = window.electionTypes[options.type || 'soviet'];
+    var ballot = ballotParties(Q, type);
+    var rural = 0, totalShare = 0;
+    window.mapClassOrder.forEach(function(c) { totalShare += p.classes[c] || 0; });
+    rural = totalShare > 0 ? ((p.classes.peasants || 0) + (p.classes.kulaks || 0)) / totalShare : 0;
+    var urbanShare = 1 - rural;
+
+    if (!type.soviets) {
+        var support = localPolitics(Q, p, id, classSupport(Q, p, window.mapClassOrder, ballot), ballot, urbanShare);
+        var shares = toShares(support);
+        return { shares: shares, weight: p.pop, electorate: p.pop, byType: {}, parties: Object.keys(shares) };
+    }
+
+    var control = Math.max(0, Math.min(1, (p.election_control || 0) / 100));
+
+    // older events pass a participation level: one ballot of those classes, weighted by soviet power
+    if (options.participation !== undefined) {
+        var voting = window.mapSovietClasses(options.participation);
+        var support = localPolitics(Q, p, id, classSupport(Q, p, voting, ballot), ballot, urbanShare);
+        var suppression = Math.pow(1 - control, window.sovietRiggingExponent);
+        Object.keys(support).forEach(function(x) {
+            if (window.sovietFavoured.indexOf(x) === -1) support[x] *= suppression;
+        });
+        var allowed = 0;
+        voting.forEach(function(c) { allowed += totalShare > 0 ? (p.classes[c] || 0) / totalShare : 0; });
+        var shares = toShares(support);
+        return { shares: shares, weight: p.pop * allowed * p.soviet_power / 100, electorate: p.pop * allowed, byType: {}, parties: Object.keys(shares) };
+    }
+
+    var governing = Q.governing_parties || ['b'];
+    var unionMood = Math.max(0.2, Math.min(2, 1 + (50 - (Q.unionists_unrest || 50)) / 50));
+    var combined = {}, electorate = 0, byType = {};
+    Object.keys(window.sovietTypes).forEach(function(t) {
+        var voters = window.mapSovietElectorate(p, t) * p.pop;
+        if (voters <= 0) return;
+        var support = classSupport(Q, p, window.sovietTypes[t].classes, ballot);
+        if (t == 'union') {
+            Object.keys(support).forEach(function(x) {
+                if (governing.indexOf(x) !== -1) support[x] *= unionMood;
+            });
+        }
+        support = localPolitics(Q, p, id, support, ballot, urbanShare);
+        var c = Math.min(1, control * window.sovietTypes[t].control);
+        var suppression = Math.pow(1 - c, window.sovietRiggingExponent);
+        Object.keys(support).forEach(function(x) {
+            if (window.sovietFavoured.indexOf(x) === -1) support[x] *= suppression;
+        });
+        var shares = toShares(support);
+        byType[t] = { electorate: voters, shares: shares };
+        Object.keys(shares).forEach(function(x) { combined[x] = (combined[x] || 0) + voters * shares[x]; });
+        electorate += voters;
+    });
+    var shares = {};
+    Object.keys(combined).forEach(function(x) { shares[x] = electorate > 0 ? combined[x] / electorate : 0; });
+    var held = p.controller === 'none' ? 1 : Math.max(0, Math.min(1, (p.control || 0) / 100));
+    return { shares: shares, weight: electorate * held, electorate: electorate, byType: byType, parties: Object.keys(shares) };
 };
 
-// one or more provinces: returns { party: percent }
-//   options: type ('soviet' or 'general'), key (variable prefix, default 'election')
-// writes <party>_<key>_votes_dec / _votes / _votes_disp / _normalized, <key>_parties,
-// <key>_participants and <key>_provinces
 window.mapElection = function(provinces, options) {
     var Q = engineQualities();
     window.loadMapState();
@@ -2897,6 +3237,118 @@ window.mapElectionNormalize = function(key) {
         Q[x + '_' + key + '_votes'] = Math.round(v);
         Q[x + '_' + key + '_votes_disp'] = v.toFixed(1);
     });
+};
+
+// CONGRESS OF SOVIETS
+// Every province we hold elects a delegation. Its size is a share of the congress based on population
+// (with a boost for the capitals), scaled by control and soviet coverage. The congress grows with the
+// population we hold. Delegates then have to reach the congress: each province's travel ability
+// (transport, stability, local conditions, our organisation) is weighed against its distance cost.
+//   Root settings: congress_seats_base, congress_seats_min, congress_pop_reference, congress_seats_fixed,
+//   congress_seats_adjust, congress_travel_ability, congress_travel_bonus, congress_allotments,
+//   mandate_apportionment, mandate_ratio
+window.congressElection = function(Q) {
+    Q = Q || engineQualities();
+    window.loadMapState();
+    var ids = Object.keys(window.mapProvinces).filter(function(id) {
+        return window.mapProvinces[id].controller === 'bolsheviks';
+    });
+
+    // size of the congress
+    var popHeld = 0, weightSum = 0, weights = {};
+    ids.forEach(function(id) {
+        var p = window.mapProvinces[id];
+        var held = Math.max(0, Math.min(1, (p.control || 0) / 100));
+        popHeld += p.pop * held;
+        weights[id] = p.pop * (p.delegates || 1) * held * (p.soviet_power || 0) / 100;
+        weightSum += weights[id];
+    });
+    var size = Q.congress_seats_fixed > 0 ? Q.congress_seats_fixed :
+        Math.max(Q.congress_seats_min || 0, Math.round((Q.congress_seats_base || 720) * popHeld / Math.max(1, Q.congress_pop_reference || popHeld)));
+    size = Math.max(0, size + (Q.congress_seats_adjust || 0));
+
+    // what each province can manage to send
+    var transport = Math.max(0.1, Math.min(1, (Q.civilian_transport || 0) / 100));
+    var stability = Math.max(0.2, 1 - (Q.instability || 0) / 200);
+    var totals = {}, allocated = 0, attending = 0, provinces = {};
+    ids.forEach(function(id) {
+        var p = window.mapProvinces[id];
+        var seats = weightSum > 0 ? size * weights[id] / weightSum : 0;
+        if (seats <= 0) return;
+        var local = (1 - (p.devastation || 0) / 200) * Math.sqrt(Math.max(0, Math.min(1, (p.control || 0) / 100)));
+        var will = 1 + (p.election_control || 0) / 200;
+        var ability = (Q.congress_travel_ability || 6) * transport * stability * local * will + (Q.congress_travel_bonus || 0);
+        var cost = p.distance || 3;
+        var ratio = ability / cost;
+        var turnout = ratio >= 1 ? 1 : (ratio >= 0.6 ? ratio : 1 / Math.max(2, cost));
+
+        var r = window.mapElectionProvince(id, { type: 'soviet' });
+        var shares = r.shares;
+        // mandate apportionment: urban and rural soviets fill the seats in a fixed ratio
+        if (Q.mandate_apportionment == 1) {
+            var urban = {}, rural = {}, ue = 0, re = 0;
+            Object.keys(r.byType).forEach(function(t) {
+                var b = r.byType[t], into = window.sovietUrbanTypes.indexOf(t) !== -1 ? urban : rural;
+                if (into === urban) ue += b.electorate; else re += b.electorate;
+                Object.keys(b.shares).forEach(function(x) { into[x] = (into[x] || 0) + b.electorate * b.shares[x]; });
+            });
+            var uw = ue * (Q.mandate_ratio || 5), rw = re;
+            if (uw + rw > 0) {
+                shares = {};
+                Object.keys(urban).concat(Object.keys(rural)).forEach(function(x) {
+                    shares[x] = ((ue > 0 ? (urban[x] || 0) / ue : 0) * uw + (re > 0 ? (rural[x] || 0) / re : 0) * rw) / (uw + rw);
+                });
+            }
+        }
+        var present = seats * turnout;
+        allocated += seats; attending += present;
+        provinces[id] = { seats: seats, attending: present, turnout: turnout, shares: shares };
+        Object.keys(shares).forEach(function(x) {
+            var key = Q.parties.indexOf(x) !== -1 && x !== 'none' ? x : 'other';
+            totals[key] = (totals[key] || 0) + present * shares[x];
+        });
+    });
+
+    // seats set aside for particular bodies: { name: { seats: 20, shares: { b: 0.5, m: 0.5 } } }
+    var allotments = Q.congress_allotments || {};
+    Object.keys(allotments).forEach(function(name) {
+        var a = allotments[name], sum = 0;
+        Object.keys(a.shares || {}).forEach(function(x) { sum += a.shares[x]; });
+        if (!a.seats || sum <= 0) return;
+        Object.keys(a.shares).forEach(function(x) {
+            var key = Q.parties.indexOf(x) !== -1 && x !== 'none' ? x : 'other';
+            totals[key] = (totals[key] || 0) + a.seats * a.shares[x] / sum;
+        });
+        attending += a.seats; allocated += a.seats;
+    });
+
+    // whole delegates, largest remainders
+    var seatsTotal = Math.round(attending);
+    var parties = Q.parties.filter(function(x) { return x !== 'none'; });
+    var seated = 0, remainders = [];
+    parties.forEach(function(x) {
+        var exact = attending > 0 ? (totals[x] || 0) * seatsTotal / attending : 0;
+        Q[x + '_congress_seats'] = Math.floor(exact);
+        seated += Q[x + '_congress_seats'];
+        remainders.push({ party: x, left: exact - Math.floor(exact) });
+    });
+    remainders.sort(function(a, b) { return b.left - a.left; });
+    for (var i = 0; i < seatsTotal - seated && i < remainders.length; i++) {
+        Q[remainders[i].party + '_congress_seats'] += 1;
+    }
+    parties.forEach(function(x) {
+        var f = seatsTotal > 0 ? Q[x + '_congress_seats'] / seatsTotal : 0;
+        Q[x + '_soviet_normalized'] = f;
+        Q[x + '_soviet_votes_dec'] = Math.round(f * 1000) / 10;
+        Q[x + '_soviet_votes'] = Math.round(f * 100);
+        Q[x + '_soviet_votes_disp'] = Q[x + '_soviet_votes_dec'].toFixed(1);
+    });
+    Q.congress_seats = seatsTotal;
+    Q.congress_seats_allocated = Math.round(allocated);
+    Q.congress_attendance = allocated > 0 ? Math.round(100 * attending / allocated) : 0;
+    Q.congress_pop_held = Math.round(popHeld * 10) / 10;
+    window.congressLast = { size: size, provinces: provinces, totals: totals };
+    return window.congressLast;
 };
 
 // older name, kept for existing events
@@ -4677,12 +5129,13 @@ window.militiaFundStep = function(u, delta) {
 };
 
 // adds n thousand recruits to unit u; strength and loyalty of the cohort are averaged in, shares are party sympathies of the cohort
-window.militiaRecruit = function(Q, u, n, strength, loyalty, shares) {
+window.militiaRecruit = function(Q, u, n, strength, loyalty, shares, militancy) {
     var size = Math.max(0, Q[u] || 0);
     if (n <= 0) return;
     var total = size + n;
     Q[u + '_strength'] = ((Q[u + '_strength'] || 0) * size + strength * n) / total;
     if (loyalty !== undefined && loyalty !== null) Q[u + '_loyalty'] = ((Q[u + '_loyalty'] || 0) * size + loyalty * n) / total;
+    if (militancy !== undefined && militancy !== null) Q[u + '_militancy'] = ((Q[u + '_militancy'] || 0) * size + militancy * n) / total;
     if (shares) {
         window.militiaParties.forEach(function(x) {
             Q[u + '_loyalty_' + x] = ((Q[u + '_loyalty_' + x] || 0) * size + (shares[x] || 0) * n) / total;
@@ -4698,7 +5151,7 @@ window.militiaTransfer = function(Q, from, to, n, strengthMult) {
     if (n <= 0) return;
     var shares = {};
     window.militiaParties.forEach(function(x) { shares[x] = Q[from + '_loyalty_' + x] || 0; });
-    window.militiaRecruit(Q, to, n, (Q[from + '_strength'] || 0) * (strengthMult || 1), Q[from + '_loyalty'], shares);
+    window.militiaRecruit(Q, to, n, (Q[from + '_strength'] || 0) * (strengthMult || 1), Q[from + '_loyalty'], shares, Q[from + '_militancy']);
     Q[from] -= n;
 };
 
