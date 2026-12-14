@@ -656,7 +656,7 @@ window.mapDevastationDecay = 1;
 
 
 // demographics and soviets
-// pop: millions in 1917 (1897 census totals, grown to 1917 and adjusted for wartime industry, refugees and occupation; soldiers stationed included)
+// pop: millions in 1917 (1897 census totals, grown to 1917 and adjusted for wartime industry, refugees and occupation; rear garrisons included, front armies are not)
 // classes: % of the province; bias: multipliers on national party support (1 = none)
 // soviets: coverage 0-1 of each type of soviet (union = share of workers unionized)
 // ethnic: % by mother tongue, simplified from the 1897 census; distance: cost of reaching the Congress; delegates: boost to the delegation
@@ -669,18 +669,18 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.2, garrison: 0.9, peasant: 0, city: 0.05, unemployed: 0, union: 0.5 },
         ethnic: { russians: 2, finns: 86, others: 12 } },
-    volhynia: { pop: 4, distance: 3, delegates: 1,
-        classes: { elites: 1, middle: 2.7, clergy: 0.4, workers: 0.8, peasants: 62.9, kulaks: 4, soldiers: 25, intelligentsia: 0.7, underclass: 2.5, students: 0.2 },
+    volhynia: { pop: 3.06, distance: 3, delegates: 1,
+        classes: { elites: 1.3, middle: 3.5, clergy: 0.5, workers: 1, peasants: 82.2, kulaks: 5.2, soldiers: 2, intelligentsia: 0.9, underclass: 3.3, students: 0.2 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.3, garrison: 0.9, peasant: 0.08, city: 0.02, unemployed: 0, union: 0.1 },
         ethnic: { russians: 4, ukrainians: 72, poles: 6, jews: 13, germans: 3, others: 2 } },
-    bessarabia: { pop: 3, distance: 3, delegates: 1,
-        classes: { elites: 1.2, middle: 3.7, clergy: 0.4, workers: 0.7, peasants: 60.9, kulaks: 5.3, soldiers: 23.3, intelligentsia: 1.1, underclass: 3.1, students: 0.3 },
+    bessarabia: { pop: 2.36, distance: 3, delegates: 1,
+        classes: { elites: 1.5, middle: 4.7, clergy: 0.5, workers: 0.8, peasants: 77.4, kulaks: 6.7, soldiers: 2.5, intelligentsia: 1.4, underclass: 4, students: 0.4 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.35, garrison: 0.9, peasant: 0.08, city: 0.03, unemployed: 0, union: 0.1 },
         ethnic: { russians: 8, ukrainians: 20, jews: 12, germans: 3, moldovans: 48, others: 9 } },
-    podolia: { pop: 4.5, distance: 3, delegates: 1,
-        classes: { elites: 1.1, middle: 3, clergy: 0.4, workers: 0.9, peasants: 66.6, kulaks: 4.3, soldiers: 20, intelligentsia: 0.8, underclass: 2.8, students: 0.2 },
+    podolia: { pop: 3.66, distance: 3, delegates: 1,
+        classes: { elites: 1.3, middle: 3.7, clergy: 0.5, workers: 1.1, peasants: 81.9, kulaks: 5.2, soldiers: 1.6, intelligentsia: 1, underclass: 3.4, students: 0.2 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.35, garrison: 0.9, peasant: 0.08, city: 0.02, unemployed: 0, union: 0.1 },
         ethnic: { russians: 3, ukrainians: 81, poles: 2, jews: 12, moldovans: 2 } },
@@ -699,8 +699,8 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.45, garrison: 0.7, peasant: 0.12, city: 0.03, unemployed: 0, union: 0.15 },
         ethnic: { russians: 21, ukrainians: 66, belarusians: 6, jews: 5, others: 2 } },
-    smolensk: { pop: 1.93, distance: 1, delegates: 1,
-        classes: { elites: 1.3, middle: 3.6, clergy: 0.5, workers: 2.1, peasants: 79.7, kulaks: 4.2, soldiers: 4.1, intelligentsia: 1, underclass: 3.3, students: 0.2 },
+    smolensk: { pop: 1.9, distance: 1, delegates: 1,
+        classes: { elites: 1.3, middle: 3.7, clergy: 0.5, workers: 2.1, peasants: 81, kulaks: 4.3, soldiers: 2.6, intelligentsia: 1, underclass: 3.4, students: 0.2 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.5, garrison: 0.75, peasant: 0.12, city: 0.03, unemployed: 0, union: 0.2 },
         ethnic: { russians: 85, belarusians: 13, poles: 1, jews: 1 } },
@@ -729,13 +729,13 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.85, garrison: 0.85, peasant: 0.2, city: 0.4, unemployed: 0.03, union: 0.55 },
         ethnic: { russians: 96, poles: 1, jews: 1, germans: 1, others: 1 } },
-    kyiv: { pop: 4.45, distance: 3, delegates: 1,
-        classes: { elites: 1.5, middle: 4.7, clergy: 0.5, workers: 3.1, peasants: 75.5, kulaks: 5.7, soldiers: 3.4, intelligentsia: 1.4, underclass: 3.9, students: 0.4 },
+    kyiv: { pop: 4.4, distance: 3, delegates: 1,
+        classes: { elites: 1.5, middle: 4.7, clergy: 0.5, workers: 3.2, peasants: 76.3, kulaks: 5.7, soldiers: 2.3, intelligentsia: 1.4, underclass: 4, students: 0.4 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.55, garrison: 0.75, peasant: 0.12, city: 0.04, unemployed: 0, union: 0.25 },
         ethnic: { russians: 6, ukrainians: 79, poles: 3, jews: 12 } },
-    mogilev: { pop: 2.15, distance: 2, delegates: 1,
-        classes: { elites: 1.3, middle: 3.7, clergy: 0.5, workers: 0.9, peasants: 79.6, kulaks: 2.5, soldiers: 7, intelligentsia: 1, underclass: 3.3, students: 0.3 },
+    mogilev: { pop: 2.06, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 3.9, clergy: 0.5, workers: 1, peasants: 83.1, kulaks: 2.6, soldiers: 2.9, intelligentsia: 1.1, underclass: 3.5, students: 0.3 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.45, garrison: 0.8, peasant: 0.08, city: 0.03, unemployed: 0, union: 0.15 },
         ethnic: { russians: 4, belarusians: 82, poles: 1, jews: 12, others: 1 } },
@@ -744,8 +744,8 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.75, garrison: 0.7, peasant: 0.15, city: 0.06, unemployed: 0, union: 0.3 },
         ethnic: { russians: 99, others: 1 } },
-    vitebsk: { pop: 2.1, distance: 2, delegates: 1,
-        classes: { elites: 1.3, middle: 4, clergy: 0.4, workers: 1.9, peasants: 68.7, kulaks: 2.1, soldiers: 16.7, intelligentsia: 1.2, underclass: 3.4, students: 0.3 },
+    vitebsk: { pop: 1.81, distance: 2, delegates: 1,
+        classes: { elites: 1.5, middle: 4.7, clergy: 0.5, workers: 2.2, peasants: 79.7, kulaks: 2.5, soldiers: 3.3, intelligentsia: 1.4, underclass: 3.9, students: 0.4 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.5, garrison: 0.85, peasant: 0.1, city: 0.04, unemployed: 0, union: 0.2 },
         ethnic: { russians: 13, belarusians: 53, poles: 3, jews: 12, latvians: 18, others: 1 } },
@@ -759,13 +759,13 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.45, garrison: 0.65, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.15 },
         ethnic: { russians: 77, ukrainians: 22, others: 1 } },
-    kherson: { pop: 3.95, distance: 3, delegates: 1,
-        classes: { elites: 2, middle: 7.7, clergy: 0.5, workers: 6.1, peasants: 60, kulaks: 9.8, soldiers: 5.1, intelligentsia: 2.5, underclass: 5.6, students: 0.8 },
+    kherson: { pop: 3.85, distance: 3, delegates: 1,
+        classes: { elites: 2.1, middle: 7.9, clergy: 0.5, workers: 6.2, peasants: 61.6, kulaks: 10, soldiers: 2.6, intelligentsia: 2.6, underclass: 5.7, students: 0.8 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.7, garrison: 0.8, peasant: 0.1, city: 0.1, unemployed: 0, union: 0.3 },
         ethnic: { russians: 21, ukrainians: 53, poles: 2, jews: 12, germans: 4, moldovans: 5, others: 3 } },
-    pskov: { pop: 1.8, distance: 1, delegates: 1,
-        classes: { elites: 0.9, middle: 2.4, clergy: 0.4, workers: 1.1, peasants: 61.8, kulaks: 2.6, soldiers: 27.8, intelligentsia: 0.6, underclass: 2.3, students: 0.1 },
+    pskov: { pop: 1.36, distance: 1, delegates: 1,
+        classes: { elites: 1.2, middle: 3.2, clergy: 0.5, workers: 1.5, peasants: 81.8, kulaks: 3.4, soldiers: 4.4, intelligentsia: 0.8, underclass: 3.1, students: 0.2 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.4, garrison: 0.9, peasant: 0.1, city: 0.02, unemployed: 0, union: 0.1 },
         ethnic: { russians: 95, latvians: 1, estonians: 1, others: 3 } },
@@ -844,8 +844,8 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.3, garrison: 0.6, peasant: 0.03, city: 0.02, unemployed: 0, union: 0.1 },
         ethnic: { russians: 6, georgians: 25, armenians: 8, caucasians: 55, others: 6 } },
-    western_armenia: { pop: 0.65, distance: 6, delegates: 1,
-        classes: { elites: 0.7, middle: 1.9, clergy: 0.3, workers: 0.6, peasants: 52.7, kulaks: 2.8, soldiers: 38.5, intelligentsia: 0.5, underclass: 1.9, students: 0.1 },
+    western_armenia: { pop: 0.43, distance: 6, delegates: 1,
+        classes: { elites: 1.1, middle: 2.9, clergy: 0.5, workers: 0.9, peasants: 79.7, kulaks: 4.2, soldiers: 7, intelligentsia: 0.7, underclass: 2.9, students: 0.1 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.05, garrison: 0.8, peasant: 0, city: 0, unemployed: 0, union: 0 },
         ethnic: { russians: 5, armenians: 20, others: 75 } },
@@ -859,8 +859,8 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0, garrison: 0, peasant: 0, city: 0, unemployed: 0, union: 0 },
         ethnic: { armenians: 5, others: 95 } },
-    iran: { pop: 3.06, distance: 6, delegates: 1,
-        classes: { elites: 1.6, middle: 5.2, clergy: 0.5, workers: 0.7, peasants: 77.2, kulaks: 6.7, soldiers: 2, intelligentsia: 1.6, underclass: 4.2, students: 0.4 },
+    iran: { pop: 3.01, distance: 6, delegates: 1,
+        classes: { elites: 1.6, middle: 5.3, clergy: 0.5, workers: 0.7, peasants: 78.5, kulaks: 6.8, soldiers: 0.3, intelligentsia: 1.6, underclass: 4.3, students: 0.4 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0, garrison: 0.6, peasant: 0, city: 0, unemployed: 0, union: 0 },
         ethnic: { azeris: 40, others: 60 } },
@@ -869,8 +869,8 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.35, garrison: 0.6, peasant: 0.06, city: 0.02, unemployed: 0, union: 0.1 },
         ethnic: { russians: 56, ukrainians: 37, other_turkic: 4, others: 3 } },
-    kars: { pop: 0.41, distance: 5, delegates: 1,
-        classes: { elites: 1.1, middle: 3.2, clergy: 0.4, workers: 1.5, peasants: 69.1, kulaks: 6, soldiers: 14.6, intelligentsia: 0.9, underclass: 3, students: 0.2 },
+    kars: { pop: 0.38, distance: 5, delegates: 1,
+        classes: { elites: 1.2, middle: 3.5, clergy: 0.5, workers: 1.6, peasants: 74.5, kulaks: 6.5, soldiers: 7.9, intelligentsia: 1, underclass: 3.2, students: 0.2 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.2, garrison: 0.75, peasant: 0.02, city: 0.02, unemployed: 0, union: 0.05 },
         ethnic: { russians: 11, azeris: 10, georgians: 4, armenians: 30, others: 45 } },
@@ -1029,8 +1029,8 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.65, garrison: 0.85, peasant: 0.15, city: 0.08, unemployed: 0, union: 0.3 },
         ethnic: { russians: 6, germans: 4, latvians: 1, estonians: 85, others: 4 } },
-    latvia: { pop: 1.7, distance: 2, delegates: 1,
-        classes: { elites: 1.6, middle: 6.2, clergy: 0.4, workers: 7.1, peasants: 53.9, kulaks: 6, soldiers: 17.6, intelligentsia: 2, underclass: 4.5, students: 0.6 },
+    latvia: { pop: 1.44, distance: 2, delegates: 1,
+        classes: { elites: 1.9, middle: 7.3, clergy: 0.5, workers: 8.3, peasants: 63.7, kulaks: 7.1, soldiers: 2.8, intelligentsia: 2.3, underclass: 5.3, students: 0.7 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.6, garrison: 0.9, peasant: 0.15, city: 0.1, unemployed: 0, union: 0.3 },
         ethnic: { russians: 9, poles: 2, jews: 6, germans: 7, latvians: 72, lithuanians: 2, others: 2 } },
@@ -1039,13 +1039,13 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.1, garrison: 0.1, peasant: 0.02, city: 0.01, unemployed: 0, union: 0.05 },
         ethnic: { russians: 5, belarusians: 1, poles: 9, jews: 14, germans: 2, latvians: 3, lithuanians: 66 } },
-    vilna: { pop: 1.3, distance: 2, delegates: 1,
-        classes: { elites: 0.9, middle: 2.3, clergy: 0.3, workers: 0.8, peasants: 60.1, kulaks: 1.9, soldiers: 30.8, intelligentsia: 0.6, underclass: 2.2, students: 0.1 },
+    vilna: { pop: 0.93, distance: 2, delegates: 1,
+        classes: { elites: 1.2, middle: 3.2, clergy: 0.5, workers: 1.1, peasants: 84.1, kulaks: 2.6, soldiers: 3.2, intelligentsia: 0.9, underclass: 3.1, students: 0.2 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.4, garrison: 0.85, peasant: 0.05, city: 0.02, unemployed: 0, union: 0.1 },
         ethnic: { russians: 5, belarusians: 56, poles: 8, jews: 12, lithuanians: 18, others: 1 } },
-    minsk: { pop: 3.1, distance: 2, delegates: 1,
-        classes: { elites: 1, middle: 3, clergy: 0.4, workers: 1, peasants: 60.1, kulaks: 1.9, soldiers: 29, intelligentsia: 0.9, underclass: 2.6, students: 0.2 },
+    minsk: { pop: 2.3, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 4, clergy: 0.5, workers: 1.3, peasants: 81, kulaks: 2.5, soldiers: 4.3, intelligentsia: 1.1, underclass: 3.5, students: 0.3 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.55, garrison: 0.9, peasant: 0.1, city: 0.05, unemployed: 0, union: 0.2 },
         ethnic: { russians: 4, belarusians: 76, poles: 3, jews: 16, others: 1 } },
@@ -1054,8 +1054,8 @@ window.mapDemographics = {
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0, garrison: 0, peasant: 0, city: 0, unemployed: 0, union: 0 },
         ethnic: { russians: 2, ukrainians: 5, poles: 72, jews: 14, germans: 4, lithuanians: 2, others: 1 } },
-    grodno: { pop: 1, distance: 2, delegates: 1,
-        classes: { elites: 1.2, middle: 3.4, clergy: 0.5, workers: 1, peasants: 77.3, kulaks: 2.4, soldiers: 10, intelligentsia: 0.9, underclass: 3.1, students: 0.2 },
+    grodno: { pop: 0.91, distance: 2, delegates: 1,
+        classes: { elites: 1.3, middle: 3.7, clergy: 0.5, workers: 1.1, peasants: 85, kulaks: 2.6, soldiers: 1.1, intelligentsia: 1, underclass: 3.4, students: 0.2 },
         bias: { b: 1, lsr: 1, sr: 1, right_sr: 1, popular_socialist: 1, left_m: 1, m: 1, right_m: 1, sdi: 1, anarchist: 1, maximalist: 1, k: 1, rightist: 1, other: 1 },
         soviets: { factory: 0.35, garrison: 0.8, peasant: 0.05, city: 0.02, unemployed: 0, union: 0.1 },
         ethnic: { russians: 5, ukrainians: 23, belarusians: 44, poles: 10, jews: 17, others: 1 } },
@@ -1091,6 +1091,23 @@ window.sovietTypes = {
     union: { classes: ['workers'], control: 1.5 }
 };
 window.sovietUrbanTypes = ['factory', 'garrison', 'city', 'unemployed', 'union'];
+
+// soviets.union is each province's relative level of unionization; it is scaled so that the unionized
+// workers of all provinces add up to Q.unionists (thousands)
+window.unionScale = function(Q) {
+    var target = Math.max(0, Q.unionists || 0) / 1000, k = 1;
+    for (var n = 0; n < 4; n++) {
+        var total = 0;
+        Object.keys(window.mapProvinces).forEach(function(id) {
+            var p = window.mapProvinces[id], share = 0;
+            window.mapClassOrder.forEach(function(c) { share += p.classes[c] || 0; });
+            if (share > 0) total += p.pop * (p.classes.workers || 0) / share * Math.min(1, (p.soviets.union || 0) * k);
+        });
+        if (total <= 0) return 0;
+        k *= target / total;
+    }
+    return k;
+};
 
 // share of the province (0-1) voting in one type of soviet
 window.mapSovietElectorate = function(p, type, coverage) {
@@ -3141,11 +3158,15 @@ window.mapElectionProvince = function(id, options) {
         return { shares: shares, weight: p.pop * allowed * p.soviet_power / 100, electorate: p.pop * allowed, byType: {}, parties: Object.keys(shares) };
     }
 
+    var unionK = window.unionScale(Q);
     var governing = Q.governing_parties || ['b'];
     var unionMood = Math.max(0.2, Math.min(2, 1 + (50 - (Q.unionists_unrest || 50)) / 50));
     var combined = {}, electorate = 0, byType = {};
     Object.keys(window.sovietTypes).forEach(function(t) {
-        var voters = window.mapSovietElectorate(p, t) * p.pop;
+        // Q.soviet_vote_<type> = 0 leaves that type of soviet out of elections (e.g. peasant soviets before the merger)
+        if (Q['soviet_vote_' + t] === 0) return;
+        var coverage = t == 'union' ? Math.min(1, (p.soviets.union || 0) * unionK) : undefined;
+        var voters = window.mapSovietElectorate(p, t, coverage) * p.pop;
         if (voters <= 0) return;
         var support = classSupport(Q, p, window.sovietTypes[t].classes, ballot);
         if (t == 'union') {
@@ -3240,6 +3261,23 @@ window.mapElectionNormalize = function(key) {
 };
 
 // CONGRESS OF SOVIETS
+// calculated seat allotments: each returns { seats, shares } or null
+window.congressAllotments = {
+    // front and army committees: Q.congress_front_seats delegates, voting like the soldiers as a class,
+    // rigged by Q.front_election_control (0-100)
+    front: function(Q) {
+        if (!(Q.congress_front_seats > 0)) return null;
+        var ballot = ballotParties(Q, window.electionTypes.soviet);
+        var shares = {};
+        ballot.all.forEach(function(x) { shares[x] = Math.max(0, Q['soldiers_' + x] || 0); });
+        if (Q.right_sr_split !== 1 && shares.right_sr !== undefined) { shares.sr += shares.right_sr; delete shares.right_sr; }
+        ballot.excluded.forEach(function(x) { if (shares[x] !== undefined) { shares.other += shares[x]; delete shares[x]; } });
+        var suppression = Math.pow(1 - Math.max(0, Math.min(1, (Q.front_election_control || 0) / 100)), window.sovietRiggingExponent);
+        Object.keys(shares).forEach(function(x) { if (window.sovietFavoured.indexOf(x) === -1) shares[x] *= suppression; });
+        return { seats: Q.congress_front_seats, shares: shares };
+    }
+};
+
 // Every province we hold elects a delegation. Its size is a share of the congress based on population
 // (with a boost for the capitals), scaled by control and soviet coverage. The congress grows with the
 // population we hold. Delegates then have to reach the congress: each province's travel ability
@@ -3260,7 +3298,14 @@ window.congressElection = function(Q) {
         var p = window.mapProvinces[id];
         var held = Math.max(0, Math.min(1, (p.control || 0) / 100));
         popHeld += p.pop * held;
-        weights[id] = p.pop * (p.delegates || 1) * held * (p.soviet_power || 0) / 100;
+        // coverage counts only the types of soviet taking part in elections
+        var covered = 0, possible = 0;
+        Object.keys(window.sovietTypes).forEach(function(t) {
+            if (t == 'union' || Q['soviet_vote_' + t] === 0) return;
+            covered += window.mapSovietElectorate(p, t);
+            possible += window.mapSovietElectorate(p, t, 1);
+        });
+        weights[id] = p.pop * (p.delegates || 1) * held * (possible > 0 ? covered / possible : 0);
         weightSum += weights[id];
     });
     var size = Q.congress_seats_fixed > 0 ? Q.congress_seats_fixed :
@@ -3309,10 +3354,18 @@ window.congressElection = function(Q) {
         });
     });
 
-    // seats set aside for particular bodies: { name: { seats: 20, shares: { b: 0.5, m: 0.5 } } }
-    var allotments = Q.congress_allotments || {};
+    // seats set aside for particular bodies: fixed ones in Q.congress_allotments
+    // ({ name: { seats: 20, shares: { b: 0.5, m: 0.5 } } }) and calculated ones in window.congressAllotments
+    var allotments = {};
+    Object.keys(Q.congress_allotments || {}).forEach(function(name) { allotments[name] = Q.congress_allotments[name]; });
+    Object.keys(window.congressAllotments).forEach(function(name) {
+        var a = window.congressAllotments[name](Q);
+        if (a && a.seats > 0) allotments[name] = a;
+    });
+    var reserved = {};
     Object.keys(allotments).forEach(function(name) {
         var a = allotments[name], sum = 0;
+        reserved[name] = a.seats;
         Object.keys(a.shares || {}).forEach(function(x) { sum += a.shares[x]; });
         if (!a.seats || sum <= 0) return;
         Object.keys(a.shares).forEach(function(x) {
@@ -3347,7 +3400,7 @@ window.congressElection = function(Q) {
     Q.congress_seats_allocated = Math.round(allocated);
     Q.congress_attendance = allocated > 0 ? Math.round(100 * attending / allocated) : 0;
     Q.congress_pop_held = Math.round(popHeld * 10) / 10;
-    window.congressLast = { size: size, provinces: provinces, totals: totals };
+    window.congressLast = { size: size, provinces: provinces, allotments: reserved, totals: totals };
     return window.congressLast;
 };
 
