@@ -5156,8 +5156,9 @@ window.militiaMinFunding = function(Q, u) {
     return Math.ceil(Math.round(10000 * (Q[u] || 0) / 150) / 1000) / 10;
 };
 
+// funding is capped at 1, or at the minimum salary bill for state units larger than that
 window.militiaMaxFunding = function(Q, u) {
-    return Math.max(0.5, Math.ceil(Math.round(10000 * (Q[u] || 0) / 50) / 1000) / 10);
+    return Math.max(1, window.militiaMinFunding(Q, u));
 };
 
 window.militiaSetMinFunding = function(Q, u) {
